@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# build output (python build.py <slug>); dist/<slug>/.vercel/ keeps the Vercel project link
+dist/
