@@ -22,9 +22,12 @@ from urllib.parse import quote_plus
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+import alifbo
+
 ROOT = Path(__file__).resolve().parent
 LANGS = (("qq", "Qaraqalpaqsha", "QQ", "kaa", "qq/"), ("uz", "Oʻzbekcha", "UZ", "uz", ""), ("ru", "Русский", "RU", "ru", "ru/"))
-NARROW = " "  # narrow no-break space: "60 000" never wraps
+NARROW = "\u202f"  # narrow no-break space: "60 000" never wraps
+NBSP = "\u00a0"    # no-break space: a price never wraps before its currency
 
 
 def load_texts() -> dict[str, dict]:
@@ -32,14 +35,34 @@ def load_texts() -> dict[str, dict]:
 
 
 def translator(texts: dict, lang: str):
+    """UI text in the page language (missing -> Uzbek). Uzbek text gets its letters from alifbo.uz (before the values
+    go in, so a master's name is never respelled)."""
     def t(key: str, **kw) -> str:
+        own = key in texts[lang]
         text = texts[lang].get(key, texts["uz"].get(key, key))
-        return text.format(**kw) if kw else text
+        if lang == "uz" or not own:
+            text = alifbo.uz(text)
+        return alifbo.typo(text.format(**kw) if kw else text)
     return t
 
 
+def localizer(lang: str):
+    """A master's own text: a plain string (Uzbek, as the bot exports it) or {"uz": ..., "qq": ..., "ru": ...}.
+    The page language wins, then Uzbek; Uzbek text gets the site's Uzbek letters."""
+    def loc(value, *, respell: bool = True):
+        if isinstance(value, dict):
+            text = value.get(lang) or ""
+            if text:
+                return alifbo.uz(text) if lang == "uz" and respell else text
+            value = value.get("uz") or next((v for v in value.values() if v), None)
+        if not value:
+            return value
+        return alifbo.uz(value) if respell else value
+    return loc
+
+
 def money(amount: int, t) -> str:
-    return f"{amount:,}".replace(",", NARROW) + " " + t("currency")
+    return f"{amount:,}".replace(",", NARROW) + NBSP + t("currency")
 
 
 def bot_link(data: dict, *, service_id: int | None = None) -> str:
@@ -82,21 +105,22 @@ def rules(data: dict, t) -> list[tuple[str, str]]:
     return out
 
 
-def json_ld(data: dict, book: str) -> str | None:
-    """Search engines only see real data: a sample page has none."""
+def json_ld(data: dict, book: str, loc) -> str | None:
+    """Search engines only see real data: a sample page has none. Texts in the page language."""
     if data.get("sample"):
         return None
-    ld = {"@context": "https://schema.org", "@type": "HairSalon", "name": data["name"], "url": data.get("url") or book,
+    ld = {"@context": "https://schema.org", "@type": "HairSalon", "name": loc(data["name"], respell=False),
+          "url": data.get("url") or book,
           "potentialAction": {"@type": "ReserveAction", "target": book}}
     if data.get("phone"):
         ld["telephone"] = data["phone"]
     if data.get("address"):
-        ld["address"] = {"@type": "PostalAddress", "streetAddress": data["address"], "addressCountry": "UZ"}
+        ld["address"] = {"@type": "PostalAddress", "streetAddress": loc(data["address"]), "addressCountry": "UZ"}
     if data.get("rating") is not None and data.get("rating_count"):
         ld["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": round(data["rating"], 1),
                                  "reviewCount": data["rating_count"]}
     if data.get("services"):
-        ld["makesOffer"] = [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s["name"]},
+        ld["makesOffer"] = [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": loc(s["name"])},
                              "price": s["price"], "priceCurrency": "UZS"} for s in data["services"]]
     return json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
 
@@ -106,17 +130,20 @@ def photo(path: str | None) -> dict | None:
 
 
 def context(data: dict, texts: dict, lang: str, frames: int, assets: str) -> dict:
-    t = translator(texts, lang)
+    t, loc = translator(texts, lang), localizer(lang)
     book = bot_link(data)
-    services = [SimpleNamespace(id=s.get("id"), name=s["name"], duration_min=s["minutes"], price=s["price"],
-                                description=s.get("description"), category=s.get("category"), varies=s.get("varies", False))
+    name = loc(data["name"], respell=False)  # a brand / a person's name: never respelled
+    services = [SimpleNamespace(id=s.get("id"), name=loc(s["name"]), duration_min=s["minutes"], price=s["price"],
+                                description=loc(s.get("description")), category=loc(s.get("category")),
+                                varies=s.get("varies", False))
                 for s in data.get("services", [])]
     groups: dict = {}
     for s in services:
         groups.setdefault(s.category or None, []).append(s)
     rest = groups.pop(None, None)
     grouped = list(groups.items()) + ([(None, rest)] if rest else [])
-    names, hours = texts[lang]["_weekdays"], {h["day"]: h for h in data.get("hours", [])}
+    names = [alifbo.uz(d) if lang == "uz" else d for d in texts[lang]["_weekdays"]]
+    hours = {h["day"]: h for h in data.get("hours", [])}
     week = []
     if any(h.get("open") for h in hours.values()):
         for day in range(7):
@@ -124,12 +151,12 @@ def context(data: dict, texts: dict, lang: str, frames: int, assets: str) -> dic
             week.append({"day": names[day], "today": False, "off": not h.get("open"),
                          "value": f"{h['open']}–{h['close']}" if h.get("open") else t("day_off")})
     gallery = [{"small": "/" + g, "large": "/" + g} for g in data.get("gallery", [])]
-    reviews = [SimpleNamespace(name=r["name"], rating=r["rating"], text=r["text"], reply=r.get("reply"),
+    reviews = [SimpleNamespace(name=r["name"], rating=r["rating"], text=loc(r["text"]), reply=loc(r.get("reply")),
                                sample=r.get("sample", data.get("sample", False))) for r in data.get("reviews", [])]
-    page = SimpleNamespace(name=data["name"], slug=data["slug"], services=services, reviews=reviews,
+    page = SimpleNamespace(name=name, slug=data["slug"], services=services, reviews=reviews,
                            rating=data.get("rating"), rating_count=data.get("rating_count") or 0,
-                           instagram=data.get("instagram"), phone=data.get("phone"), address=data.get("address"),
-                           description=data.get("description"))
+                           instagram=data.get("instagram"), phone=data.get("phone"), address=loc(data.get("address")),
+                           description=loc(data.get("description")))
     lat, lon = data.get("lat"), data.get("lon")
     nav = None
     if lat is not None and lon is not None:
@@ -137,32 +164,29 @@ def context(data: dict, texts: dict, lang: str, frames: int, assets: str) -> dic
                "yandex": f"https://yandex.uz/maps/?rtext=~{lat:.6f},{lon:.6f}&rtt=auto"}
     about = None
     if data.get("bio") or data.get("photo"):
-        about = {"name": data.get("master") or data["name"].split(" ")[0], "title": data.get("title"), "bio": data.get("bio"),
+        about = {"name": loc(data.get("master"), respell=False) or name.split(" ")[0], "title": loc(data.get("title")),
+                 "bio": loc(data.get("bio")),
                  "years": data.get("experience_years"), "photo": photo(data.get("photo"))}
-    trust = []
-    cancel = (data.get("rules") or {}).get("cancel_before_hours")
-    if cancel is not None:
-        trust.append(t("web_m_trust_cancel", hours=cancel))
-    trust.append(t("web_m_trust_remind"))
     cheapest = min((s.price for s in services), default=0)
     url = (data.get("url") or "").rstrip("/")
     return {
-        "lang": lang, "t": t, "page": page, "assets": assets, "frames": frames, "frames_base": "/kadrlar",
+        "lang": lang, "t": t, "caps": lambda text: alifbo.caps(text, lang), "page": page, "assets": assets, "frames": frames, "frames_base": "/kadrlar",
         "html_lang": next(tag for code, _, _, tag, _ in LANGS if code == lang),
-        "langs": [{"code": c, "name": n, "short": s, "tag": tag, "url": "/" + folder, "active": c == lang}
+        "langs": [{"code": c, "name": alifbo.uz(n) if c == "uz" else n, "short": s, "tag": tag, "url": "/" + folder,
+                   "active": c == lang}
                   for c, n, s, tag, folder in LANGS],
         "canonical": url + "/" + next(folder for c, *_, folder in LANGS if c == lang) if url else None,
-        "description": (data.get("description") or t("web_meta_desc", name=data["name"]))[:160],
-        "og_image": None, "json_ld": json_ld(data, book), "noindex": bool(data.get("sample")),
-        "district": data.get("city"), "kicker": data.get("title") or t("web_kicker"),
-        "name_len": max(4, min(18, max((len(w) for w in data["name"].split()), default=4))),
+        "description": (loc(data.get("description")) or t("web_meta_desc", name=name))[:160],
+        "og_image": None, "json_ld": json_ld(data, book, loc), "noindex": bool(data.get("sample")),
+        "district": loc(data.get("city")), "kicker": loc(data.get("title")) or t("web_kicker"),
+        "name_len": max(4, min(18, max((len(w) for w in name.split()), default=4))),
         "book_url": book, "tg": lambda service_id=None: bot_link(data, service_id=service_id),
         "price": lambda amount: money(amount, t), "groups": grouped, "week": week, "gallery": gallery,
         "works": gallery[:4], "facts": facts(data, t), "rules": rules(data, t), "about": about,
-        "avatar": photo(data.get("avatar") or data.get("photo")), "initial": (data["name"].strip()[:1] or "•").upper(),
+        "avatar": photo(data.get("avatar") or data.get("photo")), "initial": (name.strip()[:1] or "•").upper(),
         "from_price": t("web_m_from_price", price=money(cheapest, t)) if cheapest else None,
-        "trust": " · ".join(trust), "nav": nav,
-        "map_url": f"https://yandex.uz/maps/?text={quote_plus(data['address'])}" if data.get("address") else None,
+        "nav": nav,
+        "map_url": f"https://yandex.uz/maps/?text={quote_plus(loc(data['address'], respell=False))}" if data.get("address") else None,
         "instagram_url": f"https://instagram.com/{data['instagram']}" if data.get("instagram") else None,
     }
 

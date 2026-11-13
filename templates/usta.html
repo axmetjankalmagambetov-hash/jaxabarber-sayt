@@ -18,6 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=Unbounded:wght@600;800&display=swap">
+  {% if lang == "qq" %}{# Onest has no Ǵ ǵ (Karakalpak): only these two glyphs come from Golos Text, Onest's closest relative #}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;800&text=%C7%B4%C7%B5&display=swap">{% endif %}
   <link rel="stylesheet" href="/static/motion.css?v={{ assets }}">
   <link rel="preload" as="image" href="{{ frames_base }}/s/000.webp?v={{ assets }}">
   {% if json_ld %}<script type="application/ld+json">{{ json_ld | safe }}</script>{% endif %}
@@ -25,7 +27,7 @@
   <script src="/static/pointer.js?v={{ assets }}" defer></script>
   <script src="/static/site.js?v={{ assets }}" defer></script>
 </head>
-<body data-frames="{{ frames }}" data-base="{{ frames_base }}" data-v="{{ assets }}" data-book-word="{{ t('web_book_short') }}">
+<body data-frames="{{ frames }}" data-base="{{ frames_base }}" data-v="{{ assets }}">
 
 {# ---------- 1. top bar: the master's face, the name, sections, languages, booking ---------- #}
 <header class="mtop" id="mtop">
@@ -60,14 +62,12 @@
 
     <div class="beats">
       <div class="beat beat--first" data-from="-1" data-to="0.16">
-        <p class="kicker">{{ kicker }}{% if district %} · {{ district }}{% endif %}</p>
+        <p class="kicker">{{ caps(kicker) }}{% if district %} · {{ caps(district) }}{% endif %}</p>
         <h1 style="--nl:{{ name_len }}">{{ page.name }}</h1>
         {% if page.rating is not none and page.rating_count %}
         <p class="stars"><b>★ {{ "%.1f"|format(page.rating) }}</b> · {{ t("web_m_rating", count=page.rating_count) }}</p>
         {% endif %}
         <p class="cta"><a class="btn btn--big" href="{{ book_url }}" data-e="book" data-magnet><span>{{ t("web_book_btn") }}</span><i class="arr" aria-hidden="true">→</i></a></p>
-        <p class="trust">{{ trust }}</p>
-        <p class="hint" aria-hidden="true">↓ {{ t("web_m_scroll") }}</p>
       </div>
       <div class="beat" data-from="0.2" data-to="0.44"><p class="line" data-lines>{{ t("web_m_beat1") }}</p></div>
       <div class="beat" data-from="0.48" data-to="0.72"><p class="line" data-lines>{{ t("web_m_beat2") }}</p></div>
@@ -100,7 +100,7 @@
       {% endif %}
     </div>
     <div class="tile tile--name rise" data-tilt>
-      <p class="kicker">01 — {{ t("web_m_about") }}</p>
+      <p class="kicker">01 — {{ caps(t("web_m_about")) }}</p>
       <h2>{{ about.name }}</h2>
       <p class="chips">{% if about.title %}<span>{{ about.title }}</span>{% endif %}{% if about.years %}<span>{{ t("web_m_about_exp", years=about.years) }}</span>{% endif %}{% if district %}<span>{{ district }}</span>{% endif %}</p>
     </div>
@@ -121,16 +121,16 @@
   {# ---------- 5. services and prices ---------- #}
   {% if page.services %}
   <section class="block" id="services" data-tilt>
-    <p class="kicker rise">02 — {{ t("web_nav_services") }}</p>
+    <p class="kicker rise">02 — {{ caps(t("web_nav_services")) }}</p>
     <h2 class="rise">{{ t("web_services") }}{% if from_price %} <span class="h2__note">{{ from_price }}</span>{% endif %}</h2>
     {% for category, items in groups %}
-    {% if category %}<h3 class="cat rise">{{ category }}</h3>{% endif %}
+    {% if category %}<h3 class="cat rise">{{ caps(category) }}</h3>{% endif %}
     <ul class="svc">
       {% for s in items %}
       <li class="svc__row rise">
         <div class="svc__text">
           <b>{{ s.name }}</b>
-          <span>{{ s.duration_min }} {{ t("min_short") }}{% if s.description %} · {{ s.description }}{% endif %}</span>
+          <span>{{ s.duration_min }}&nbsp;{{ t("min_short") }}{% if s.description %} · {{ s.description }}{% endif %}</span>
         </div>
         <div class="svc__price">{{ price(s.price) }}{% if s.varies %}<small>{{ t("web_from") }}</small>{% endif %}</div>
         <a class="svc__go" href="{{ tg(service_id=s.id) if s.id else book_url }}" rel="nofollow" data-e="service" data-magnet aria-label="{{ t('web_book_short') }}: {{ s.name }}"><span>{{ t("web_book_short") }}</span></a>
@@ -138,13 +138,12 @@
       {% endfor %}
     </ul>
     {% endfor %}
-    <p class="trust trust--card rise">{{ trust }}</p>
   </section>
   {% endif %}
 
   {# ---------- 6. how booking works ---------- #}
   <section class="block" id="how">
-    <p class="kicker rise">03 — {{ t("web_m_how") }}</p>
+    <p class="kicker rise">03 — {{ caps(t("web_m_how")) }}</p>
     <ol class="steps">
       <li class="step rise" data-tilt><i>1</i><b>{{ t("web_m_how_1") }}</b><span>{{ t("web_m_how_1d") }}</span></li>
       <li class="step rise" data-tilt><i>2</i><b>{{ t("web_m_how_2") }}</b><span>{{ t("web_m_how_2d") }}</span></li>
@@ -156,7 +155,7 @@
   {# ---------- 7. works ---------- #}
   {% if gallery %}
   <section class="block" id="works">
-    <p class="kicker rise">{{ t("web_m_nav_works") }}</p>
+    <p class="kicker rise">{{ caps(t("web_m_nav_works")) }}</p>
     <h2 class="rise">{{ t("web_m_works") }}</h2>
     <div class="works">
       {% for g in gallery %}
@@ -169,12 +168,12 @@
   {# ---------- 8. reviews ---------- #}
   {% if page.reviews %}
   <section class="block" id="reviews">
-    <p class="kicker rise">04 — {{ t("web_m_nav_reviews") }}</p>
+    <p class="kicker rise">04 — {{ caps(t("web_m_nav_reviews")) }}</p>
     <h2 class="rise">{{ t("web_reviews") }}{% if page.rating is not none %} <span class="h2__note">★ {{ "%.1f"|format(page.rating) }}</span>{% endif %}</h2>
     <div class="revs">
       {% for r in page.reviews %}
       <figure class="rev rise" data-tilt>
-        <figcaption><span class="rev__ava" aria-hidden="true">{{ r.name[:1] }}</span><b>{{ r.name }}</b>{% if r.sample %}<em class="demo-tag">{{ t("web_m_sample") }}</em>{% endif %}<span class="rev__stars" aria-label="{{ r.rating }}/5">{{ "★" * r.rating }}</span></figcaption>
+        <figcaption><span class="rev__ava" aria-hidden="true">{{ r.name[:1] }}</span><b>{{ r.name }}</b>{% if r.sample %}<em class="demo-tag">{{ caps(t("web_m_sample")) }}</em>{% endif %}<span class="rev__stars" aria-label="{{ r.rating }}/5">{{ "★" * r.rating }}</span></figcaption>
         <blockquote>{{ r.text }}</blockquote>
         {% if r.reply %}<p class="rev__reply"><b>{{ t("web_m_reply") }}:</b> {{ r.reply }}</p>{% endif %}
       </figure>
@@ -185,7 +184,7 @@
 
   {# ---------- 9. rules ---------- #}
   <section class="block" id="rules">
-    <p class="kicker rise">05 — {{ t("web_m_nav_rules") }}</p>
+    <p class="kicker rise">05 — {{ caps(t("web_m_nav_rules")) }}</p>
     <h2 class="rise">{{ t("web_m_rules") }}</h2>
     <div class="faq">
       {% for question, answer in rules %}
@@ -197,13 +196,13 @@
   {# ---------- 10. hours and place ---------- #}
   {% if week or page.address or nav or page.phone %}
   <section class="block" id="place">
-    <p class="kicker rise">06 — {{ t("web_m_nav_place") }}</p>
+    <p class="kicker rise">06 — {{ caps(t("web_m_nav_place")) }}</p>
     <div class="two">
       {% if week %}
       <div>
         <h2 class="rise">{{ t("web_hours") }}</h2>
         {# "today" is marked on the visitor's device by static/site.js (Tashkent time): a static file cannot know the day #}
-        <ul class="week rise" data-today="{{ t('web_today') }}">
+        <ul class="week rise" data-today="{{ caps(t('web_today')) }}">
           {% for d in week %}
           <li class="{% if d.off %} is-off{% endif %}"><span>{{ d.day }}</span><span>{{ d.value }}</span></li>
           {% endfor %}
@@ -232,7 +231,6 @@
   <p class="final__title">{{ t("web_final_title") }}</p>
   <p class="final__sub">{{ t("web_final_sub") }}</p>
   <a class="btn btn--big" href="{{ book_url }}" data-e="book" data-magnet><span>{{ t("web_book_btn") }}</span><i class="arr" aria-hidden="true">→</i></a>
-  <p class="trust">{{ trust }}</p>
   <p class="final__links">
     {% if page.phone %}<a href="tel:{{ page.phone }}" data-e="phone">{{ page.phone }}</a>{% endif %}
     {% if instagram_url %}<a href="{{ instagram_url }}" target="_blank" rel="noopener" data-e="instagram">Instagram</a>{% endif %}

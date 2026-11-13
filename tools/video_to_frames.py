@@ -10,18 +10,26 @@ with Contrast Adaptive Sharpening, then every set is resized from that master wi
     ustalar/<slug>/kadrlar/m/NNN.avif|webp  1080 px   phones
     ustalar/<slug>/kadrlar/d/NNN.avif|webp  1440 px   laptops and desktops
 
-motion.js picks AVIF when the browser decodes it (WebP otherwise) and the set by the DRAWN size in device pixels,
-so the browser never stretches a small frame. Behind the content the page runs these frames back and forth.
+No square (owner, 2026-11-13: "a square behind the clipper and a red circle behind it"): the near-uniform dark
+background of the video (#1a191c) is keyed out with a soft ramp (ffmpeg colorkey), the outer 6 % of every side fades
+out, and the result is laid on the PAGE black #0a0a0b. The frames stay opaque (an alpha plane tripled the bytes and
+slowed WebP encoding 20x), but their background IS the page colour, so a frame and the page meet with no edge at any
+angle; clipper.js draws the red glow over them with "lighten", which only lights the black around the clipper.
+
+static/clipper.js decodes the frames off the main thread at the DRAWN size, picks the format that decodes faster on
+the device and the set by the drawn size in device pixels, so the browser never stretches a small frame.
 Then `python build.py <slug>` copies them into dist/<slug>/kadrlar.
 """
 import argparse
+import os
 import shutil
 import subprocess
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import imageio_ffmpeg
-from PIL import Image
+from PIL import Image, ImageChops
 
 USTALAR = Path(__file__).resolve().parent.parent / "ustalar"
 MASTER = 1440
@@ -30,9 +38,39 @@ SETS = {  # folder -> (pixels, avif quality, webp quality)
     "m": (1080, 60, 82),
     "d": (1440, 62, 84),
 }
+BACKGROUND = "0x1A191C"   # the video's flat background
+PAGE = (10, 10, 11)         # the page black of motion.css (--ink #0a0a0b): the frames' new background
+KEY = "0.045:0.10"          # colorkey similarity : blend (soft ramp, keeps the clipper's own dark parts)
+FEATHER = 0.06              # the outer 6 % of every side fades into the page black: no straight edge anywhere
 FILTERS = (f"nlmeans=s=2.2:p=5:r=11,"
            f"scale={MASTER}:{MASTER}:force_original_aspect_ratio=increase:flags=lanczos+accurate_rnd+full_chroma_int,"
-           f"crop={MASTER}:{MASTER},cas=0.55")
+           f"crop={MASTER}:{MASTER},cas=0.55,colorkey={BACKGROUND}:{KEY},format=rgba")
+
+
+def edge_mask(size: int) -> Image.Image:
+    """1 inside, a linear fade to 0 over the outer FEATHER of every side."""
+    ramp = max(1, round(size * FEATHER))
+    line = Image.new("L", (size, 1))
+    line.putdata([round(255 * min(1, (i + 0.5) / ramp, (size - i - 0.5) / ramp)) for i in range(size)])
+    across = line.resize((size, size))
+    return ImageChops.darker(across, across.transpose(Image.Transpose.TRANSPOSE))
+
+
+def encode(job: tuple[int, str, str]) -> dict:
+    """One video frame -> s / m / d in AVIF and WebP (run in parallel, one process per core)."""
+    index, path, out = job
+    out = Path(out)
+    keyed = Image.open(path).convert("RGBA")
+    keyed.putalpha(ImageChops.multiply(keyed.getchannel("A"), edge_mask(MASTER)))
+    master = Image.alpha_composite(Image.new("RGBA", keyed.size, PAGE + (255,)), keyed).convert("RGB")
+    sizes = {}
+    for name, (size, q_avif, q_webp) in SETS.items():
+        image = master if size == MASTER else master.resize((size, size), Image.LANCZOS)
+        for fmt, kwargs in (("avif", {"quality": q_avif, "speed": 6}), ("webp", {"quality": q_webp, "method": 6})):
+            target = out / name / f"{index:03d}.{fmt}"
+            image.save(target, fmt.upper(), **kwargs)
+            sizes[(name, fmt)] = target.stat().st_size
+    return sizes
 
 
 def main() -> None:
@@ -53,14 +91,11 @@ def main() -> None:
         totals = {name: {"avif": 0, "webp": 0} for name in SETS}
         for name in SETS:
             (OUT / name).mkdir(parents=True)
-        for index, path in enumerate(source):
-            master = Image.open(path).convert("RGB")
-            for name, (size, q_avif, q_webp) in SETS.items():
-                image = master if size == MASTER else master.resize((size, size), Image.LANCZOS)
-                for fmt, kwargs in (("avif", {"quality": q_avif, "speed": 6}), ("webp", {"quality": q_webp, "method": 6})):
-                    target = OUT / name / f"{index:03d}.{fmt}"
-                    image.save(target, fmt.upper(), **kwargs)
-                    totals[name][fmt] += target.stat().st_size
+        jobs = [(index, str(path), str(OUT)) for index, path in enumerate(source)]
+        with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 1)) as pool:
+            for sizes in pool.map(encode, jobs):
+                for (name, fmt), size in sizes.items():
+                    totals[name][fmt] += size
         for name, (size, *_rest) in SETS.items():
             sums = ", ".join(f"{fmt} {kb / 1024:.0f} KB" for fmt, kb in totals[name].items())
             print(f"{name}: {len(source)} frames {size}px ({sums})")

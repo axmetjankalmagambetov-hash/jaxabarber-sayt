@@ -38,7 +38,7 @@ def test_three_languages_are_three_folders(site):
 
 def test_static_files_and_frames_are_copied(site):
     out = site["out"]
-    for name in ("motion.css", "motion.js", "pointer.js", "site.js"):
+    for name in ("motion.css", "motion.js", "clipper.js", "pointer.js", "site.js"):
         assert (out / "static" / name).exists(), name
     assert (out / "kadrlar" / "s" / "000.webp").exists() and (out / "kadrlar" / "d" / "119.avif").exists()
     assert 'data-frames="120"' in site["uz"] and 'data-base="/kadrlar"' in site["uz"]
@@ -50,7 +50,7 @@ def test_a_sample_page_is_marked_and_hidden_from_search(site):
     uz = site["uz"]
     assert '<meta name="robots" content="noindex, nofollow">' in uz
     assert "application/ld+json" not in uz  # no sample prices / rating for search engines
-    assert uz.count('<em class="demo-tag">namuna</em>') == 3 and site["qq"].count(">úlgi</em>") == 3
+    assert uz.count('<em class="demo-tag">NAMUNA</em>') == 3 and site["qq"].count(">ÚLGI</em>") == 3
     vercel = json.loads((site["out"] / "vercel.json").read_text(encoding="utf-8"))
     assert {"key": "X-Robots-Tag", "value": "noindex, nofollow"} in vercel["headers"][0]["headers"]
 
@@ -76,7 +76,7 @@ def test_the_page_never_counts_clicks_or_shows_a_frozen_today():
     """A static file has no server for the click beacon and cannot know which day it is."""
     html = render(JAXA)
     assert "data-slug" not in html and "/e/" not in html and "sendBeacon" not in (STATIC / "motion.js").read_text(encoding="utf-8")
-    assert "is-today" not in html and 'data-today="bugun"' in html
+    assert "is-today" not in html and 'data-today="BUGUN"' in html
     assert 'class="status' not in html
 
 
@@ -85,7 +85,7 @@ def test_text_is_escaped():
     data["reviews"][0]["text"] = "Zo'r <b>usta</b>"
     html = render(data)
     assert "Bek &lt;Barber&gt;</h1>" in html and "<Barber>" not in html
-    assert "Zo&#39;r &lt;b&gt;usta&lt;/b&gt;" in html
+    assert "Zör &lt;b&gt;usta&lt;/b&gt;" in html
 
 
 def test_empty_profile_is_still_a_complete_page():
@@ -95,28 +95,30 @@ def test_empty_profile_is_still_a_complete_page():
     for missing in ('id="facts"', 'id="about"', 'id="services"', 'id="works"', 'id="reviews"', 'id="place"', 'id="lb"',
                     "★", "<iframe", "noindex"):
         assert missing not in html, missing
-    assert "Keyingi obrazingiz" in html and "Telegram orqali yozilish" in html
+    assert "Keyingi obrazingiz" in html and "Telegram orqali yoziliş" in html
 
 
 def test_facts_and_rules_come_only_from_real_data():
     html = render(JAXA)
     assert 'data-count="10"' in html and 'data-count="1240"' in html and 'data-count="4.9"' in html
-    assert "2 soat oldingacha" in html and "2 martagacha" in html and "Oldindan to'lov" in html.replace("&#39;", "'")
+    assert "2 soat oldingaça" in html and "2 martagaça" in html and "Oldindan tölov" in html
     assert "<iframe" in html and "yandex" in html
     poor = {"slug": "x", "name": "X", "bot": "b", "visits": 3, "rules": {"max_reschedules": 0}}
     html = render(poor)
-    assert 'id="facts"' not in html and "martagacha" not in html and "Oldindan to" not in html and "Eslatma keladimi" in html
+    assert 'id="facts"' not in html and "martagaça" not in html and "Oldindan tö" not in html and "Eslatma keladimi" in html
 
 
 def test_prices_in_each_language():
-    assert "60 000 so&#39;m" in render(JAXA, "uz")
-    assert "60 000 swm" in render(JAXA, "qq")
-    assert "60 000 сум" in render(JAXA, "ru")
+    """Thousands with a narrow no-break space, the currency glued with a no-break space: a price never wraps."""
+    n = build.NARROW
+    assert f"60{n}000{build.NBSP}söm" in render(JAXA, "uz")
+    assert f"60{n}000{build.NBSP}swm" in render(JAXA, "qq")
+    assert f"60{n}000{build.NBSP}сум" in render(JAXA, "ru")
 
 
 def test_every_language_has_every_text_with_the_same_placeholders():
     template = (ROOT / "templates" / "usta.html").read_text(encoding="utf-8")
-    used = set(re.findall(r"""t\(["']([a-z0-9_]+)["']""", template)) | {"currency", "web_m_trust_cancel", "web_m_trust_remind",
+    used = set(re.findall(r"""t\(["']([a-z0-9_]+)["']""", template)) | {"currency",
                                                                           "web_m_from_price", "day_off"}
     for code in ("uz", "qq", "ru"):
         missing = used - set(TEXTS[code])
@@ -161,7 +163,7 @@ def test_content_is_never_hidden_without_javascript():
 def test_text_stays_readable_over_the_brightest_frame():
     """WCAG 4.5:1 for card text even when a pure white highlight of the clipper is right behind it."""
     css = (STATIC / "motion.css").read_text(encoding="utf-8")
-    dim = float(re.search(r"\.scene__canvas\.is-back \{ opacity: ([.\d]+)", css).group(1))
+    dim = 1.0  # the clipper is never dimmed (owner, 2026-11-13): assume a pure white highlight right behind the card
     glass = re.search(r"--glass: rgba\((\d+), (\d+), (\d+), ([.\d]+)\)", css)
     tint, alpha = [int(glass.group(i)) for i in (1, 2, 3)], float(glass.group(4))
 
@@ -176,3 +178,38 @@ def test_text_stays_readable_over_the_brightest_frame():
     for name, color in (("cream", (243, 239, 230)), ("muted", (161, 161, 170)), ("accent", (255, 90, 106))):
         ratio = (luminance(color) + 0.05) / (luminance(background) + 0.05)
         assert ratio >= 4.5, (name, round(ratio, 2))
+
+
+def test_letters_and_languages_on_the_pages(site):
+    """Karakalpak capitals by the 2016 alphabet; Uzbek in the 2026 letters; the master's data in each language."""
+    qq, uz, ru = site["qq"], site["uz"], site["ru"]
+    assert "HAQQÍNDA" in qq and "HAQQINDA" not in qq
+    assert "Çorşanba" in uz and "Soç oliş" in uz and "ʻ" not in uz
+    assert "Shash alıw" in qq and "jıldan artıq tájiriybe" in qq and "Стрижка" in ru and "Более 10 лет" in ru
+    css = (STATIC / "motion.css").read_text(encoding="utf-8")
+    assert "uppercase" not in css  # capitals are written in the markup (Karakalpak ı -> Í)
+
+
+def test_a_plain_string_from_the_bot_still_works_in_every_language():
+    data = copy.deepcopy(JAXA)
+    data["bio"] = "Har bir mijozga alohida yondashuv."
+    data["services"][0]["name"] = "Soch olish"
+    for lang in ("uz", "qq", "ru"):
+        html = render(data, lang)
+        assert "Soç oliş" in html and "alohida yondaşuv" in html, lang
+
+
+def test_owner_removed_the_cursor_the_trust_line_and_the_scroll_hint(site):
+    js, css = (STATIC / "pointer.js").read_text(encoding="utf-8"), (STATIC / "motion.css").read_text(encoding="utf-8")
+    assert "cur--ring" not in js and "cursor: none" not in css and ".cur" not in css
+    for html in (site["uz"], site["qq"], site["ru"]):
+        assert "data-book-word" not in html and 'class="trust' not in html and 'class="hint' not in html
+    assert "Biypul biykar" not in site["qq"] and "tómenge" not in site["qq"]
+
+
+def test_nothing_blurs_while_the_page_scrolls():
+    """Filters on text and backdrop blurs over the live canvas froze the clipper (owner, 2026-11-13)."""
+    css = (STATIC / "motion.css").read_text(encoding="utf-8")
+    for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        assert "backdrop-filter" not in body, selector.strip()
+        assert not re.search(r"(^|[;\s])filter\s*:", body), selector.strip()

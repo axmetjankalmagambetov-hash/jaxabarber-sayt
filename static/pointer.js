@@ -5,7 +5,7 @@
    [data-magnet]  buttons drift toward the cursor inside a 60 px zone (max 8 px), the label a little more
    [data-tilt]    cards lean toward the cursor (max 6 deg) and lift; a spotlight follows it (--mx, --my)
    .mtop__nav     a pill slides under the hovered link
-   cursor         a dot + a lagging ring; over a booking button the ring grows and shows its word */
+   No custom cursor (owner, 2026-11-13: the lagging ring "drags behind"): the native cursor moves freely. */
 (function () {
   "use strict";
   var doc = document;
@@ -15,27 +15,15 @@
   }
   doc.documentElement.classList.add("pointer");
 
-  var mx = -100, my = -100, rx = -100, ry = -100, dirty = true;
+  var mx = -100, my = -100, dirty = false, scheduled = false;
   var magnets = [].slice.call(doc.querySelectorAll("[data-magnet]"));
   var tilts = [].slice.call(doc.querySelectorAll("[data-tilt]"));
 
-  /* ---- cursor ---- */
-  var dot = doc.createElement("i"), ring = doc.createElement("i"), label = doc.createElement("span");
-  dot.className = "cur cur--dot"; ring.className = "cur cur--ring"; label.className = "cur__label";
-  ring.appendChild(label);
-  doc.body.appendChild(ring); doc.body.appendChild(dot);
-
-  doc.addEventListener("pointermove", function (event) {
-    mx = event.clientX; my = event.clientY; dirty = true;
-    var hit = event.target.closest ? event.target.closest("a, button, summary, [data-tilt]") : null;
-    var book = hit && hit.getAttribute && hit.getAttribute("data-e") === "book";
-    ring.classList.toggle("is-link", !!hit && !book);
-    ring.classList.toggle("is-book", !!book);
-    label.textContent = book ? (doc.body.getAttribute("data-book-word") || "") : "";
-  }, { passive: true });
-  doc.addEventListener("pointerleave", function () { mx = my = -100; dirty = true; });
-  doc.addEventListener("pointerdown", function () { ring.classList.add("is-down"); });
-  doc.addEventListener("pointerup", function () { ring.classList.remove("is-down"); });
+  /* one frame per pointer move: the loop sleeps while the mouse rests */
+  function request() { dirty = true; if (!scheduled) { scheduled = true; window.requestAnimationFrame(frame); } }
+  doc.addEventListener("pointermove", function (event) { mx = event.clientX; my = event.clientY; request(); }, { passive: true });
+  doc.addEventListener("pointerleave", function () { mx = my = -100; request(); });
+  window.addEventListener("scroll", request, { passive: true });
 
   /* ---- nav pill ---- */
   var nav = doc.querySelector(".mtop__nav");
@@ -54,11 +42,9 @@
   }
 
   function frame() {
-    if (dirty || Math.abs(rx - mx) > 0.3 || Math.abs(ry - my) > 0.3) {
+    scheduled = false;
+    if (dirty) {
       dirty = false;
-      rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
-      dot.style.transform = "translate3d(" + mx + "px," + my + "px,0)";
-      ring.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
 
       for (var i = 0; i < magnets.length; i++) {
         var el = magnets[i], box = el.getBoundingClientRect();
@@ -92,7 +78,5 @@
         }
       }
     }
-    window.requestAnimationFrame(frame);
   }
-  window.requestAnimationFrame(frame);
 })();

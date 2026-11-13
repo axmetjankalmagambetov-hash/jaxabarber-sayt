@@ -1,13 +1,11 @@
-/* "Motion" salon page: the clipper video as an image sequence, drawn on a canvas fixed behind the whole page and
-   scrubbed by scroll (no library).
+/* "Motion" salon page: the clipper image sequence on a canvas fixed behind the whole page, scrubbed by scroll.
 
-   Frames: <base>/{s,m,d}/NNN.{avif,webp} (tools/video_to_frames.py). The 480 px set "s" loads first for every frame
-   so the page is scrubbable at once; then the sharp set ("m" 1080 px for phones, "d" 1440 px for large screens,
-   chosen by the DRAWN size in device pixels) fills in, frames near the current position first.
-   Drawing: neighbour frames are blended by the fractional position (no jumps at any scroll speed); the progress
-   follows the scroll through a soft spring (a small swing back when the thumb stops); at rest the clipper rocks
-   gently; on a laptop it leans toward the pointer.
-   No JS / reduced motion / save-data: the page stays a normal static page (see motion.css). */
+   The drawing itself lives in static/clipper.js: in a Worker with an OffscreenCanvas when the browser can (so nothing
+   on the main thread can freeze it), on the main thread otherwise. This file only measures the page (on resize and
+   layout changes, never per frame), turns the scroll into a progress number and posts it, and drives the DOM bits:
+   the hero beats, the booking bar, the top bar, the loading line.
+   Per scroll frame: one scroll read, then writes only (beat opacity, class toggles); no layout reads in the loop.
+   No JS / reduced motion / save-data / no createImageBitmap: the page stays a normal static page (see motion.css). */
 (function () {
   "use strict";
   var doc = document, root = doc.documentElement, body = doc.body;
@@ -16,121 +14,101 @@
   var conn = navigator.connection || {};
   var track = doc.getElementById("hero"), canvas = doc.getElementById("seq");
 
-  if (reduce || conn.saveData || !track || !canvas || !canvas.getContext) { return; }
+  if (reduce || conn.saveData || !track || !canvas || !canvas.getContext || !window.createImageBitmap) { return; }
 
   var total = parseInt(body.getAttribute("data-frames"), 10) || 0, base = body.getAttribute("data-base");
-  var version = body.getAttribute("data-v") ? "?v=" + body.getAttribute("data-v") : "";
+  var version = body.getAttribute("data-v") || "";
   if (!total || !base) { return; }
   root.classList.add("js");
 
-  var ctx = canvas.getContext("2d"), load = doc.getElementById("load");
-  var beats = [].slice.call(doc.querySelectorAll(".beat")), fab = doc.getElementById("fab"), bar = doc.getElementById("mtop");
+  var load = doc.getElementById("load"), fab = doc.getElementById("fab"), bar = doc.getElementById("mtop");
   var finalCall = doc.getElementById("final"), cards = [].slice.call(doc.querySelectorAll(".sheet > *"));
-  var preview = new Array(total), sharp = new Array(total), sharpSet = "m", ext = "webp";
-  var width = 0, height = 0, ratio = 1, phone = window.innerWidth <= 760;
-  var target = 0, current = 0, velocity = 0, lastKey = "", lastTick = 0, lastScroll = 0, idle = 0;
-  var pointerX = 0, pointerY = 0, leanX = 0, leanY = 0;
-  var INK = "#0a0a0b", ACCENT = "229,36,59";
+  var beats = [].slice.call(doc.querySelectorAll(".beat")).map(function (el) {
+    return { el: el, from: parseFloat(el.getAttribute("data-from")), to: parseFloat(el.getAttribute("data-to")), o: -1, on: null };
+  });
+  var trackTop = 0, span = 1, finalDocTop = 1e9, viewH = window.innerHeight;
+  var send = function () {}, lastFrame = 0, scheduled = false, fabOn = null, solid = null;
 
-  function pad(n) { return (n < 10 ? "00" : n < 100 ? "0" : "") + n; }
   function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
+  function phone() { return window.innerWidth <= 760; }
 
-  function drawSize() {
-    return phone ? Math.min(width * 1.18, height * 0.62) : Math.min(height * 0.9, width * 0.56);
+  /* ---- the renderer: a worker when possible ---- */
+  function sizes() {
+    var small = phone();
+    return { width: canvas.clientWidth, height: canvas.clientHeight, phone: small,
+             ratio: Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2) };
   }
 
-  function resize() {
-    phone = window.innerWidth <= 760;
-    ratio = Math.min(window.devicePixelRatio || 1, 2);
-    width = canvas.clientWidth; height = canvas.clientHeight;
-    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    lastKey = "";
-  }
-
-  /* the best loaded picture for frame i: the sharp one, else the preview, else the nearest loaded preview */
-  function frameAt(i) {
-    if (sharp[i] && sharp[i].ok) { return sharp[i].img; }
-    if (preview[i] && preview[i].ok) { return preview[i].img; }
-    for (var d = 1; d < total; d++) {
-      if (preview[i - d] && preview[i - d].ok) { return preview[i - d].img; }
-      if (preview[i + d] && preview[i + d].ok) { return preview[i + d].img; }
+  function onRenderer(m) {
+    if (m.type === "progress" && load) {
+      load.style.width = (m.loaded / m.total * 100) + "%";
+      if (m.loaded >= m.total) { load.style.opacity = "0"; }
     }
-    return null;
   }
 
-  /* frame position (float) for a progress p: the hero plays once (0..1), then runs back and forth behind the page */
-  function position(p) {
-    var last = total - 1;
-    if (p <= 1) { return Math.max(0, p) * last; }
-    var x = p * last, lap = Math.floor(x / last), rest = x - lap * last;
-    return lap % 2 ? last - rest : rest;
-  }
-
-  /* behind the content the picture also turns and breathes, so the same frames never look the same twice */
-  function drift(p) {
-    if (p <= 1) { return { angle: 0, scale: 1 }; }
-    var q = p - 1;
-    return { angle: 0.14 * Math.sin(q * 1.9) + 0.06 * Math.sin(q * 4.3), scale: 1 + 0.07 * Math.sin(q * 1.4) };
-  }
-
-  function draw(x, middle, ring, grow, move) {
-    var i0 = Math.floor(x), i1 = Math.min(total - 1, i0 + 1), a = x - i0;
-    var img0 = frameAt(i0), img1 = a > 0.02 ? frameAt(i1) : null;
-    if (!img0) { return false; }
-    var size = drawSize() * move.scale;
-    var cx = width * (phone ? 0.5 : 0.66 - 0.16 * middle) + leanX * 14, cy = height * (phone ? 0.36 + 0.14 * middle : 0.5) + leanY * 10;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = INK;
-    ctx.fillRect(0, 0, width, height);
-    var glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.62);  /* a soft red light behind the clipper */
-    glow.addColorStop(0, "rgba(" + ACCENT + ",0.20)");
-    glow.addColorStop(1, "rgba(" + ACCENT + ",0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, height);
-    ctx.translate(cx, cy);
-    ctx.rotate(move.angle + leanX * 0.05);
-    ctx.drawImage(img0, -size / 2, -size / 2, size, size);
-    if (img1 && img1 !== img0) {  /* blend the next frame in: no visible jump between frames */
-      ctx.globalAlpha = a;
-      ctx.drawImage(img1, -size / 2, -size / 2, size, size);
-      ctx.globalAlpha = 1;
+  function startRenderer() {
+    var init = sizes();
+    init.type = "init"; init.base = base; init.total = total; init.version = version;
+    init.p = progress(window.pageYOffset);
+    var src = "/static/clipper.js" + (version ? "?v=" + version : "");
+    if (canvas.transferControlToOffscreen && window.Worker) {
+      try {
+        var worker = new Worker(src), offscreen = canvas.transferControlToOffscreen();
+        init.canvas = offscreen;
+        worker.onmessage = function (event) { onRenderer(event.data); };
+        worker.postMessage(init, [offscreen]);
+        send = function (m) { worker.postMessage(m); };
+        root.setAttribute("data-renderer", "worker");
+        return;
+      } catch (e) { /* fall through to the main thread */ }
     }
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    if (ring > 0.01) {  /* the accent ring around the last beat */
-      ctx.beginPath();
-      ctx.arc(cx, cy, Math.min(size * 0.44, width * 0.46) * grow, 0, Math.PI * 2);
-      ctx.lineWidth = Math.max(1.5, size / 300);
-      ctx.strokeStyle = "rgba(" + ACCENT + "," + (0.9 * ring).toFixed(3) + ")";
-      ctx.shadowColor = "rgba(" + ACCENT + "," + (0.7 * ring).toFixed(3) + ")";
-      ctx.shadowBlur = size / 30;
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-    }
-    return true;
+    var script = doc.createElement("script");
+    script.src = src;
+    script.onload = function () {
+      var renderer = window.NavbatClipper.create(canvas, init, onRenderer);
+      send = function (m) { if (renderer[m.type]) { renderer[m.type](m); } };
+      root.setAttribute("data-renderer", "main");
+      update();
+    };
+    doc.head.appendChild(script);
+  }
+
+  /* ---- measure once per layout change, never per frame ---- */
+  function measure() {
+    var y = window.pageYOffset;
+    viewH = window.innerHeight;
+    trackTop = track.getBoundingClientRect().top + y;
+    span = Math.max(1, track.offsetHeight - viewH);
+    finalDocTop = finalCall ? finalCall.getBoundingClientRect().top + y : 1e9;
   }
 
   /* 0..1 over the hero, then it keeps growing down the page */
-  function progress() {
-    var span = track.offsetHeight - window.innerHeight;
-    var p = span > 0 ? (window.pageYOffset - track.offsetTop) / span : 0;
+  function progress(y) {
+    var p = (y - trackTop) / span;
     return p < 0 ? 0 : p;
   }
 
-  function showBeats(p) {
+  function update() {
+    scheduled = false;
+    lastFrame = now();
+    var y = window.pageYOffset, p = progress(y), finalTop = finalDocTop - y;
+    send({ type: "state", p: p, finalTop: finalTop, input: true });
     for (var i = 0; i < beats.length; i++) {
-      var from = parseFloat(beats[i].getAttribute("data-from")), to = parseFloat(beats[i].getAttribute("data-to"));
-      var o = clamp(Math.min((p - from) / 0.05, (to - p) / 0.05));
-      beats[i].style.setProperty("--o", o.toFixed(3));
-      beats[i].classList.toggle("is-on", o > 0.5);
+      var b = beats[i], o = clamp(Math.min((p - b.from) / 0.05, (b.to - p) / 0.05));
+      if (Math.abs(o - b.o) > 0.002) { b.o = o; b.el.style.setProperty("--o", o.toFixed(3)); }
+      var on = o > 0.5;
+      if (on !== b.on) { b.on = on; b.el.classList.toggle("is-on", on); }
     }
+    if (fab) {  /* hidden while another booking button is on screen: the hero's first screen, the last beat, the final call */
+      var show = finalTop > viewH * 0.8 && ((p > 0.14 && p < 0.74) || p >= 1.08);
+      if (show !== fabOn) { fabOn = show; fab.classList.toggle("is-on", show); }
+    }
+    if (bar && (p >= 1) !== solid) { solid = p >= 1; bar.classList.toggle("is-solid", solid); }
   }
 
-  /* safety net: anything on screen is shown even if an IntersectionObserver callback never came (in-app browsers) */
-  var paints = 0;
+  /* safety net: anything on screen is shown even if an IntersectionObserver callback never came (in-app browsers);
+     it runs when the scroll settles, not per frame */
   function sweep() {
     var pending = doc.querySelectorAll(".rise:not(.is-in)");
     for (var i = 0; i < pending.length; i++) {
@@ -139,152 +117,66 @@
     }
   }
 
-  /* a text card in the middle of the screen: the clipper moves half as much (never dimmed) */
-  function overCard() {
-    var middle = window.innerHeight / 2;
-    for (var i = 0; i < cards.length; i++) {
-      var box = cards[i].getBoundingClientRect();
-      if (box.top < middle + 60 && box.bottom > middle - 60) { return true; }
-    }
-    return false;
-  }
-
-  function paint(t) {
-    if (++paints % 12 === 0) { sweep(); }
-    var p = Math.max(0, current);
-    var calm = overCard() ? 0.5 : 1;
-    var middle = clamp((p - 0.9) / 0.25);
-    var leave = clamp((p - 1.0) / 0.16);
-    var ring = clamp((p - 0.86) / 0.12) * (1 - leave), grow = 1 + 1.8 * leave * leave;
-    var move = drift(p);
-    move.angle *= calm;
-    move.scale = 1 + (move.scale - 1) * calm;
-    /* at rest the clipper rocks around where it stopped: a few frames forward and back */
-    var rock = idle * 3.5 * Math.sin((t || 0) / 520) * calm;
-    var x = Math.max(0, Math.min(total - 1, position(p) + rock));
-    var key = x.toFixed(2) + "|" + middle.toFixed(3) + "|" + ring.toFixed(2) + "|" + grow.toFixed(2) + "|"
-      + move.angle.toFixed(3) + "|" + leanX.toFixed(3) + leanY.toFixed(3);
-    if (key !== lastKey && draw(x, middle, ring, grow, move)) { lastKey = key; }
-    showBeats(p);
-    if (fab) {  /* hidden while another booking button is on screen: the hero's first screen, the last beat, the final call */
-      var atFinal = finalCall && finalCall.getBoundingClientRect().top < window.innerHeight * 0.8;
-      fab.classList.toggle("is-on", !atFinal && ((p > 0.14 && target < 0.74) || target >= 1.08));
-    }
-    if (bar) { bar.classList.toggle("is-solid", target >= 1); }
-  }
-
-  function tick(t) {
-    var stamp = t || now();
-    lastTick = stamp;
-    target = progress();
-    /* under-damped spring: follows the scroll, overshoots a little and swings back when the thumb stops */
-    velocity += (target - current) * 0.075;
-    velocity *= 0.72;
-    current += velocity;
-    if (Math.abs(target - current) < 0.0002 && Math.abs(velocity) < 0.0002) { current = target; velocity = 0; }
-    var resting = stamp - lastScroll > 1500;
-    idle += ((resting ? 1 : 0) - idle) * (resting ? 0.02 : 0.2);
-    leanX += (pointerX - leanX) * 0.06;
-    leanY += (pointerY - leanY) * 0.06;
-    paint(stamp);
-    window.requestAnimationFrame(tick);
-  }
-
-  /* animation frames can stall (a background tab, an in-app browser under load): then follow the scroll directly */
+  /* animation frames can stall (an in-app browser under load): then update straight from the scroll event */
+  var settle = 0;
   function onScroll() {
-    var t = now();
-    lastScroll = t;
-    if (t - lastTick > 250) { target = current = progress(); velocity = 0; paint(t); sweep(); }
+    if (!scheduled) { scheduled = true; window.requestAnimationFrame(update); }
+    if (now() - lastFrame > 250) { update(); }
+    clearTimeout(settle);
+    settle = setTimeout(sweep, 200);
+  }
+
+  function relayout() { measure(); update(); }
+
+  /* a text card across the middle of the screen: the clipper moves half as much (never dimmed) */
+  if ("IntersectionObserver" in window && cards.length) {
+    var crossing = [];
+    var middle = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var at = crossing.indexOf(entry.target);
+        if (entry.isIntersecting && at < 0) { crossing.push(entry.target); }
+        if (!entry.isIntersecting && at >= 0) { crossing.splice(at, 1); }
+      });
+      send({ type: "state", calm: crossing.length ? 0.5 : 1 });
+    }, { rootMargin: "-45% 0px -45% 0px" });
+    cards.forEach(function (card) { middle.observe(card); });
   }
 
   if (finePointer) {
+    var leanQueued = false, lx = 0, ly = 0;
     window.addEventListener("pointermove", function (event) {
-      pointerX = (event.clientX / window.innerWidth) * 2 - 1;
-      pointerY = (event.clientY / window.innerHeight) * 2 - 1;
+      lx = (event.clientX / window.innerWidth) * 2 - 1;
+      ly = (event.clientY / window.innerHeight) * 2 - 1;
+      if (!leanQueued) {
+        leanQueued = true;
+        window.requestAnimationFrame(function () {
+          leanQueued = false;
+          send({ type: "state", leanX: lx, leanY: ly, input: true });
+        });
+      }
     }, { passive: true });
   }
 
-  /* lossy frames shift the flat background by a shade: paint the canvas with the frame's own corner colour */
-  function matchInk(img) {
-    try {
-      var probe = doc.createElement("canvas");
-      probe.width = probe.height = 1;
-      var pc = probe.getContext("2d");
-      pc.drawImage(img, 0, 0, 2, 2, 0, 0, 1, 1);
-      var d = pc.getImageData(0, 0, 1, 1).data;
-      INK = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
-      body.style.background = INK;
-    } catch (e) { /* keep the default */ }
-  }
+  doc.addEventListener("visibilitychange", function () { send({ type: doc.hidden ? "pause" : "resume" }); });
 
-  function fetchFrame(list, folder, index, done) {
-    var img = new Image();
-    list[index] = { img: img, ok: false };
-    img.decoding = "async";
-    img.onload = function () {
-      list[index].ok = true;
-      lastKey = "";
-      if (done) { done(img); }
-      onScroll();
-    };
-    img.src = base + "/" + folder + "/" + pad(index) + "." + ext + version;
-  }
+  measure();
+  startRenderer();
+  update();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", function () {
+    measure();
+    var m = sizes();
+    m.type = "size";
+    send(m);
+    update();
+  });
+  window.addEventListener("load", function () { relayout(); sweep(); });
+  if (doc.fonts && doc.fonts.ready) { doc.fonts.ready.then(relayout); }
+  if ("ResizeObserver" in window) { new ResizeObserver(relayout).observe(body); }
 
-  /* every 4th frame first: the whole story is scrubbable early, the rest fills in */
-  function spread(count) {
-    var order = [], i;
-    for (i = 0; i < count; i += 4) { order.push(i); }
-    for (i = 0; i < count; i++) { if (i % 4) { order.push(i); } }
-    return order;
-  }
-
-  /* sharp frames: those near the current position first, a few at a time so the preview set is never starved */
-  function fetchSharp() {
-    var centre = Math.round(position(progress())), order = [];
-    for (var d = 0; d < total; d++) {
-      if (centre + d < total) { order.push(centre + d); }
-      if (d && centre - d >= 0) { order.push(centre - d); }
-    }
-    var next = 0, running = 0;
-    function pump() {
-      while (running < 6 && next < order.length) {
-        running++;
-        fetchFrame(sharp, sharpSet, order[next++], function () { running--; pump(); });
-      }
-    }
-    pump();
-  }
-
-  function start() {
-    resize();
-    var device = drawSize() * ratio;
-    sharpSet = device > 1150 ? "d" : "m";
-    var loaded = 0;
-    spread(total).forEach(function (i) {
-      fetchFrame(preview, "s", i, function (img) {
-        loaded++;
-        if (loaded === 1) { matchInk(img); }
-        if (load) {
-          load.style.width = (loaded / total * 100) + "%";
-          if (loaded === total) { load.style.opacity = "0"; }
-        }
-        if (loaded === total) { fetchSharp(); }
-      });
-    });
-    window.addEventListener("resize", function () { resize(); onScroll(); });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.requestAnimationFrame(tick);
-  }
-
-  /* AVIF when the browser decodes it (smaller and sharper), WebP otherwise */
-  var probe = new Image();
-  probe.onload = function () { ext = probe.width === 1 ? "avif" : "webp"; start(); };
-  probe.onerror = function () { ext = "webp"; start(); };
-  probe.src = "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIGAAGiAhoNCAyExlHh4Yhh5555oAAAJBAyRxhQr4=";
-
-  /* beat lines: split into words that rise one after another (driven by the beat's --o) */
+  /* beat lines: split into words that rise one after another when the beat turns on (CSS transitions) */
   [].slice.call(doc.querySelectorAll("[data-lines]")).forEach(function (line) {
-    var words = line.textContent.trim().split(/\s+/);
+    var words = line.textContent.trim().split(/[ \t\r\n]+/);  /* a no-break space keeps its words together */
     line.textContent = "";
     words.forEach(function (word, i) {
       var span = doc.createElement("span");
@@ -295,7 +187,6 @@
       if (i < words.length - 1) { line.appendChild(doc.createTextNode(" ")); }
     });
   });
-  window.addEventListener("load", sweep);
 
   /* facts: count up once when they enter the screen (the final value is already in the markup) */
   function countUp(el) {
@@ -306,7 +197,7 @@
       if (begin === null) { begin = t; }
       var k = Math.min(1, (t - begin) / 1100);
       var value = end * (1 - Math.pow(1 - k, 3));
-      el.textContent = decimals ? value.toFixed(decimals) : String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      el.textContent = decimals ? value.toFixed(decimals) : String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
       if (k < 1) { window.requestAnimationFrame(step); } else { el.textContent = el.getAttribute("data-show") || text; }
     }
     window.requestAnimationFrame(step);
