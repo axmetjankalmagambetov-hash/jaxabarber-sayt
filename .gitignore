@@ -8,3 +8,5 @@ dist/
 .env.local
 ustalar/*/overrides.local.json
 ustalar/*/overrides.local.tmp
+# screenshots of design variants for the owner (not part of the site)
+variantlar/

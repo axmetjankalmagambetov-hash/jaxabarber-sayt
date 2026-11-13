@@ -29,7 +29,7 @@ def render(data: dict, lang: str = "uz") -> str:
 def test_three_languages_are_three_folders(site):
     out = site["out"]
     assert (out / "index.html").exists() and (out / "qq" / "index.html").exists() and (out / "ru" / "index.html").exists()
-    assert '<html lang="uz">' in site["uz"] and '<html lang="kaa">' in site["qq"] and '<html lang="ru">' in site["ru"]
+    assert '<html lang="uz"' in site["uz"] and '<html lang="kaa"' in site["qq"] and '<html lang="ru"' in site["ru"]
     assert "Xizmatlar va narxlar" in site["uz"] and "Xızmetler hám bahalar" in site["qq"] and "Услуги и цены" in site["ru"]
     for html in (site["uz"], site["qq"], site["ru"]):  # every page links to all three
         assert 'href="/qq/"' in html and 'href="/ru/"' in html and 'href="/"' in html and 'hreflang="kaa"' in html
@@ -154,7 +154,13 @@ def test_content_is_never_hidden_without_javascript():
                                      ".lb[hidden]",                            # a closed dialog
                                      ".mtop__nav", ".mtop__name",              # responsive top bar
                                      "summary::-webkit-details-marker",
-                                     ".bento::before"))                        # decoration only: no edge stroke
+                                     ".bento::before",                         # decoration only: no edge stroke
+                                     ".tile--photo::after",                    # no spotlight on the round photo
+                                     ".tile--photo",                           # avatar variant b: the circle moves into the name tile
+                                     ".ava-round",                             # shown only in avatar variant b
+                                     ".secbtn",                                # sections button: nav variant b only
+                                     ".secshade[hidden]",                      # a closed sheet
+                                     ".mtop__nav::-webkit-scrollbar"))         # the chip strip scrolls without a bar
             assert not hidden_by_default, selector
     js = (STATIC / "motion.js").read_text(encoding="utf-8")
     assert "prefers-reduced-motion" in js and "saveData" in js

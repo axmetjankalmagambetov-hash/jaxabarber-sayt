@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ html_lang }}">
+<html lang="{{ html_lang }}" data-nav="a" data-ava="a">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -36,7 +36,7 @@
     {% if avatar %}<img class="ava" src="{{ avatar.small }}" width="40" height="40" alt="">{% else %}<span class="ava ava--none" aria-hidden="true">{{ initial }}</span>{% endif %}
     <span class="mtop__name">{{ page.name }}</span>
   </a>
-  <nav class="mtop__nav" aria-label="{{ page.name }}">
+  <nav class="mtop__nav" id="secnav" aria-label="{{ page.name }}">
     {% if about %}<a href="#about">{{ t("web_m_nav_about") }}</a>{% endif %}
     {% if page.services %}<a href="#services">{{ t("web_nav_services") }}</a>{% endif %}
     {% if page.reviews %}<a href="#reviews">{{ t("web_m_nav_reviews") }}</a>{% endif %}
@@ -101,6 +101,7 @@
       {% endif %}
     </div>
     <div class="tile tile--name rise" data-tilt>
+      <span class="ava-round" aria-hidden="true">{% if about.photo %}<img src="{{ about.photo.small }}" alt="" width="240" height="240" loading="lazy">{% else %}{{ initial }}{% endif %}</span>
       <p class="kicker">01 — {{ caps(t("web_m_about")) }}</p>
       <h2 data-edit="master">{{ about.name }}</h2>
       <p class="chips" data-edit="title experience_years city">{% if about.title %}<span>{{ about.title }}</span>{% endif %}{% if about.years %}<span>{{ t("web_m_about_exp", years=about.years) }}</span>{% endif %}{% if district %}<span>{{ district }}</span>{% endif %}</p>
@@ -236,7 +237,7 @@
     {% if page.phone %}<a href="tel:{{ page.phone }}" data-e="phone">{{ page.phone }}</a>{% endif %}
     {% if instagram_url %}<a href="{{ instagram_url }}" target="_blank" rel="noopener" data-e="instagram">Instagram</a>{% endif %}
   </p>
-  <p class="wordmark" aria-hidden="true">{{ page.name }}</p>
+  <p class="wordmark" aria-hidden="true" style="--wl:{{ [page.name|length, 4]|max }}">{{ page.name }}</p>
   <p class="final__foot">{{ page.name }} · {{ t("web_powered") }}</p>
 </section>
 

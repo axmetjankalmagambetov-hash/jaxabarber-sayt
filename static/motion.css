@@ -47,6 +47,9 @@ ul, ol { list-style: none; }
 .mtop { position: absolute; z-index: 20; inset: 0 0 auto 0; display: flex; align-items: center; gap: var(--s3);
   padding: 12px var(--gutter); padding-top: max(12px, env(safe-area-inset-top));
   background: linear-gradient(rgba(10, 10, 11, .92), rgba(10, 10, 11, 0)); }
+/* the owner's phone showed a band ABOVE the header: this strip paints that band in the header's colour, so the header
+   always looks glued to the top edge (off-screen when the header sits at 0, as it should) */
+.mtop::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 120px; background: #0a0a0b; pointer-events: none; }
 .mtop__me { display: inline-flex; align-items: center; gap: 10px; min-width: 0; touch-action: manipulation; }  /* 3 quick taps never zoom */
 .ava { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--fill);
   transition: transform .3s var(--spring); }
@@ -56,8 +59,9 @@ ul, ol { list-style: none; }
 .mtop__right { display: flex; align-items: center; gap: 12px; flex: none; margin-left: auto; }
 .mtop__nav + .mtop__right { margin-left: 0; }
 .langs { display: inline-flex; padding: 3px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); }
-.langs__item { min-width: 34px; padding: 7px 8px; border-radius: 999px; font: 600 12px/1 var(--body); letter-spacing: .04em;
-  text-align: center; color: var(--muted); }
+.langs__item { position: relative; min-width: 36px; padding: 9px 9px; border-radius: 999px; font: 600 12px/1 var(--body);
+  letter-spacing: .04em; text-align: center; color: var(--muted); touch-action: manipulation; }
+.langs__item::after { content: ""; position: absolute; inset: -9px -3px; }  /* 44 px tall tap area */
 .langs__item.is-active { background: var(--cream); color: var(--ink); }
 @media (min-width: 1000px) {
   .mtop__nav { position: relative; display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(28, 28, 31, .92);
@@ -71,7 +75,57 @@ ul, ol { list-style: none; }
 }
 /* phones: the face and the name stay; the small header button gives way (the hero button and the sticky bar book) */
 @media (max-width: 760px) { .js .mtop__right .btn--sm { display: none; } }
+@media (max-width: 420px) { .mtop { gap: 10px; } .mtop__right { gap: 8px; } .mtop__name { font-size: 14px; } }
 @media (max-width: 330px) { .mtop__name { display: none; } }
+@media (max-width: 420px) { .secbtn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .secbtn { width: 44px; padding: 0; justify-content: center; } }  /* icon only: the name keeps its room */
+
+/* ---- sections on phones (owner, 2026-11-13: "add a part to jump to the headings"); three variants for his pick:
+   a = a chip strip under the header, b = a "Bolimlar" button with a sheet, c = like a, hides on scroll down ---- */
+.mtop__nav a.is-active { color: var(--cream); }
+.secsheet { position: fixed; z-index: 60; inset: auto 0 0 0; padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0; background: #141416; box-shadow: 0 -20px 60px rgba(0, 0, 0, .5); }
+.secsheet[hidden], .secshade[hidden] { display: none; }
+.secshade { position: fixed; z-index: 59; inset: 0; background: rgba(0, 0, 0, .4); }
+.secsheet a { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 6px;
+  border-bottom: 1px solid var(--line); font: 600 18px/1.2 var(--display); }
+.secsheet a::after { content: "\2192"; color: var(--brass); font-family: var(--body); }
+.secsheet a.is-active { color: var(--brass); }
+.secbtn { display: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; font: 600 13px/1 var(--body);
+  color: var(--cream); background: none; box-shadow: inset 0 0 0 1px var(--line); touch-action: manipulation; }
+@media (max-width: 999px) {
+  [data-nav="a"] .mtop__nav, [data-nav="c"] .mtop__nav { position: absolute; left: 0; right: 0; top: 100%; display: flex; gap: 8px;
+    margin: 0; padding: 6px var(--gutter) 10px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+    background: linear-gradient(rgba(10, 10, 11, .94) 70%, rgba(10, 10, 11, 0)); color: var(--muted);
+    transition: transform .35s var(--spring), opacity .25s ease; }
+  [data-nav="a"] .mtop__nav::-webkit-scrollbar, [data-nav="c"] .mtop__nav::-webkit-scrollbar { display: none; }
+  [data-nav="a"] .mtop__nav a, [data-nav="c"] .mtop__nav a { flex: none; display: inline-flex; align-items: center; min-height: 40px;
+    padding: 0 16px; border-radius: 999px; font: 600 14px/1 var(--body); scroll-snap-align: start; touch-action: manipulation;
+    box-shadow: inset 0 0 0 1px var(--line); transition: background .25s ease, color .25s ease, box-shadow .25s ease; }
+  [data-nav="a"] .mtop__nav a.is-active, [data-nav="c"] .mtop__nav a.is-active { background: var(--fill); color: #fff; box-shadow: none; }
+  [data-nav="c"] .mtop.is-tucked .mtop__nav { transform: translateY(-120%); opacity: 0; pointer-events: none; }
+  [data-nav="a"].js .mtop, [data-nav="c"].js .mtop { background: rgba(10, 10, 11, .94); }
+  html[data-nav="a"], html[data-nav="c"] { scroll-padding-top: 128px; }
+  [data-nav="b"] .secbtn { display: inline-flex; align-items: center; gap: 6px; }
+  .secbtn__icon { font-size: 16px; line-height: 1; }
+}
+
+/* ---- the master's face in "About": a circle (owner, 2026-11-13: "the big square is ugly, round is better");
+   a = a big circle above the name, b = a circle inside the name tile ---- */
+.ava-round { display: none; }
+[data-ava="a"] .tile--photo { display: grid; place-items: center; min-height: 0; aspect-ratio: auto; padding: 12px 0; overflow: visible;
+  background: none; box-shadow: none; }
+[data-ava="a"] .tile--photo::after { display: none; }
+[data-ava="a"] .tile--photo .mono, [data-ava="a"] .tile--photo img { position: relative; inset: auto; width: clamp(180px, 52vw, 280px);
+  height: clamp(180px, 52vw, 280px); border-radius: 50%; font-size: clamp(84px, 24vw, 132px);
+  box-shadow: 0 0 0 5px var(--ink), 0 0 0 8px var(--fill), 0 30px 80px rgba(229, 36, 59, .28); }
+[data-ava="b"] .sheet > .bento .tile--photo { display: none; }
+@media (min-width: 861px) { [data-ava="b"] .tile--name { grid-column: 1 / 13; } }
+[data-ava="b"] .ava-round { display: grid; place-items: center; width: 116px; height: 116px; margin-bottom: var(--s3); overflow: hidden;
+  border-radius: 50%; font: 800 56px/1 var(--display); color: #fff;
+  background: radial-gradient(120% 90% at 30% 20%, #ff4d5e 0%, #e5243b 40%, #7a0f1d 100%);
+  box-shadow: 0 0 0 4px var(--ink), 0 0 0 7px var(--fill); }
+[data-ava="b"] .ava-round img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ---- 2. hero ---- */
 .track { position: relative; }
@@ -279,8 +333,8 @@ h2 { font: 800 clamp(25px, 4.4vw, 44px)/1.06 var(--display); letter-spacing: -.0
 .final__sub { color: var(--muted); margin-bottom: var(--s4); }
 .final__links { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); font-size: 15px; }
 .final__links a { border-bottom: 1px solid var(--line); padding-bottom: 2px; }
-.wordmark { margin-top: var(--s5); font: 800 clamp(56px, 15vw, 220px)/.9 var(--display); letter-spacing: -.04em; white-space: nowrap;
-  color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .16); }
+.wordmark { margin: var(--s5) auto 0; font: 800 clamp(24px, calc((100vw - 40px) / var(--wl, 11) * 1.38), 220px)/.9 var(--display);
+  letter-spacing: -.04em; white-space: nowrap; text-align: center; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .16); }
 .final__foot { margin-top: var(--s3); font-size: 13px; color: #71717a; }
 
 /* headings come in when their card arrives: transform + opacity only (a blur on big text repainted every frame) */
