@@ -262,6 +262,7 @@ def build(slug: str, dist: Path | None = None, editor: bool = False) -> Path:
         bundle(slug, out, frames, assets)
         config["headers"][0]["headers"] = [h for h in headers if h["key"] != "X-Robots-Tag"]
         config["functions"] = {"api/sayt.py": {"includeFiles": "api/_sayt/**", "maxDuration": 10}}
+        config["regions"] = ["fra1"]  # Frankfurt: the nearest to Uzbekistan, next to the Upstash store (fra1)
         page = "/api/sayt?lang="
         config["rewrites"] = [{"source": src_path, "destination": page + lang} for src_path, lang in
                               (("/", "uz"), ("/qq", "qq"), ("/qq/", "qq"), ("/ru", "ru"), ("/ru/", "ru"))]
