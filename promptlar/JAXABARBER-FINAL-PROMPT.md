@@ -1,8 +1,10 @@
 # JaxaBarber sayti — yakuniy prompt (Claude Opus 5.5 uchun), 2026-11-14
 
 Bu fayl hamma fikrlarni bitta joyga yig'adi: kechagi 7 ta kamchilik, mashinka sifati, 360° harakat va odamlar
-psixologiyasi. Prompt inglizcha (pastda). Oldingi fayllar: `JAXABARBER-SAYT-PROMPT.md` (tuzilma, tillar),
-`JAXABARBER-SAYT-PROMPT-V3.md` (rang va sichqoncha). Bu fayl ularning o'rnini bosadi.
+psixologiyasi. Prompt inglizcha (pastda). Oldingi ikki fayl (tuzilma va tillar; rang va sichqoncha) git tarixida.
+
+> **2026-11-13 izohi:** bu prompt bajarilgan (bot commit 4b6eec7). Ichidagi fayl yo'llari ESKI (sayt o'shanda bot ichida
+> edi): yangi yo'llar `CLAUDE.md` ning History bo'limida. Hisobot endi `HISOBOT.md` da.
 
 ## Qisqa tahlil (o'zbekcha)
 

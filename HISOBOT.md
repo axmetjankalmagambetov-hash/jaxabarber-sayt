@@ -117,3 +117,9 @@ Bot hisoboti alohida: `../salon_ochret-bot/navbat-bot/HISOBOT.md`.
 ## Hisobot sayt loyihasiga ko'chdi (2026-11-13)
 
 - Saytga oid bo'limlar bot hisobotidan shu faylga ko'chirildi. Bundan keyin sayt o'zgarishlari shu yerga yoziladi.
+
+## Eski ma'lumotlar tozalandi (2026-11-13)
+
+- **`CLAUDE.md`** 10 KB dan 5,5 KB ga qisqardi: bot davridagi uzun tarix qisqa xulosaga aylandi.
+- **O'chirildi:** `promptlar/` dagi ikkita eski topshiriq (`JAXABARBER-SAYT-PROMPT.md`, `-V3.md`); ularning o'rnini
+  `JAXABARBER-FINAL-PROMPT.md` bosgan. Ikkalasi git tarixida qoladi. Testlar: 14 ta o'tdi.
