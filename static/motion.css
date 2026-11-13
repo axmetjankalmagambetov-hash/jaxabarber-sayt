@@ -47,7 +47,7 @@ ul, ol { list-style: none; }
 .mtop { position: absolute; z-index: 20; inset: 0 0 auto 0; display: flex; align-items: center; gap: var(--s3);
   padding: 12px var(--gutter); padding-top: max(12px, env(safe-area-inset-top));
   background: linear-gradient(rgba(10, 10, 11, .92), rgba(10, 10, 11, 0)); }
-.mtop__me { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.mtop__me { display: inline-flex; align-items: center; gap: 10px; min-width: 0; touch-action: manipulation; }  /* 3 quick taps never zoom */
 .ava { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--fill);
   transition: transform .3s var(--spring); }
 .ava--none { display: grid; place-items: center; background: var(--fill); color: #fff; font: 800 17px/1 var(--display); }

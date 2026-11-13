@@ -26,8 +26,9 @@
   <script src="/static/motion.js?v={{ assets }}" defer></script>
   <script src="/static/pointer.js?v={{ assets }}" defer></script>
   <script src="/static/site.js?v={{ assets }}" defer></script>
+  {% if editing %}<link rel="stylesheet" href="/static/editor.css?v={{ assets }}"><script src="/static/editor.js?v={{ assets }}" defer></script>{% endif %}
 </head>
-<body data-frames="{{ frames }}" data-base="{{ frames_base }}" data-v="{{ assets }}">
+<body data-frames="{{ frames }}" data-base="{{ frames_base }}" data-v="{{ assets }}"{% if editing %} data-editing{% endif %}>
 
 {# ---------- 1. top bar: the master's face, the name, sections, languages, booking ---------- #}
 <header class="mtop" id="mtop">
@@ -62,17 +63,17 @@
 
     <div class="beats">
       <div class="beat beat--first" data-from="-1" data-to="0.16">
-        <p class="kicker">{{ caps(kicker) }}{% if district %} · {{ caps(district) }}{% endif %}</p>
-        <h1 style="--nl:{{ name_len }}">{{ page.name }}</h1>
+        <p class="kicker" data-edit="title city">{{ caps(kicker) }}{% if district %} · {{ caps(district) }}{% endif %}</p>
+        <h1 style="--nl:{{ name_len }}" data-edit="name">{{ page.name }}</h1>
         {% if page.rating is not none and page.rating_count %}
         <p class="stars"><b>★ {{ "%.1f"|format(page.rating) }}</b> · {{ t("web_m_rating", count=page.rating_count) }}</p>
         {% endif %}
         <p class="cta"><a class="btn btn--big" href="{{ book_url }}" data-e="book" data-magnet><span>{{ t("web_book_btn") }}</span><i class="arr" aria-hidden="true">→</i></a></p>
       </div>
-      <div class="beat" data-from="0.2" data-to="0.44"><p class="line" data-lines>{{ t("web_m_beat1") }}</p></div>
-      <div class="beat" data-from="0.48" data-to="0.72"><p class="line" data-lines>{{ t("web_m_beat2") }}</p></div>
+      <div class="beat" data-from="0.2" data-to="0.44"><p class="line" data-lines data-edit="text.web_m_beat1">{{ t("web_m_beat1") }}</p></div>
+      <div class="beat" data-from="0.48" data-to="0.72"><p class="line" data-lines data-edit="text.web_m_beat2">{{ t("web_m_beat2") }}</p></div>
       <div class="beat beat--last" data-from="0.78" data-to="2">
-        <p class="line" data-lines>{{ t("web_m_beat3") }}</p>
+        <p class="line" data-lines data-edit="text.web_m_beat3">{{ t("web_m_beat3") }}</p>
         <a class="btn btn--big" href="{{ book_url }}" data-e="book" data-magnet><span>{{ t("web_book_short") }}</span><i class="arr" aria-hidden="true">→</i></a>
       </div>
     </div>
@@ -101,14 +102,14 @@
     </div>
     <div class="tile tile--name rise" data-tilt>
       <p class="kicker">01 — {{ caps(t("web_m_about")) }}</p>
-      <h2>{{ about.name }}</h2>
-      <p class="chips">{% if about.title %}<span>{{ about.title }}</span>{% endif %}{% if about.years %}<span>{{ t("web_m_about_exp", years=about.years) }}</span>{% endif %}{% if district %}<span>{{ district }}</span>{% endif %}</p>
+      <h2 data-edit="master">{{ about.name }}</h2>
+      <p class="chips" data-edit="title experience_years city">{% if about.title %}<span>{{ about.title }}</span>{% endif %}{% if about.years %}<span>{{ t("web_m_about_exp", years=about.years) }}</span>{% endif %}{% if district %}<span>{{ district }}</span>{% endif %}</p>
     </div>
     {% if about.bio %}
-    <blockquote class="tile tile--quote rise" data-tilt><p>{{ about.bio }}</p><cite>— {{ about.name }}</cite></blockquote>
+    <blockquote class="tile tile--quote rise" data-tilt data-edit="bio"><p data-edit-text>{{ about.bio }}</p><cite>— {{ about.name }}</cite></blockquote>
     {% endif %}
     {% if instagram_url %}
-    <a class="tile tile--insta rise" href="{{ instagram_url }}" target="_blank" rel="noopener" data-e="instagram" data-tilt>
+    <a class="tile tile--insta rise" href="{{ instagram_url }}" target="_blank" rel="noopener" data-e="instagram" data-tilt data-edit="instagram">
       {% if works %}<span class="insta__grid">{% for w in works %}<img src="{{ w.small }}" alt="" loading="lazy" decoding="async" width="240" height="240">{% endfor %}</span>{% endif %}
       <span class="insta__line"><b>@{{ page.instagram }}</b><span>{{ t("web_m_insta_more") }} →</span></span>
     </a>
@@ -120,7 +121,7 @@
 
   {# ---------- 5. services and prices ---------- #}
   {% if page.services %}
-  <section class="block" id="services" data-tilt>
+  <section class="block" id="services" data-tilt data-edit="services">
     <p class="kicker rise">02 — {{ caps(t("web_nav_services")) }}</p>
     <h2 class="rise">{{ t("web_services") }}{% if from_price %} <span class="h2__note">{{ from_price }}</span>{% endif %}</h2>
     {% for category, items in groups %}
@@ -167,7 +168,7 @@
 
   {# ---------- 8. reviews ---------- #}
   {% if page.reviews %}
-  <section class="block" id="reviews">
+  <section class="block" id="reviews" data-edit="hidden_reviews">
     <p class="kicker rise">04 — {{ caps(t("web_m_nav_reviews")) }}</p>
     <h2 class="rise">{{ t("web_reviews") }}{% if page.rating is not none %} <span class="h2__note">★ {{ "%.1f"|format(page.rating) }}</span>{% endif %}</h2>
     <div class="revs">
@@ -186,7 +187,7 @@
   <section class="block" id="rules">
     <p class="kicker rise">05 — {{ caps(t("web_m_nav_rules")) }}</p>
     <h2 class="rise">{{ t("web_m_rules") }}</h2>
-    <div class="faq">
+    <div class="faq" data-edit="rules">
       {% for question, answer in rules %}
       <details class="faq__item rise"{% if loop.first %} open{% endif %}><summary>{{ question }}</summary><p>{{ answer }}</p></details>
       {% endfor %}
@@ -202,7 +203,7 @@
       <div>
         <h2 class="rise">{{ t("web_hours") }}</h2>
         {# "today" is marked on the visitor's device by static/site.js (Tashkent time): a static file cannot know the day #}
-        <ul class="week rise" data-today="{{ caps(t('web_today')) }}">
+        <ul class="week rise" data-edit="hours" data-today="{{ caps(t('web_today')) }}">
           {% for d in week %}
           <li class="{% if d.off %} is-off{% endif %}"><span>{{ d.day }}</span><span>{{ d.value }}</span></li>
           {% endfor %}
@@ -212,7 +213,7 @@
       {% if page.address or nav or page.phone or instagram_url %}
       <div>
         <h2 class="rise">{{ t("web_location") }}</h2>
-        {% if page.address %}<p class="addr rise">{{ page.address }}</p>{% endif %}
+        <p class="addr rise" data-edit="address coords phone">{{ page.address or "" }}</p>
         <p class="links rise">
           {% if nav %}<a class="btn btn--line" href="{{ nav.yandex }}" target="_blank" rel="noopener" data-e="map" data-magnet><span>{{ t("web_route") }}</span></a>
           {% elif map_url %}<a class="btn btn--line" href="{{ map_url }}" target="_blank" rel="noopener" data-e="map" data-magnet><span>{{ t("web_map") }}</span></a>{% endif %}
@@ -228,8 +229,8 @@
 
 {# ---------- 11. final call + 12. footer ---------- #}
 <section class="final" id="final">
-  <p class="final__title">{{ t("web_final_title") }}</p>
-  <p class="final__sub">{{ t("web_final_sub") }}</p>
+  <p class="final__title" data-edit="text.web_final_title">{{ t("web_final_title") }}</p>
+  <p class="final__sub" data-edit="text.web_final_sub">{{ t("web_final_sub") }}</p>
   <a class="btn btn--big" href="{{ book_url }}" data-e="book" data-magnet><span>{{ t("web_book_btn") }}</span><i class="arr" aria-hidden="true">→</i></a>
   <p class="final__links">
     {% if page.phone %}<a href="tel:{{ page.phone }}" data-e="phone">{{ page.phone }}</a>{% endif %}
