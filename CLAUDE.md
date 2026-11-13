@@ -1,7 +1,7 @@
 # CLAUDE.md — Navbat sayt (masters' personal websites)
 
 Static showcase sites for Navbat masters (barbers etc.). Separated from the bot on 2026-11-13 at the owner's request
-("make the bot and the site separate"). The bot lives in `../salon_ochret-bot/navbat-bot` (own git); this project shares
+("make the bot and the site separate"). The bot lives in `../barbershop_nawbet_bot/navbat-bot` (own git); this project shares
 NO code with it. The only bridge is a master's `ustalar/<slug>/data.json`, which the bot can export
 (`navbat-bot/scripts/export_site_data.py <slug>`). Owner-facing docs are Uzbek (README.md); talk to the owner in short,
 plain Uzbek (Latin).
@@ -22,7 +22,7 @@ plain Uzbek (Latin).
 - Static constraints: no click beacon, no "open now" status; `static/site.js` marks today's row in Tashkent time.
 - Texts: `i18n/{uz,qq,ru}.json` (missing key -> Uzbek). Karakalpak is NOT reviewed by a native speaker.
 - Owner-facing log (Uzbek): `HISOBOT.md` - append a section after every site change. Its first sections were moved here
-  from the bot's report on 2026-11-13 (the bot's own log is `../salon_ochret-bot/navbat-bot/HISOBOT.md`).
+  from the bot's report on 2026-11-13 (the bot's own log is `../barbershop_nawbet_bot/navbat-bot/HISOBOT.md`).
 
 ## Live
 - JaxaBarber demo: https://jaxabarber.vercel.app = `dist/jaxabarber` (Vercel CLI logged in to the owner's account,
@@ -42,6 +42,8 @@ plain Uzbek (Latin).
 profile, facts/rules from data, prices per language, text coverage, frame budgets, no hidden content without JS, contrast).
 
 ## History (short; full notes are in git history)
+- Folders renamed by the owner on 2026-11-13: `D:/Proyektler/Salon_ochret` -> `D:/Proyektler/Barbershop`, `navbat-sayt` ->
+  `JaxaBarber_sayt` (this project, still for ALL masters), `salon_ochret-bot` -> `barbershop_nawbet_bot`.
 - Old -> new paths (the site lived in the bot repo until 2026-11-13): `web/templates/salon_motion.html` ->
   `templates/usta.html`, `web/static/motion.*|pointer.js` -> `static/`, `web/static/motion/clipper` ->
   `ustalar/jaxabarber/kadrlar`, `web/i18n_qq.py` + the bot's web_m_* texts -> `i18n/*.json`,

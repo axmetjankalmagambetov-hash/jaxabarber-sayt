@@ -2,7 +2,7 @@
 
 Saytga oid har bir o'zgarishdan keyin shu faylga yoziladi: nima o'zgardi va qanday ko'rish.
 
-Bot hisoboti alohida: `../salon_ochret-bot/navbat-bot/HISOBOT.md`.
+Bot hisoboti alohida: `../barbershop_nawbet_bot/navbat-bot/HISOBOT.md`.
 
 > Quyidagi bo'limlar 2026-11-13 gacha bot hisobotida turgan edi. Ulardagi fayl yo'llari ESKI (bot papkasi,
 > `scripts/export_demo_site.py`, `jaxabarber-sayt/`). Yangi yo'llar: "Bot va sayt alohida loyiha bo'ldi" bo'limida
@@ -123,3 +123,10 @@ Bot hisoboti alohida: `../salon_ochret-bot/navbat-bot/HISOBOT.md`.
 - **`CLAUDE.md`** 10 KB dan 5,5 KB ga qisqardi: bot davridagi uzun tarix qisqa xulosaga aylandi.
 - **O'chirildi:** `promptlar/` dagi ikkita eski topshiriq (`JAXABARBER-SAYT-PROMPT.md`, `-V3.md`); ularning o'rnini
   `JAXABARBER-FINAL-PROMPT.md` bosgan. Ikkalasi git tarixida qoladi. Testlar: 14 ta o'tdi.
+
+## Papkalar nomi o'zgardi (2026-11-13)
+
+- Bu loyiha endi **`D:\Proyektler\Barbershop\JaxaBarber_sayt`** (avval `D:\Proyektler\Salon_ochret\navbat-sayt`).
+  Bot: `D:\Proyektler\Barbershop\barbershop_nawbet_bot\navbat-bot`.
+- Hujjatlardagi yo'llar yangilandi; yuqoridagi eski bo'limlarda eski nomlar qolgan (tarix).
+- Tekshirildi: 14 ta test o'tdi, sayt yangi papkadan ochildi: http://localhost:8010/ (uz, /qq/, /ru/).
