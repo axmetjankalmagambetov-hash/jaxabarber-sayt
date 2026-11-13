@@ -21,6 +21,26 @@ plain Uzbek (Latin).
   review. Facts band and rules come only from data (fewer than two facts -> no band).
 - Static constraints: no click beacon, no "open now" status; `static/site.js` marks today's row in Tashkent time.
 - Texts: `i18n/{uz,qq,ru}.json` (missing key -> Uzbek). Karakalpak is NOT reviewed by a native speaker.
+  Master texts in data.json may be a string (Uzbek, as the bot exports) or `{"uz","qq","ru"}`.
+- Letters (`alifbo.py`): Karakalpak 2016 Latin, capitals in markup via `caps()` (ı -> Í; no CSS uppercase); Uzbek
+  texts kept in the current orthography with ʻ U+02BB / ʼ U+02BC and converted at build time to the 2026 alphabet
+  (Ş Ç Ö Ğ; law in force 2027-04-22). `UZ_ALIFBO=1995` switches back. Onest lacks Ǵǵ: qq pages load them from Golos Text.
+- Clipper: `static/clipper.js` draws in a Worker (OffscreenCanvas) from decoded ImageBitmaps; `motion.js` only posts
+  scroll progress (no layout reads per frame, no filters / backdrop-filter while scrolling: they froze it). Frames are
+  baked on the page black with feathered edges (`tools/video_to_frames.py`, parallel, ~1 min).
+- Phones: `static/touch.js` (ripple, vibration on booking, tilt lean); section nav and round avatar have owner
+  variants `?nav=a|b|c`, `?ava=a|b` (default on `<html data-nav data-ava>`; pending his pick, screenshots in `variantlar/`).
+
+## Hidden editor (P7 of `promptlar/JAXABARBER-TUZATISH-PROMPT.md`)
+- 3 taps on the header logo (or `#tahrir`) -> login -> `?tahrir=1` draft page with `static/editor.js|css`.
+- `content.py` = what may change (FIELDS registry; rating, visits, review texts never; bot fields locked when `start`
+  is set), validation, merge into data.json, stores (FileStore / UpstashStore), drafts, publish, 20 versions.
+  `auth.py` = scrypt hashes, signed HttpOnly session, 5 fails -> 15 min lock. `sayt_app.py` = one WSGI app for pages +
+  `/api/editor/*`, used by `preview.py` (local store `ustalar/<slug>/overrides.local.json`, accounts in `.env.local`,
+  both git-ignored) and by Vercel through `build.py <slug> --editor` (`api/sayt.py` + `api/_sayt/`, rewrites).
+- Vercel env vars (names only): EDITOR_LOGIN, EDITOR_PASSWORD_HASH, SESSION_SECRET, OWNER_LOGIN, OWNER_PASSWORD_HASH,
+  UPSTASH_REDIS_REST_URL/_TOKEN (or KV_REST_API_URL/_TOKEN). `tools/parol.py` makes hashes; the owner types passwords.
+- NOT deployed yet: needs his OK for the Upstash store and the env vars. Without --editor the build stays fully static.
 - Owner-facing log (Uzbek): `HISOBOT.md` - append a section after every site change. Its first sections were moved here
   from the bot's report on 2026-11-13 (the bot's own log is `../barbershop_nawbet_bot/navbat-bot/HISOBOT.md`).
 

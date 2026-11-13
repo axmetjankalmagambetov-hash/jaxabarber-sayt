@@ -130,3 +130,81 @@ Bot hisoboti alohida: `../barbershop_nawbet_bot/navbat-bot/HISOBOT.md`.
   Bot: `D:\Proyektler\Barbershop\barbershop_nawbet_bot\navbat-bot`.
 - Hujjatlardagi yo'llar yangilandi; yuqoridagi eski bo'limlarda eski nomlar qolgan (tarix).
 - Tekshirildi: 14 ta test o'tdi, sayt yangi papkadan ochildi: http://localhost:8010/ (uz, /qq/, /ru/).
+
+## Sayt: telefon, mashinka qotishi, harflar va yashirin tahrirlash (2026-11-14)
+
+Topshiriq: `promptlar/JAXABARBER-TUZATISH-PROMPT.md`. Hammasi `tuzatishlar` branchida, Vercel'ga **chiqarilmadi**.
+
+- **Mashinka qotmaydi:** endi uni alohida oqim (Worker) chizadi. Kadrlar oldindan ochib qo'yiladi. Sarlavhalardagi
+  xiralash filtri va tepadagi "shisha" xiralash olib tashlandi. Hech narsa qilinmayotganda mashinka tinch turadi.
+  Telefonda tebranish yarim tezlikda ishlaydi va 20 soniyadan keyin to'xtaydi.
+- **Kvadrat va qizil dumaloq yo'q:** kadrlar qaytadan qirqildi. Fon sahifa qorasi bilan bir xil (#0a0a0b), chetlari
+  yumshoq. Qizil nur endi mashinka atrofida tekis tarqaladi. Kadrlar avvalgidan yengil: telefon to'plami 2,7 MB
+  o'rniga 1,8 MB.
+- **Kompyuterda sudraluvchi dumaloq kursor olib tashlandi.** Magnit tugmalar va og'adigan kartochkalar joyida qoldi.
+- **Olib tashlandi:** "Bepul bekor qilish…" yozuvi (3 joyda) va "↓ pastga suring". Bu ma'lumot "Qoidalar" bo'limida bor.
+- **Pastdagi "Jaxa Barber" yozuvi** endi har qanday ism uzunligida ekranga sig'adi va o'rtada turadi.
+- **Tepadagi panel:** telefoningizda ustida ko'ringan bo'shliq endi panel rangiga bo'yaladi. **O'z telefoningizda
+  tekshiring.** Kompyuterdagi telefon rejimida bu bo'shliq chiqmadi, shuning uchun sababini to'liq aniqlab
+  bo'lmadi. Til tugmalarini barmoq bilan bosish osonlashdi (44 px).
+- **Telefonda harakat:** bosganda barmoq ostidan qizil to'lqin chiqadi. "Yozilish" bosilganda telefon qisqa
+  titraydi (Android). Mashinka barmoqqa va telefon qiyaligiga qarab og'adi (Android). Kartochkalar kirib kelganda
+  yengil buriladi. Pastdagi "Yozilish" tugmasi "nafas oladi".
+- **Shaffoflik:** matnli kartochkalar 90%, raqamlar bandi va Instagram plitkasi 80%. Mashinka kadrlarida haqiqatan
+  oq yaltiroq joylar bor, shuning uchun matn o'qilishi shu eng yorqin nuqtaga qarab testda o'lchanadi.
+- **Harflar:**
+  - Qoraqalpoqcha 2016-yilgi alifbo bo'yicha: bosh harflarda ı → Í ("USTA HAQQÍNDA").
+  - Onest shriftida yo'q Ǵ ǵ harflari unga juda o'xshash Golos Text'dan olinadi.
+  - O'zbekcha **yangi alifboda** (Ş Ç Ö Ğ): "Qönğiroq", "Çorşanba", "Yoziliş". Qonun **2027-yil 22-apreldan**
+    kuchga kiradi, batafsil imlo qoidalari hali e'lon qilinmagan. Eski yozuvga qaytarish uchun `UZ_ALIFBO=1995`.
+  - **Diqqat:** qoidalardagi bot tugmalari nomi ("Vaqtni köçiriş") botning o'zida hali eski alifboda.
+- **Har tilga alohida ma'lumot:** usta haqida matn, xizmat nomlari va manzil QQ / UZ / RU da alohida yoziladi.
+  Botdan oddiy o'zbekcha matn kelsa ham ishlaydi.
+
+### Yashirin tahrirlash (Jaxa saytni o'zi o'zgartiradi)
+
+- **Kirish:** chap tepadagi dumaloq logotipni 1 soniya ichida 3 marta bosing (yoki manzil oxiriga `#tahrir` yozing),
+  keyin login va parolni kiriting.
+- **O'zgartirish:** o'zgartirsa bo'ladigan joylar qizil punktir va ✎ bilan belgilanadi. Bosilgan joy uchun pastdan
+  oyna chiqadi, matnni uch tilda yozish mumkin. "Hammasi" tugmasi ekranda ko'rinmaydigan qismlarni ham ochadi:
+  ish vaqti, qoidalar, Google uchun tavsif. Xizmatlarni qo'shish, o'chirish va tartibini o'zgartirish mumkin.
+  Xaritadagi joy "📍 Mening joylashuvim" tugmasi yoki Yandex havolasi orqali belgilanadi.
+- **Saqlash va chiqarish:** "Saqlash" faqat Jaxaga ko'rinadigan qoralamani saqlaydi. "Chiqarish" bosilgandan keyin
+  o'zgarish 1 daqiqa ichida hammaga ko'rinadi. Oxirgi 20 versiya saqlanadi va "⋯" → "Versiyalar" orqali
+  qaytarish mumkin. Parolni almashtirish ham shu menyuda.
+- **O'zgartirib bo'lmaydi:** reyting, baholar soni, "mijoz keldi" soni va mijozlar sharhlari. Namuna sharhlarni
+  faqat yashirish mumkin. Jaxa botga ulangach, narx, ish vaqti va qoidalar faqat botda o'zgaradi.
+- **Himoya:** parol serverda tekshiriladi va sahifa kodida bo'lmaydi. 5 marta xato kiritilsa, kirish 15 daqiqaga
+  yopiladi. Oddiy mijoz tahrirlash kodini umuman yuklamaydi.
+- **Kompyuterda sinash:** `.venv/Scripts/python preview.py`. Lokal login `.env.local` faylida turadi; o'zingiznikini
+  qilish uchun: `.venv/Scripts/python tools/parol.py --local`.
+
+### Sizdan kerak
+
+1. **Variantlarni tanlang** (`variantlar/` papkasida skrinshotlar bor; lokal saytda manzil oxiriga yozib ko'rasiz):
+   - **Bo'limlar menyusi:**
+     - `?nav=a` — panel ostida tugmachalar;
+     - `?nav=b` — ☰ tugmasi bosilganda pastdan ro'yxat chiqadi;
+     - `?nav=c` — a kabi, lekin pastga surganda yashirinadi, yuqoriga surganda chiqadi.
+   - **Dumaloq ava:**
+     - `?ava=a` — ism ustida katta dumaloq;
+     - `?ava=b` — ism plitkasi ichida kichik dumaloq.
+2. **Qoraqalpoqcha so'zlarni tekshiring** (men ona tili egasi emasman):
+   - "Eslatpe" (eslatma). Balki "Eskertpe" bo'lishi kerakdir?
+   - "tastıyıqlaǵannan".
+   - "Bólimler" (bo'limlar).
+   - Jaxa haqida: "10 jıldan artıq tájiriybe. Jaxa Barber salonınıń iyesi. Hár bir klientke ayrıqsha itibar."
+   - Xizmatlar: "Shash alıw", "Saqal alıw", "Shash + saqal", "Balalar shashın alıw".
+   - Manzil: "Nókis qalası".
+   - Ruscha xizmat nomi "Борода" ham tekshirib ko'ring.
+3. **Tahrirlashni internetga chiqarish uchun ruxsatingiz kerak:**
+   - Vercel hisobingizda bepul Upstash Redis ombori ochiladi.
+   - Login va parol `tools/parol.py` bilan tayyorlanadi. Parolni o'zingiz kiritasiz.
+   - Vercel sozlamalariga quyidagilar yoziladi: `EDITOR_LOGIN`, `EDITOR_PASSWORD_HASH`, `SESSION_SECRET` (va
+     xohlasangiz `OWNER_LOGIN`, `OWNER_PASSWORD_HASH`).
+   - Keyin sayt `build.py jaxabarber --editor` bilan yig'iladi va chiqariladi.
+   - Vercel'ning bepul tarifi shartlarga ko'ra tijoriy bo'lmagan ish uchun. Ustalarga sotishni boshlaganda pullik
+     tarif yoki o'z serveringiz kerak bo'ladi.
+- **Testlar:** 36 ta, hammasi o'tdi.
+- **Haqiqiy telefonda hali sinalmagan:** qotish, tepadagi panel, qiyalikka qarab og'ish. Kompyuterdagi telefon
+  rejimida tekshirildi.
