@@ -157,6 +157,9 @@
     }, { passive: true });
   }
 
+  /* phones: touch.js reports the finger and the tilt; the renderer leans the clipper the same way as for a mouse */
+  window.NavbatLean = function (x, y) { send({ type: "state", leanX: x, leanY: y, input: true }); };
+
   doc.addEventListener("visibilitychange", function () { send({ type: doc.hidden ? "pause" : "resume" }); });
 
   measure();

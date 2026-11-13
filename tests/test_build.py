@@ -38,7 +38,7 @@ def test_three_languages_are_three_folders(site):
 
 def test_static_files_and_frames_are_copied(site):
     out = site["out"]
-    for name in ("motion.css", "motion.js", "clipper.js", "pointer.js", "site.js"):
+    for name in ("motion.css", "motion.js", "clipper.js", "pointer.js", "touch.js", "site.js", "editor.js", "editor.css"):
         assert (out / "static" / name).exists(), name
     assert (out / "kadrlar" / "s" / "000.webp").exists() and (out / "kadrlar" / "d" / "119.avif").exists()
     assert 'data-frames="120"' in site["uz"] and 'data-base="/kadrlar"' in site["uz"]
@@ -147,6 +147,8 @@ def test_content_is_never_hidden_without_javascript():
     css = (STATIC / "motion.css").read_text(encoding="utf-8")
     for rule in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
         selector, body = rule[0].strip(), rule[1]
+        if selector in ("to", "from") or selector.endswith("%"):  # keyframe steps (an effect ends faded, content does not)
+            continue
         if re.search(r"opacity\s*:\s*(0|var\(--o)", body) or "display: none" in body:
             hidden_by_default = (".js " not in selector and ".pointer " not in selector
                                  and selector.split()[-1] not in (
@@ -160,30 +162,43 @@ def test_content_is_never_hidden_without_javascript():
                                      ".ava-round",                             # shown only in avatar variant b
                                      ".secbtn",                                # sections button: nav variant b only
                                      ".secshade[hidden]",                      # a closed sheet
-                                     ".mtop__nav::-webkit-scrollbar"))         # the chip strip scrolls without a bar
+                                     ".mtop__nav::-webkit-scrollbar",          # the chip strip scrolls without a bar
+                                     ".fab::before"))                          # the booking bar's breathing ring
             assert not hidden_by_default, selector
     js = (STATIC / "motion.js").read_text(encoding="utf-8")
     assert "prefers-reduced-motion" in js and "saveData" in js
 
 
 def test_text_stays_readable_over_the_brightest_frame():
-    """WCAG 4.5:1 for card text even when a pure white highlight of the clipper is right behind it."""
+    """Every text colour on every surface keeps its contrast even with the clipper's brightest highlight right behind:
+    the frames really contain pure white. Small text 4.5:1 on --glass; on --glass-lite (facts band, Instagram tile)
+    small text is cream or muted (4.5:1) and the accent only appears large (3:1)."""
     css = (STATIC / "motion.css").read_text(encoding="utf-8")
-    dim = 1.0  # the clipper is never dimmed (owner, 2026-11-13): assume a pure white highlight right behind the card
-    glass = re.search(r"--glass: rgba\((\d+), (\d+), (\d+), ([.\d]+)\)", css)
-    tint, alpha = [int(glass.group(i)) for i in (1, 2, 3)], float(glass.group(4))
+
+    def rgb(name):
+        value = re.search(rf"--{name}: (#[0-9a-f]{{6}}|rgba\(\d+, \d+, \d+, [.\d]+\))", css).group(1)
+        if value.startswith("#"):
+            return tuple(int(value[i:i + 2], 16) for i in (1, 3, 5)), 1.0
+        *channels, alpha = re.findall(r"[.\d]+", value)
+        return tuple(int(c) for c in channels), float(alpha)
 
     def luminance(color):
         channels = [v / 255 for v in color]
         linear = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
         return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
 
-    ink, white = (26, 25, 28), (255, 255, 255)
-    behind = [ink[i] + dim * (white[i] - ink[i]) for i in range(3)]
-    background = [(1 - alpha) * behind[i] + alpha * tint[i] for i in range(3)]
-    for name, color in (("cream", (243, 239, 230)), ("muted", (161, 161, 170)), ("accent", (255, 90, 106))):
-        ratio = (luminance(color) + 0.05) / (luminance(background) + 0.05)
-        assert ratio >= 4.5, (name, round(ratio, 2))
+    from PIL import Image  # the brightest pixel actually in the frames
+    frames = (ROOT / "ustalar" / "jaxabarber" / "kadrlar" / "s").glob("*.webp")
+    brightest = max(Image.open(f).convert("L").getextrema()[1] for f in frames)
+    behind = (max(brightest, 250),) * 3
+    texts = {"cream": rgb("cream")[0], "muted": rgb("muted")[0], "accent": (255, 90, 106)}
+    for surface, needs in (("glass", {"cream": 4.5, "muted": 4.5, "accent": 4.5}),
+                           ("glass-lite", {"cream": 4.5, "muted": 4.5, "accent": 3.0})):
+        tint, alpha = rgb(surface)
+        background = [(1 - alpha) * behind[i] + alpha * tint[i] for i in range(3)]
+        for name, need in needs.items():
+            ratio = (luminance(texts[name]) + 0.05) / (luminance(background) + 0.05)
+            assert ratio >= need, (surface, name, round(ratio, 2))
 
 
 def test_letters_and_languages_on_the_pages(site):

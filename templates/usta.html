@@ -25,6 +25,7 @@
   {% if json_ld %}<script type="application/ld+json">{{ json_ld | safe }}</script>{% endif %}
   <script src="/static/motion.js?v={{ assets }}" defer></script>
   <script src="/static/pointer.js?v={{ assets }}" defer></script>
+  <script src="/static/touch.js?v={{ assets }}" defer></script>
   <script src="/static/site.js?v={{ assets }}" defer></script>
   {% if editing %}<link rel="stylesheet" href="/static/editor.css?v={{ assets }}"><script src="/static/editor.js?v={{ assets }}" defer></script>{% endif %}
 </head>
