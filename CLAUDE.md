@@ -21,6 +21,8 @@ plain Uzbek (Latin).
   review. Facts band and rules come only from data (fewer than two facts -> no band).
 - Static constraints: no click beacon, no "open now" status; `static/site.js` marks today's row in Tashkent time.
 - Texts: `i18n/{uz,qq,ru}.json` (missing key -> Uzbek). Karakalpak is NOT reviewed by a native speaker.
+- Owner-facing log (Uzbek): `HISOBOT.md` - append a section after every site change. Its first sections were moved here
+  from the bot's report on 2026-11-13 (the bot's own log is `../salon_ochret-bot/navbat-bot/HISOBOT.md`).
 
 ## Live
 - JaxaBarber demo: https://jaxabarber.vercel.app = `dist/jaxabarber` (Vercel CLI logged in to the owner's account,
@@ -43,7 +45,8 @@ Old -> new: `web/templates/salon_motion.html` -> `templates/usta.html`, `web/sta
 `web/static/motion/clipper` -> `ustalar/jaxabarber/kadrlar`, `web/i18n_qq.py` + `app/i18n.py` web_m_* -> `i18n/*.json`,
 `scripts/video_to_frames.py|render_clipper_frames.py` -> `tools/`, `scripts/export_demo_site.py` -> `build.py`,
 `D:/Proyektler/Salon_ochret/higgsfield/` -> `ustalar/jaxabarber/video/`, `JAXABARBER-*.md` -> `promptlar/`,
-`jaxabarber-sayt/` -> `dist/jaxabarber/`.
+`jaxabarber-sayt/` -> `dist/jaxabarber/`, the website sections of `Salon_ochret/NAVBAT-V2-HISOBOT.md` -> `HISOBOT.md`
+(the rest of that report -> the bot's `HISOBOT.md`, `NAVBAT-V2-REJA.md` -> the bot's `docs/V2-REJA.md`).
 
 - Site, "motion" page (owner, 2026-11-12; he started the site work himself, before V2-12): `SITE_TEMPLATE=motion`
   (`WebSettings.site_template`, default "poster" so the old tests stay as they are; docker-compose sets motion) renders

@@ -19,6 +19,7 @@ Bot alohida loyiha: `../salon_ochret-bot/navbat-bot`. Ikkalasini bitta narsa bog
 | `tools/` | Videodan kadr qirqish (`video_to_frames.py`), eski chizma mashinka |
 | `promptlar/` | JaxaBarber sayti uchun yozilgan topshiriqlar (spec) |
 | `dist/<usta>/` | Tayyor sayt (yig'ilgandan keyin). Shu papka Vercelga chiqadi |
+| `HISOBOT.md` | Saytdagi har bir o'zgarish haqida hisobot (botniki alohida: bot papkasida `HISOBOT.md`) |
 
 ## Qanday ishlatiladi
 
