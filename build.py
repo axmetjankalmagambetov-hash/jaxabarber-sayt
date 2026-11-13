@@ -1,6 +1,8 @@
 """Build a master's static website from his data file.
 
     python build.py jaxabarber          -> dist/jaxabarber/ (index.html = uz, qq/index.html, ru/index.html, static/, kadrlar/)
+    python build.py jaxabarber --editor -> the same with the hidden editor: pages are rendered by a Vercel Python
+                                           function (api/sayt.py + api/_sayt/) from data.json + the editor's overrides
     python build.py --all               -> every folder in ustalar/ that has a data.json
 
 Input  ustalar/<slug>/data.json   the master's public data (made by the bot: navbat-bot/scripts/export_site_data.py,
@@ -10,7 +12,8 @@ Input  ustalar/<slug>/data.json   the master's public data (made by the bot: nav
        templates/usta.html, static/, i18n/{uz,ru,qq}.json
 Output dist/<slug>/               plain files for any static host (Vercel: `npx vercel deploy --prod --yes` inside it)
 
-The page never talks to a database or a server: booking buttons are Telegram links to the bot.
+Without --editor the page never talks to a server: booking buttons are Telegram links to the bot. With --editor the
+master can change his own site (sayt_app.py, content.py, auth.py); static/, kadrlar/ and rasmlar/ stay static files.
 """
 import hashlib
 import json
@@ -195,12 +198,42 @@ def environment() -> Environment:
     return Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape(["html"]))
 
 
-def build(slug: str, dist: Path | None = None) -> Path:
+EDITOR_FILES = ("build.py", "alifbo.py", "content.py", "auth.py", "sayt_app.py")
+VERCEL_ENTRY = '''"""Vercel Python function: the master's pages and the hidden editor (sayt_app.py). Made by build.py --editor."""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent / "_sayt"
+sys.path.insert(0, str(HERE))
+
+from sayt_app import make_app  # noqa: E402
+
+app = make_app(HERE / "data.json", json.loads((HERE / "site.json").read_text(encoding="utf-8")))
+'''
+
+
+def bundle(slug: str, out: Path, frames: int, assets: str) -> None:
+    """The function and everything it reads, inside api/ (files under _sayt/ are not functions on Vercel)."""
+    target = out / "api" / "_sayt"
+    target.mkdir(parents=True)
+    for name in EDITOR_FILES:
+        shutil.copy2(ROOT / name, target / name)
+    shutil.copytree(ROOT / "templates", target / "templates")
+    shutil.copytree(ROOT / "i18n", target / "i18n")
+    shutil.copy2(ROOT / "ustalar" / slug / "data.json", target / "data.json")
+    (target / "site.json").write_text(json.dumps({"slug": slug, "frames": frames, "assets": assets}), encoding="utf-8")
+    (out / "api" / "sayt.py").write_text(VERCEL_ENTRY, encoding="utf-8")
+    (out / "requirements.txt").write_text("Jinja2==3.1.6\n", encoding="utf-8")
+
+
+def build(slug: str, dist: Path | None = None, editor: bool = False) -> Path:
     src = ROOT / "ustalar" / slug
     data = json.loads((src / "data.json").read_text(encoding="utf-8"))
     out = (dist or ROOT / "dist") / slug
     out.mkdir(parents=True, exist_ok=True)
-    for generated in ("index.html", "qq", "ru", "static", "kadrlar", "rasmlar", "vercel.json"):  # keep .vercel/ (the link)
+    for generated in ("index.html", "qq", "ru", "static", "kadrlar", "rasmlar", "vercel.json", "api",
+                      "requirements.txt"):  # keep .vercel/ (the link)
         path = out / generated
         if path.is_dir():
             shutil.rmtree(path)
@@ -217,30 +250,42 @@ def build(slug: str, dist: Path | None = None) -> Path:
     for path in sorted((ROOT / "static").glob("*")) + sorted((out / "kadrlar").glob("s/00*.webp")):
         digest.update(path.read_bytes())
     assets = digest.hexdigest()[:10]
-    template = environment().get_template("usta.html")
-    texts = load_texts()
-    for code, *_rest, folder in LANGS:
-        target = out / folder / "index.html"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(template.render(**context(data, texts, code, frames, assets)), encoding="utf-8")
     headers = [{"key": "X-Content-Type-Options", "value": "nosniff"}]
     if data.get("sample"):
         headers.append({"key": "X-Robots-Tag", "value": "noindex, nofollow"})
-    (out / "vercel.json").write_text(json.dumps({
+    config = {
         "cleanUrls": True,
         "headers": [{"source": "/(.*)", "headers": headers},
                     {"source": "/(static|kadrlar)/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=86400"}]}],
-    }, indent=2), encoding="utf-8")
+    }
+    if editor:  # pages come from the function (the sample flag and noindex follow the editor's data there)
+        bundle(slug, out, frames, assets)
+        config["headers"][0]["headers"] = [h for h in headers if h["key"] != "X-Robots-Tag"]
+        config["functions"] = {"api/sayt.py": {"includeFiles": "api/_sayt/**", "maxDuration": 10}}
+        page = "/api/sayt?lang="
+        config["rewrites"] = [{"source": src_path, "destination": page + lang} for src_path, lang in
+                              (("/", "uz"), ("/qq", "qq"), ("/qq/", "qq"), ("/ru", "ru"), ("/ru/", "ru"))]
+        config["rewrites"].append({"source": "/api/editor/:op", "destination": "/api/sayt?op=:op"})
+    else:
+        template = environment().get_template("usta.html")
+        texts = load_texts()
+        for code, *_rest, folder in LANGS:
+            target = out / folder / "index.html"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(template.render(**context(data, texts, code, frames, assets)), encoding="utf-8")
+    (out / "vercel.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
     return out
 
 
 def main() -> None:
     args = sys.argv[1:]
+    editor = "--editor" in args
+    args = [a for a in args if a != "--editor"]
     if not args:
         raise SystemExit(__doc__)
     slugs = sorted(p.name for p in (ROOT / "ustalar").iterdir() if (p / "data.json").exists()) if args == ["--all"] else args
     for slug in slugs:
-        out = build(slug)
+        out = build(slug, editor=editor)
         size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file() and ".vercel" not in p.parts)
         print(f"{slug}: {out} ({size / 1024 / 1024:.1f} MB)")
 

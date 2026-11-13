@@ -3,3 +3,8 @@ __pycache__/
 .pytest_cache/
 # build output (python build.py <slug>); dist/<slug>/.vercel/ keeps the Vercel project link
 dist/
+
+# local secrets and the hidden editor's local data (preview.py)
+.env.local
+ustalar/*/overrides.local.json
+ustalar/*/overrides.local.tmp
