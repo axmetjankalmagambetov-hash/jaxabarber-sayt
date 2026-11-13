@@ -45,5 +45,5 @@
     {"name": "Timur", "rating": 4, "text": "Yaxshi, faqat biroz kutib qoldim.", "reply": "Uzr, keyingi safar vaqtida boshlaymiz.", "sample": true}
   ],
   "gallery": [],
-  "_note": "Namuna ma'lumot (sample: true). Haqiqiysi botdan: navbat-bot/scripts/export_site_data.py jaxabarber > data.json. Matnli maydonlar oddiy satr (o'zbekcha) yoki {\"uz\", \"qq\", \"ru\"} bo'lishi mumkin. qq/ru tarjimalarini egasi tekshirishi kerak."
+  "_note": "Namuna ma'lumot (sample: true). Haqiqiysi botdan: nawbet_bot/scripts/export_site_data.py jaxabarber > data.json. Matnli maydonlar oddiy satr (o'zbekcha) yoki {\"uz\", \"qq\", \"ru\"} bo'lishi mumkin. qq/ru tarjimalarini egasi tekshirishi kerak."
 }

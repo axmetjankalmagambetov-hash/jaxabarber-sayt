@@ -1,9 +1,9 @@
 # CLAUDE.md — Navbat sayt (masters' personal websites)
 
 Static showcase sites for Navbat masters (barbers etc.). Separated from the bot on 2026-11-13 at the owner's request
-("make the bot and the site separate"). The bot lives in `../barbershop_nawbet_bot/navbat-bot` (own git); this project shares
+("make the bot and the site separate"). The bot lives in `../barbershop_nawbet_bot/nawbet_bot` (own git); this project shares
 NO code with it. The only bridge is a master's `ustalar/<slug>/data.json`, which the bot can export
-(`navbat-bot/scripts/export_site_data.py <slug>`). Owner-facing docs are Uzbek (README.md); talk to the owner in short,
+(`nawbet_bot/scripts/export_site_data.py <slug>`). Owner-facing docs are Uzbek (README.md); talk to the owner in short,
 plain Uzbek (Latin).
 
 ## Build
@@ -42,7 +42,7 @@ plain Uzbek (Latin).
   UPSTASH_REDIS_REST_URL/_TOKEN (or KV_REST_API_URL/_TOKEN). `tools/parol.py` makes hashes; the owner types passwords.
 - NOT deployed yet: needs his OK for the Upstash store and the env vars. Without --editor the build stays fully static.
 - Owner-facing log (Uzbek): `HISOBOT.md` - append a section after every site change. Its first sections were moved here
-  from the bot's report on 2026-11-13 (the bot's own log is `../barbershop_nawbet_bot/navbat-bot/HISOBOT.md`).
+  from the bot's report on 2026-11-13 (the bot's own log is `../barbershop_nawbet_bot/nawbet_bot/HISOBOT.md`).
 
 ## Live
 - JaxaBarber demo: https://jaxabarber.vercel.app = `dist/jaxabarber` (Vercel CLI logged in to the owner's account,

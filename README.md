@@ -3,7 +3,7 @@
 Har bir usta (barber, sartarosh...) uchun alohida chiroyli sayt. Sayt — oddiy fayllar (HTML, rasm, video kadrlar).
 Bazaga ham, serverga ham ulanmaydi: "Yozilish" tugmalari mijozni Telegram botga olib boradi.
 
-Bot alohida loyiha: `../barbershop_nawbet_bot/navbat-bot`. Ikkalasini bitta narsa bog'laydi — ustaning `data.json` fayli.
+Bot alohida loyiha: `../barbershop_nawbet_bot/nawbet_bot`. Ikkalasini bitta narsa bog'laydi — ustaning `data.json` fayli.
 
 ## Papkalar
 
@@ -42,7 +42,7 @@ cd dist/jaxabarber && npx vercel deploy --prod --yes
 - **Namuna (hozir Jaxa):** `data.json` qo'lda yozilgan, `"sample": true`. Sharhlarda "namuna" belgisi chiqadi,
   qidiruv tizimlari ko'rmaydi (noindex).
 - **Haqiqiy (usta botga ulangandan keyin):** botdan olinadi:
-  `cd ../barbershop_nawbet_bot/navbat-bot && .venv/Scripts/python scripts/export_site_data.py <slug> -o ../../JaxaBarber_sayt/ustalar/<slug>/data.json`
+  `cd ../barbershop_nawbet_bot/nawbet_bot && .venv/Scripts/python scripts/export_site_data.py <slug> -o ../../JaxaBarber_sayt/ustalar/<slug>/data.json`
   Keyin `build.py <slug>`. Rasmlar hozircha qo'lda `rasmlar/` ga qo'yiladi (`data.json` dagi `_media` — botdagi rasm kalitlari).
 
 ## Yangi usta qo'shish

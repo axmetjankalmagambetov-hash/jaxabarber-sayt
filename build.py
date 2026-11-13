@@ -5,7 +5,7 @@
                                            function (api/sayt.py + api/_sayt/) from data.json + the editor's overrides
     python build.py --all               -> every folder in ustalar/ that has a data.json
 
-Input  ustalar/<slug>/data.json   the master's public data (made by the bot: navbat-bot/scripts/export_site_data.py,
+Input  ustalar/<slug>/data.json   the master's public data (made by the bot: nawbet_bot/scripts/export_site_data.py,
                                    or written by hand for a demo with "sample": true)
        ustalar/<slug>/kadrlar/    the hero image sequence {s,m,d}/NNN.{avif,webp} (tools/video_to_frames.py)
        ustalar/<slug>/rasmlar/    optional photos: portrait.jpg, avatar.jpg, works/*.jpg (paths are listed in data.json)
