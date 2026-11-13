@@ -81,55 +81,21 @@ ul, ol { list-style: none; }
 @media (max-width: 760px) { .js .mtop__right .btn--sm { display: none; } }
 @media (max-width: 420px) { .mtop { gap: 10px; } .mtop__right { gap: 8px; } .mtop__name { font-size: 14px; } }
 @media (max-width: 330px) { .mtop__name { display: none; } }
-@media (max-width: 420px) { .secbtn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .secbtn { width: 44px; padding: 0; justify-content: center; } }  /* icon only: the name keeps its room */
-
-/* ---- sections on phones (owner, 2026-11-13: "add a part to jump to the headings"); three variants for his pick:
-   a = a chip strip under the header, b = a "Bolimlar" button with a sheet, c = like a, hides on scroll down ---- */
+/* ---- sections on phones (owner, 2026-11-14 picked variant A of three): a chip strip under the header, the chip of
+   the section on screen in red (scroll-spy in site.js); on laptops the pill nav in the header ---- */
 .mtop__nav a.is-active { color: var(--cream); }
-.secsheet { position: fixed; z-index: 60; inset: auto 0 0 0; padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
-  border-radius: 22px 22px 0 0; background: #141416; box-shadow: 0 -20px 60px rgba(0, 0, 0, .5); }
-.secsheet[hidden], .secshade[hidden] { display: none; }
-.secshade { position: fixed; z-index: 59; inset: 0; background: rgba(0, 0, 0, .4); }
-.secsheet a { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 6px;
-  border-bottom: 1px solid var(--line); font: 600 18px/1.2 var(--display); }
-.secsheet a::after { content: "\2192"; color: var(--brass); font-family: var(--body); }
-.secsheet a.is-active { color: var(--brass); }
-.secbtn { display: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; font: 600 13px/1 var(--body);
-  color: var(--cream); background: none; box-shadow: inset 0 0 0 1px var(--line); touch-action: manipulation; }
 @media (max-width: 999px) {
-  [data-nav="a"] .mtop__nav, [data-nav="c"] .mtop__nav { position: absolute; left: 0; right: 0; top: 100%; display: flex; gap: 8px;
-    margin: 0; padding: 6px var(--gutter) 10px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
-    background: linear-gradient(rgba(10, 10, 11, .94) 70%, rgba(10, 10, 11, 0)); color: var(--muted);
-    transition: transform .35s var(--spring), opacity .25s ease; }
-  [data-nav="a"] .mtop__nav::-webkit-scrollbar, [data-nav="c"] .mtop__nav::-webkit-scrollbar { display: none; }
-  [data-nav="a"] .mtop__nav a, [data-nav="c"] .mtop__nav a { flex: none; display: inline-flex; align-items: center; min-height: 40px;
-    padding: 0 16px; border-radius: 999px; font: 600 14px/1 var(--body); scroll-snap-align: start; touch-action: manipulation;
-    box-shadow: inset 0 0 0 1px var(--line); transition: background .25s ease, color .25s ease, box-shadow .25s ease; }
-  [data-nav="a"] .mtop__nav a.is-active, [data-nav="c"] .mtop__nav a.is-active { background: var(--fill); color: #fff; box-shadow: none; }
-  [data-nav="c"] .mtop.is-tucked .mtop__nav { transform: translateY(-120%); opacity: 0; pointer-events: none; }
-  [data-nav="a"].js .mtop, [data-nav="c"].js .mtop { background: rgba(10, 10, 11, .94); }
-  html[data-nav="a"], html[data-nav="c"] { scroll-padding-top: 128px; }
-  [data-nav="b"] .secbtn { display: inline-flex; align-items: center; gap: 6px; }
-  .secbtn__icon { font-size: 16px; line-height: 1; }
+  .mtop__nav { position: absolute; left: 0; right: 0; top: 100%; display: flex; gap: 8px; margin: 0; padding: 6px var(--gutter) 10px;
+    overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+    background: linear-gradient(rgba(10, 10, 11, .94) 70%, rgba(10, 10, 11, 0)); color: var(--muted); }
+  .mtop__nav::-webkit-scrollbar { display: none; }
+  .mtop__nav a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px;
+    font: 600 14px/1 var(--body); scroll-snap-align: start; touch-action: manipulation; box-shadow: inset 0 0 0 1px var(--line);
+    transition: background .25s ease, color .25s ease, box-shadow .25s ease; }
+  .mtop__nav a.is-active { background: var(--fill); color: #fff; box-shadow: none; }
+  .js .mtop { background: rgba(10, 10, 11, .94); }
+  html { scroll-padding-top: 128px; }
 }
-
-/* ---- the master's face in "About": a circle (owner, 2026-11-13: "the big square is ugly, round is better");
-   a = a big circle above the name, b = a circle inside the name tile ---- */
-.ava-round { display: none; }
-[data-ava="a"] .tile--photo { display: grid; place-items: center; min-height: 0; aspect-ratio: auto; padding: 12px 0; overflow: visible;
-  background: none; box-shadow: none; }
-[data-ava="a"] .tile--photo::after { display: none; }
-[data-ava="a"] .tile--photo .mono, [data-ava="a"] .tile--photo img { position: relative; inset: auto; width: clamp(180px, 52vw, 280px);
-  height: clamp(180px, 52vw, 280px); border-radius: 50%; font-size: clamp(84px, 24vw, 132px);
-  box-shadow: 0 0 0 5px var(--ink), 0 0 0 8px var(--fill), 0 30px 80px rgba(229, 36, 59, .28); }
-[data-ava="b"] .sheet > .bento .tile--photo { display: none; }
-@media (min-width: 861px) { [data-ava="b"] .tile--name { grid-column: 1 / 13; } }
-[data-ava="b"] .ava-round { display: grid; place-items: center; width: 116px; height: 116px; margin-bottom: var(--s3); overflow: hidden;
-  border-radius: 50%; font: 800 56px/1 var(--display); color: #fff;
-  background: radial-gradient(120% 90% at 30% 20%, #ff4d5e 0%, #e5243b 40%, #7a0f1d 100%);
-  box-shadow: 0 0 0 4px var(--ink), 0 0 0 7px var(--fill); }
-[data-ava="b"] .ava-round img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ---- 2. hero ---- */
 .track { position: relative; }
@@ -246,6 +212,19 @@ h2 { font: 800 clamp(25px, 4.4vw, 44px)/1.06 var(--display); letter-spacing: -.0
   .sheet > .bento { grid-template-columns: 1fr; }
   .tile--photo, .tile--name, .tile--quote, .tile--insta, .tile--name + .tile--insta { grid-column: 1 / -1; grid-row: auto; }
   .tile--photo { min-height: 0; aspect-ratio: 1; }
+}
+
+/* ---- the master's face in "About": a big circle above the name (owner, 2026-11-14 picked variant A: "the big
+   square is ugly, round is better"); on phones the name, title and years sit in the middle under it ---- */
+.bento .tile--photo { display: grid; place-items: center; min-height: 0; aspect-ratio: auto; padding: 12px 0; overflow: visible;
+  background: none; box-shadow: none; }
+.bento .tile--photo .mono, .bento .tile--photo img { position: relative; inset: auto; width: clamp(180px, 52vw, 280px);
+  height: clamp(180px, 52vw, 280px); border-radius: 50%; font-size: clamp(84px, 24vw, 132px);
+  box-shadow: 0 0 0 5px var(--ink), 0 0 0 8px var(--fill), 0 30px 80px rgba(229, 36, 59, .28); }
+.pointer .tile--photo::after { display: none; }
+@media (max-width: 860px) {
+  .bento .tile--name { align-items: center; text-align: center; }
+  .bento .tile--name .chips { justify-content: center; }
 }
 
 /* ---- 5. services ---- */

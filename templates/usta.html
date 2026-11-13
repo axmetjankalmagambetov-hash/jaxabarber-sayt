@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ html_lang }}" data-nav="a" data-ava="a">
+<html lang="{{ html_lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -102,7 +102,6 @@
       {% endif %}
     </div>
     <div class="tile tile--name rise" data-tilt>
-      <span class="ava-round" aria-hidden="true">{% if about.photo %}<img src="{{ about.photo.small }}" alt="" width="240" height="240" loading="lazy">{% else %}{{ initial }}{% endif %}</span>
       <p class="kicker">01 — {{ caps(t("web_m_about")) }}</p>
       <h2 data-edit="master">{{ about.name }}</h2>
       <p class="chips" data-edit="title experience_years city">{% if about.title %}<span>{{ about.title }}</span>{% endif %}{% if about.years %}<span>{{ t("web_m_about_exp", years=about.years) }}</span>{% endif %}{% if district %}<span>{{ district }}</span>{% endif %}</p>

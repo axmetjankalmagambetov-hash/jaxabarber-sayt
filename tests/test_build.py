@@ -158,10 +158,6 @@ def test_content_is_never_hidden_without_javascript():
                                      "summary::-webkit-details-marker",
                                      ".bento::before",                         # decoration only: no edge stroke
                                      ".tile--photo::after",                    # no spotlight on the round photo
-                                     ".tile--photo",                           # avatar variant b: the circle moves into the name tile
-                                     ".ava-round",                             # shown only in avatar variant b
-                                     ".secbtn",                                # sections button: nav variant b only
-                                     ".secshade[hidden]",                      # a closed sheet
                                      ".mtop__nav::-webkit-scrollbar",          # the chip strip scrolls without a bar
                                      ".fab::before"))                          # the booking bar's breathing ring
             assert not hidden_by_default, selector

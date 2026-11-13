@@ -16,87 +16,31 @@
   row.firstElementChild.appendChild(em);
 })();
 
-/* Sections on phones (owner, 2026-11-13). Variants for his pick, previewed with ?nav=a|b|c and ?ava=a|b (the page's
-   default is on <html data-nav data-ava>): a = chips under the header, b = a "Bo'limlar" button + sheet, c = chips
-   that hide while scrolling down. All variants: the chip of the section on screen is marked (scroll-spy). */
+/* Sections on phones (owner, 2026-11-14 picked the chip strip under the header): the chip of the section on screen is
+   marked and scrolled into view (scroll-spy). On laptops the same links are the pill nav in the header. */
 (function () {
   "use strict";
-  var doc = document, root = doc.documentElement, nav = doc.getElementById("secnav"), bar = doc.getElementById("mtop");
-  var params = new URLSearchParams(location.search);
-  if (/^[abc]$/.test(params.get("nav") || "")) { root.setAttribute("data-nav", params.get("nav")); }
-  if (/^[ab]$/.test(params.get("ava") || "")) { root.setAttribute("data-ava", params.get("ava")); }
-  if (!nav || !bar) { return; }
+  var doc = document, nav = doc.getElementById("secnav");
+  if (!nav || !("IntersectionObserver" in window)) { return; }
   var links = [].slice.call(nav.querySelectorAll("a"));
   var sections = links.map(function (a) { return doc.querySelector(a.getAttribute("href")); });
-
-  /* b: a button beside the languages opens a sheet with big rows */
-  var sheet = null, shade = null;
-  var button = doc.createElement("button");
-  button.type = "button";
-  button.className = "secbtn";
-  var word = root.lang === "ru" ? "Разделы" : root.lang === "kaa" ? "Bólimler" : "Boʻlimlar";
-  var icon = doc.createElement("span"), label = doc.createElement("span");
-  icon.className = "secbtn__icon"; icon.setAttribute("aria-hidden", "true"); icon.textContent = "☰";
-  label.className = "secbtn__label"; label.textContent = word;
-  button.appendChild(icon); button.appendChild(label);
-  button.setAttribute("aria-expanded", "false");
-  var right = bar.querySelector(".mtop__right");
-  if (right) { right.insertBefore(button, right.firstChild); }
-  function closeSheet() {
-    if (sheet) { sheet.hidden = true; shade.hidden = true; button.setAttribute("aria-expanded", "false"); }
-  }
-  button.addEventListener("click", function () {
-    if (!sheet) {
-      shade = doc.createElement("div"); shade.className = "secshade"; shade.addEventListener("click", closeSheet);
-      sheet = doc.createElement("nav"); sheet.className = "secsheet"; sheet.setAttribute("aria-label", word);
-      links.forEach(function (a) {
-        var copy = a.cloneNode(true);
-        copy.addEventListener("click", closeSheet);
-        sheet.appendChild(copy);
-      });
-      doc.body.appendChild(shade); doc.body.appendChild(sheet);
-    }
-    var open = button.getAttribute("aria-expanded") !== "true";
-    sheet.hidden = !open; shade.hidden = !open;
-    button.setAttribute("aria-expanded", String(open));
-  });
-  doc.addEventListener("keydown", function (event) { if (event.key === "Escape") { closeSheet(); } });
-
-  /* scroll-spy: the section across the upper middle of the screen */
   function mark(index) {
     links.forEach(function (a, i) { a.classList.toggle("is-active", i === index); });
-    if (sheet) { [].forEach.call(sheet.querySelectorAll("a"), function (a, i) { a.classList.toggle("is-active", i === index); }); }
     var chip = links[index];
     if (chip && nav.scrollWidth > nav.clientWidth) {
       nav.scrollTo({ left: Math.max(0, chip.offsetLeft - 16), behavior: "smooth" });
     }
   }
-  if ("IntersectionObserver" in window) {
-    var visible = [];
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        var i = sections.indexOf(entry.target);
-        var at = visible.indexOf(i);
-        if (entry.isIntersecting && at < 0) { visible.push(i); }
-        if (!entry.isIntersecting && at >= 0) { visible.splice(at, 1); }
-      });
-      mark(visible.length ? Math.min.apply(null, visible) : -1);
-    }, { rootMargin: "-35% 0px -55% 0px" });
-    sections.forEach(function (s) { if (s) { spy.observe(s); } });
-  }
-
-  /* c: the chips step aside while scrolling down and come back on the way up */
-  /* straight from the scroll event (one read, a class toggle only on change): animation frames stall in some
-     in-app browsers */
-  var lastY = window.pageYOffset, tucked = false;
-  window.addEventListener("scroll", function () {
-    if (root.getAttribute("data-nav") !== "c") { return; }
-    var y = window.pageYOffset;
-    if (Math.abs(y - lastY) < 6) { return; }
-    var tuck = y > lastY && y > 200;
-    if (tuck !== tucked) { tucked = tuck; bar.classList.toggle("is-tucked", tuck); }
-    lastY = y;
-  }, { passive: true });
+  var visible = [];
+  var spy = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      var i = sections.indexOf(entry.target), at = visible.indexOf(i);
+      if (entry.isIntersecting && at < 0) { visible.push(i); }
+      if (!entry.isIntersecting && at >= 0) { visible.splice(at, 1); }
+    });
+    mark(visible.length ? Math.min.apply(null, visible) : -1);
+  }, { rootMargin: "-35% 0px -55% 0px" });
+  sections.forEach(function (s) { if (s) { spy.observe(s); } });
 })();
 
 /* The hidden editor's door (owner, 2026-11-13): 3 taps on the round logo within a second, or #tahrir in the address,
