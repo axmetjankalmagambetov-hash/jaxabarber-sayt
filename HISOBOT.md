@@ -208,3 +208,15 @@ Topshiriq: `promptlar/JAXABARBER-TUZATISH-PROMPT.md`. Hammasi `tuzatishlar` bran
 - **Testlar:** 36 ta, hammasi o'tdi.
 - **Haqiqiy telefonda hali sinalmagan:** qotish, tepadagi panel, qiyalikka qarab og'ish. Kompyuterdagi telefon
   rejimida tekshirildi.
+
+## Sizning tanlovingiz va internetga tayyorlash (2026-11-14)
+
+- **Qoldi:** panel ostidagi bo'limlar tugmachalari va katta dumaloq ava (A variantlar). B va C olib tashlandi.
+- Telefonda "Jaxa", "Barber" va "10 yil tajriba" endi dumaloq ostida, o'rtada turadi.
+- Qoraqalpoqcha: "Eslatpe" o'rniga **"Eskertpe"** (3 joyda), siz tasdiqlagandek.
+- Bot uchun eslatmalar botning `CLAUDE.md` fayliga yozildi (bot repoda commit qilinmadi). Bot papkasi endi
+  `barbershop_nawbet_bot/nawbet_bot`, sayt hujjatlaridagi yo'llar yangilandi.
+- **Tahrirlashni internetga chiqarish:**
+  - Server funksiyasi Vercel'ning sinov manzilida ishladi.
+  - Upstash ombori Frankfurtda ochiladi, tarifi bepul. Pullik tarifga avtomatik o'tish **o'chirilgan**.
+  - Login va parolni `tools/parol.py --vercel` to'g'ridan-to'g'ri Vercel'ga yozadi, parol ekranda ko'rinmaydi.
