@@ -48,20 +48,41 @@
     lastX = x; lastY = y;
     send(x, y);
   }
-  doc.addEventListener("touchmove", function (event) {
-    var t = event.touches[0];
-    if (t) { lean((t.clientX / window.innerWidth) * 2 - 1, (t.clientY / window.innerHeight) * 2 - 1); }
-  }, { passive: true });
-  doc.addEventListener("touchend", function () { lean(0, 0); }, { passive: true });
+  /* owner, 2026-11-14: the clipper moved against the swipe. A finger on a phone means scrolling, so it no longer leans
+     the clipper; the tilt works only while the page rests, low-pass filtered, with a dead zone (?harakat=eski: old way) */
+  var legacy = new URLSearchParams(location.search).get("harakat") === "eski";
+  var scrolling = false, touching = false, settle = 0;
+  function moving() {
+    scrolling = true;
+    clearTimeout(settle);
+    settle = setTimeout(function () { scrolling = false; }, 300);
+    lean(0, 0);
+  }
+  window.addEventListener("scroll", function () { if (!legacy) { moving(); } }, { passive: true });
+  doc.addEventListener("touchstart", function () { touching = true; }, { passive: true });
+  doc.addEventListener("touchend", function () { touching = false; if (legacy) { lean(0, 0); } }, { passive: true });
+  if (legacy) {
+    doc.addEventListener("touchmove", function (event) {
+      var t = event.touches[0];
+      if (t) { lean((t.clientX / window.innerWidth) * 2 - 1, (t.clientY / window.innerHeight) * 2 - 1); }
+    }, { passive: true });
+  }
 
   var needsPermission = window.DeviceOrientationEvent && typeof window.DeviceOrientationEvent.requestPermission === "function";
   if (window.DeviceOrientationEvent && !needsPermission) {
-    var rest = null;
+    var rest = null, gx = 0, gy = 0, last = 0;
     window.addEventListener("deviceorientation", function (event) {
       if (event.gamma === null || event.beta === null) { return; }
       if (rest === null) { rest = event.beta; }           /* however the phone is held, that is "straight" */
       rest += (event.beta - rest) * 0.01;                  /* and it slowly follows a new grip */
-      lean(event.gamma / 25, (event.beta - rest) / 25);
+      if (legacy) { lean(event.gamma / 25, (event.beta - rest) / 25); return; }
+      var t = Date.now(), k = last ? Math.min(1, (t - last) / 400) : 1;  /* low-pass, ~400 ms */
+      last = t;
+      gx += (event.gamma - gx) * k;
+      gy += (event.beta - rest - gy) * k;
+      if (scrolling || touching) { return; }               /* the page moves: no lean at all */
+      function dead(v) { return Math.abs(v) < 2 ? 0 : v - (v > 0 ? 2 : -2); }  /* a still hand does nothing */
+      lean(dead(gx) / 25, dead(gy) / 25);
     }, { passive: true });
   }
 })();

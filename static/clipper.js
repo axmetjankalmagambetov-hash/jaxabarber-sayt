@@ -10,9 +10,14 @@
    - one clearRect + 1-2 drawImage + a pre-rendered glow per frame, and only when something changed; the loop sleeps
      when nothing moves; idle rocking runs at 30 fps on phones and fades out after 20 s without input.
 
-   Messages from motion.js: init {canvas, base, total, version, width, height, ratio, phone},
+   Phones (owner, 2026-11-14: "jerky while swiping"): the progress is followed by an exponential approach with a speed
+   cap (no spring, no overshoot), there is no lean while the page moves, and the 560 px "p" set made for the drawn size
+   is decoded whole up front (a window of 48 on phones with < 4 GB), so a swipe never shows a blurry frame.
+   ?harakat=eski (legacy) keeps the old spring and lean for one comparison round; ?fps=1 (stats) posts numbers.
+
+   Messages from motion.js: init {canvas, base, total, version, width, height, ratio, phone, legacy, stats, memory},
    size {width, height, ratio, phone}, state {p?, calm?, finalTop?, leanX?, leanY?, input?}, pause, resume.
-   Messages to motion.js: progress {loaded, total}, ready {ext}. */
+   Messages to motion.js: progress {loaded, total}, ready {ext}, stats {fps, dropped, fallback, decoded, mb, set}. */
 (function (scope) {
   "use strict";
 
@@ -21,6 +26,14 @@
   function pad(n) { return (n < 10 ? "00" : n < 100 ? "0" : "") + n; }
   function smooth(x) { x = clamp(x); return x * x * (3 - 2 * x); }
 
+  /* the phone follow: an exponential approach (critically damped, so it never overshoots), framerate independent
+     (dt in seconds), with a speed cap in units per second so a flick plays out evenly instead of jumping */
+  function follow(current, target, dt, tau, cap) {
+    var step = (target - current) * (1 - Math.exp(-Math.max(0, dt) / tau));
+    var most = cap * Math.max(0, dt);
+    return current + (step > most ? most : step < -most ? -most : step);
+  }
+
   var AVIF = "AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIGAAGiAhoNCAyExlHh4Yhh5555oAAAJBAyRxhQr4=";
 
   function create(canvas, o, post) {
@@ -28,13 +41,14 @@
     var total = o.total, base = o.base, version = o.version ? "?v=" + o.version : "";
     var raf = scope.requestAnimationFrame ? function (f) { scope.requestAnimationFrame(f); }
       : function (f) { setTimeout(function () { f(now()); }, 16); };
-    var W = 1, H = 1, ratio = 1, phone = false;
+    var W = 1, H = 1, ratio = 1, phone = false, legacy = !!o.legacy, memory = o.memory || 0, lastT = 0;
+    var stats = o.stats ? { since: now(), frames: 0, dropped: 0, fallback: 0, drawn: 0, dts: [] } : null;
     var target = 0, current = 0, velocity = 0, idle = 0, lastScroll = -1e9, lastInput = now();
     var calmTo = 1, calm = 1, leanToX = 0, leanToY = 0, leanX = 0, leanY = 0, finalTop = 1e9, finalK = 0;
     var previews = new Array(total), sharp = {}, sharpCount = 0, inflight = {}, queue = [], running = 0;
     var previewSize = 320, sharpSize = 1080, sharpSet = "m", sharpExt = "webp", cap = 16, sharpOn = false;
     var loaded = 0, scheduled = false, paused = false, lastKey = "", dirty = true, skip = false, centre = -99;
-    var glow = makeGlow();
+    var glow = makeGlow(), phoneSet = true;  /* false once the "p" set turns out to be missing (an older master's site) */
 
     function makeGlow() {
       var size = 256, g = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(size, size)
@@ -54,6 +68,13 @@
     /* decoded sizes follow the DRAWN size in device pixels; the sharp window follows the memory budget */
     function plan() {
       var device = drawSize() * ratio * 1.08;
+      if (phone && phoneSet) {  /* the set made for phones: decoded whole when the phone can afford ~150 MB */
+        if (sharpSet !== "p") { dropSharp(); }
+        sharpSet = "p"; sharpSize = 560; previewSize = 240;
+        cap = memory === 0 || memory >= 4 ? total : Math.min(total, 48);
+        return;
+      }
+      if (sharpSet === "p") { dropSharp(); }
       sharpSet = device > 1150 ? "d" : "m";
       var size = Math.round(Math.min(sharpSet === "d" ? 1440 : 1080, device));
       if (Math.abs(size - sharpSize) / sharpSize > 0.25) { dropSharp(); }
@@ -112,6 +133,14 @@
 
     /* ---- sharp frames: pick the format that DECODES faster here (bytes matter less than smoothness) ---- */
     function startSharp() {
+      if (phone && phoneSet) {
+        fetch(base + "/p/000.webp" + version, { method: "HEAD" }).then(function (r) { return r.ok; }, function () { return false; })
+          .then(function (ok) {
+            if (!ok) { phoneSet = false; plan(); }
+            sharpExt = "webp"; sharpOn = true; post({ type: "ready", ext: "webp", set: sharpSet }); refill(true);
+          });
+        return;
+      }
       var probe = new Blob([Uint8Array.from(atob(AVIF), function (c) { return c.charCodeAt(0); })], { type: "image/avif" });
       scope.createImageBitmap(probe).then(function (bmp) { bmp.close(); return true; }, function () { return false; })
         .then(function (avif) {
@@ -158,7 +187,7 @@
     }
 
     function pumpSharp() {
-      var limit = phone ? 2 : 3;
+      var limit = 3;
       while (running < limit && queue.length) {
         var index = queue.shift();
         if (sharp[index] || inflight[index]) { continue; }
@@ -168,6 +197,9 @@
             if (setAtStart !== sharpSet || sizeAtStart !== sharpSize || !inflight[i]) { bmp.close(); return; }
             sharp[i] = bmp; sharpCount++;
             if (Math.abs(i - position(current)) < 2) { dirty = true; wake(); }
+            if (sharpCount === total) {  /* every sharp frame is ready: the blurry previews are not needed any more */
+              for (var k = 0; k < total; k++) { if (previews[k]) { previews[k].close(); previews[k] = null; } }
+            }
           }).catch(function () {}).then(function () {
             delete inflight[i]; running--; pumpSharp();
           });
@@ -177,6 +209,10 @@
 
     function frameAt(i) {
       if (sharp[i]) { return sharp[i]; }
+      for (var n = 1; n <= 2; n++) {  /* a sharp neighbour looks smoother than the exact frame blurred */
+        if (sharp[i - n]) { return sharp[i - n]; }
+        if (sharp[i + n]) { return sharp[i + n]; }
+      }
       if (previews[i]) { return previews[i]; }
       for (var d = 1; d < total; d++) {
         if (previews[i - d]) { return previews[i - d]; }
@@ -210,8 +246,9 @@
       var rock = idle * fade * 3.5 * Math.sin(t / 520) * calm;
       var x = Math.max(0, Math.min(total - 1, position(p) + rock));
       var size = drawSize() * move.scale * (1 - 0.3 * finalK);
-      var cx = W * (phone ? 0.5 : 0.66 - 0.16 * middle) + leanX * 14;
-      var cy = H * (phone ? 0.36 + 0.14 * middle : 0.5) + leanY * 10;
+      var calmPhone = phone && !legacy;
+      var cx = W * (phone ? 0.5 : 0.66 - 0.16 * middle) + leanX * (calmPhone ? 6 : 14);
+      var cy = H * (phone ? 0.36 + 0.14 * middle : 0.5) + leanY * (calmPhone ? 4 : 10);
       /* the final call: the clipper rides above it and leaves the text on clear black (owner, 2026-11-13) */
       if (finalK > 0) { cy += (Math.min(cy, finalTop - size * 0.45) - cy) * finalK; }
       var key = x.toFixed(2) + "|" + cx.toFixed(1) + "|" + cy.toFixed(1) + "|" + size.toFixed(1) + "|"
@@ -221,6 +258,7 @@
       var img0 = frameAt(i0), img1 = a > 0.02 ? frameAt(i1) : null;
       if (!img0) { return; }
       lastKey = key; dirty = false;
+      if (stats) { stats.drawn++; if (img0 !== sharp[i0]) { stats.fallback++; } }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -257,16 +295,29 @@
     function tick(t) {
       scheduled = false;
       if (paused) { return; }
-      /* under-damped spring: follows the scroll, overshoots a little and swings back when the thumb stops */
-      velocity += (target - current) * 0.075;
-      velocity *= 0.72;
-      current += velocity;
-      if (Math.abs(target - current) < 0.0002 && Math.abs(velocity) < 0.0002) { current = target; velocity = 0; }
+      var dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 1 / 60;
+      lastT = t;
+      if (phone && !legacy) {
+        /* phones: follow the finger evenly; at most ~90 frames a second, never past the target */
+        var before = current;
+        current = follow(current, target, dt, 0.12, 90 / Math.max(1, total - 1));
+        velocity = current - before;
+        if (Math.abs(target - current) < 0.0002) { current = target; velocity = 0; }
+      } else {
+        /* laptops: under-damped spring: follows the scroll, overshoots a little and swings back when the wheel stops */
+        velocity += (target - current) * 0.075;
+        velocity *= 0.72;
+        current += velocity;
+        if (Math.abs(target - current) < 0.0002 && Math.abs(velocity) < 0.0002) { current = target; velocity = 0; }
+      }
       var resting = t - lastScroll > 1500;
       idle += ((resting ? 1 : 0) - idle) * (resting ? 0.02 : 0.2);
       var finalTo = finalTop < H ? smooth((H - finalTop) / (H * 0.6)) : 0;
-      var moves = Math.abs(leanToX - leanX) + Math.abs(leanToY - leanY) + Math.abs(calmTo - calm) + Math.abs(finalTo - finalK);
-      leanX += (leanToX - leanX) * 0.06; leanY += (leanToY - leanY) * 0.06;
+      /* phones: no lean at all while the page moves (it fought the swipe); it eases back to the centre */
+      var moving = phone && !legacy && t - lastScroll < 300;
+      var aimX = moving ? 0 : leanToX, aimY = moving ? 0 : leanToY;
+      var moves = Math.abs(aimX - leanX) + Math.abs(aimY - leanY) + Math.abs(calmTo - calm) + Math.abs(finalTo - finalK);
+      leanX += (aimX - leanX) * 0.06; leanY += (aimY - leanY) * 0.06;
       calm += (calmTo - calm) * 0.08; finalK += (finalTo - finalK) * 0.2;
       var rocking = idle > 0.001 && t - lastInput < 23000;
       var busy = velocity !== 0 || moves > 0.0005 || dirty;
@@ -274,7 +325,27 @@
       /* phones: the idle rocking alone is drawn at 30 fps (half the work, the eye does not see it) */
       skip = !busy && rocking && phone ? !skip : false;
       if (!skip) { paint(t); }
-      if (busy || rocking || loaded < total) { wake(); }
+      if (stats) { measure(t, dt); }
+      if (busy || rocking || loaded < total) { wake(); } else { lastT = 0; }
+    }
+
+    /* ?fps=1: frames per second while moving, dropped frames (longer than 1.5 x the median), fallback share */
+    function measure(t, dt) {
+      stats.frames++;
+      stats.dts.push(dt);
+      if (stats.dts.length > 90) { stats.dts.shift(); }
+      var sorted = stats.dts.slice().sort(function (a, b) { return a - b; }), median = sorted[sorted.length >> 1];
+      if (stats.dts.length > 10 && dt > median * 1.5) { stats.dropped++; }
+      var span = (t - stats.since) / 1000;
+      if (span < 1) { return; }
+      var decodedBytes = sharpCount * sharpSize * sharpSize * 4, n = 0;
+      for (var k = 0; k < total; k++) { if (previews[k]) { n++; } }
+      decodedBytes += n * previewSize * previewSize * 4;
+      post({ type: "stats", fps: Math.round(stats.frames / span), dropped: stats.dropped,
+             fallback: stats.drawn ? Math.round(stats.fallback / stats.drawn * 100) : 0,
+             decoded: sharpCount + "/" + total, mb: Math.round(decodedBytes / 1048576), set: sharpSet,
+             mode: phone && !legacy ? "yangi" : legacy ? "eski" : "kompyuter" });
+      stats.since = t; stats.frames = 0; stats.dropped = 0; stats.fallback = 0; stats.drawn = 0;
     }
 
     function wake() {
@@ -313,6 +384,6 @@
       }
     };
   } else {
-    scope.NavbatClipper = { create: create };
+    scope.NavbatClipper = { create: create, follow: follow };
   }
 })(self);

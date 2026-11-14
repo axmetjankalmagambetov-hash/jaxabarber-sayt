@@ -28,6 +28,8 @@ plain Uzbek (Latin).
 - Clipper: `static/clipper.js` draws in a Worker (OffscreenCanvas) from decoded ImageBitmaps; `motion.js` only posts
   scroll progress (no layout reads per frame, no filters / backdrop-filter while scrolling: they froze it). Frames are
   baked on the page black with feathered edges (`tools/video_to_frames.py`, parallel, ~1 min).
+  Phones: a critically damped follow with a speed cap (no spring), no lean while scrolling, the 560 px `p` set decoded
+  whole (`--sets p` remakes only it). `?fps=1` = numbers overlay; `?harakat=eski` = the old motion, until the owner picks.
 - Phones: `static/touch.js` (ripple, vibration on booking, tilt lean); section nav and round avatar have owner
   variants `?nav=a|b|c`, `?ava=a|b` (default on `<html data-nav data-ava>`; pending his pick, screenshots in `variantlar/`).
 

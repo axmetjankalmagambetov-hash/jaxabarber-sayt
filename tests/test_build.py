@@ -131,7 +131,7 @@ def test_every_language_has_every_text_with_the_same_placeholders():
 
 def test_frames_exist_in_three_sizes_and_two_formats_and_stay_light():
     """s (preview) loads for every visitor; m (phones) or d (large screens) follows. AVIF + WebP fallback."""
-    budgets = {"s": 900_000, "m": 3_000_000, "d": 4_500_000}  # bytes per format per set
+    budgets = {"s": 900_000, "m": 3_000_000, "d": 4_500_000, "p": 2_000_000}  # bytes per format per set
     counts = set()
     for name, limit in budgets.items():
         for fmt in ("avif", "webp"):

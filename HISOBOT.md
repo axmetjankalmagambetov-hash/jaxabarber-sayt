@@ -238,3 +238,26 @@ Topshiriq: `promptlar/JAXABARBER-TUZATISH-PROMPT.md`. Hammasi `tuzatishlar` bran
   qo'shadi ("Hammasi" → "Telegram (shaxsiy sahifa)"). Havola qanday yozilsa ham to'g'ri ko'rinishga keltiriladi.
 - Bu havolalar Google uchun ham qo'shildi (haqiqiy sahifada, `sameAs`).
 - Testlar: 38 ta, hammasi o'tdi. Vercel'ga hali **chiqarilmadi**, sizning ruxsatingiz kerak.
+
+## Mashinka telefonda surganda silliq (2026-11-14)
+
+Topshiriq: `promptlar/JAXABARBER-MASHINKA-SILLIQ-PROMPT.md`.
+
+- **Barmoq endi mashinkani tortmaydi.** Surish paytida mashinka siljimaydi va burilmaydi. Telefon qiyaligi faqat
+  sahifa tinch turganda, juda yumshoq ishlaydi; qo'lning mayda titrashi hisobga olinmaydi.
+- **Prujina o'rniga silliq "yetib olish":** mashinka orqaga qaytmaydi. Tez surganda ham kadrlar bir tekis
+  almashadi (soniyasiga ko'pi bilan ~90 kadr). Kompyuterda harakat avvalgidek qoldi.
+- **Xira kadr yo'q:** telefon uchun alohida 560 px kadrlar to'plami qilindi (jami 1,1 MB). U to'liq oldindan
+  tayyorlab qo'yiladi; xotirasi kam telefonda 48 tasi tayyorlanadi. Tiniq kadr hali tayyor bo'lmasa, xira nusxa
+  o'rniga eng yaqin tiniq kadr ko'rsatiladi. Sinovda 1 soniyalik surishda xira kadr 0%.
+- **O'lchash:** saytni manzil oxiriga `?fps=1` qo'shib oching, ekranning chap tomonida raqamlar chiqadi:
+  - kadr/s — soniyasiga kadrlar;
+  - tushgan — tushib qolgan kadrlar;
+  - xira % — xira kadrlar ulushi;
+  - tiniq — nechta tiniq kadr tayyor;
+  - xotira — qancha xotira ishlatilyapti.
+- **Solishtirish:** manzil oxiriga `?harakat=eski` qo'shilsa, eski harakat chiqadi. Ikkalasini birga ham
+  qo'shsa bo'ladi: `?harakat=eski&fps=1`. Siz tanlagandan keyin eskisi olib tashlanadi.
+- Brauzer paneli yashirin bo'lgani uchun haqiqiy kadr tezligini kompyuterda o'lchab bo'lmadi. Asosiy natijani
+  sizning telefoningizdagi raqamlar ko'rsatadi.
+- Testlar: 41 ta, hammasi o'tdi. Saytga hali **chiqarilmadi**.

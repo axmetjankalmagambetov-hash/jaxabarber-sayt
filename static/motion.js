@@ -40,7 +40,23 @@
              ratio: Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2) };
   }
 
+  var query = new URLSearchParams(location.search);
+  var legacy = query.get("harakat") === "eski", overlay = null;
+  if (query.get("fps") === "1") {  /* ?fps=1: numbers for the owner's phone (nothing of this runs without it) */
+    overlay = doc.createElement("pre");
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.style.cssText = "position:fixed;z-index:99;left:8px;top:120px;margin:0;padding:8px 10px;border-radius:10px;"
+      + "font:600 12px/1.45 ui-monospace,Consolas,monospace;color:#fff;background:rgba(0,0,0,.78);pointer-events:none;";
+    overlay.textContent = "fps: surib ko'ring";
+    body.appendChild(overlay);
+  }
+
   function onRenderer(m) {
+    if (m.type === "stats" && overlay) {
+      overlay.textContent = "kadr/s  " + m.fps + "\ntushgan " + m.dropped + "\nxira %  " + m.fallback
+        + "\ntiniq   " + m.decoded + " (" + m.set + ")\nxotira  " + m.mb + " MB\nharakat " + m.mode
+        + "\noqim    " + (root.getAttribute("data-renderer") || "?");
+    }
     if (m.type === "progress" && load) {
       load.style.width = (m.loaded / m.total * 100) + "%";
       if (m.loaded >= m.total) { load.style.opacity = "0"; }
@@ -50,6 +66,7 @@
   function startRenderer() {
     var init = sizes();
     init.type = "init"; init.base = base; init.total = total; init.version = version;
+    init.legacy = legacy; init.stats = !!overlay; init.memory = navigator.deviceMemory || 0;
     init.p = progress(window.pageYOffset);
     var src = "/static/clipper.js" + (version ? "?v=" + version : "");
     if (canvas.transferControlToOffscreen && window.Worker) {
