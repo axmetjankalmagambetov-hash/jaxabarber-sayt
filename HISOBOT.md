@@ -220,3 +220,9 @@ Topshiriq: `promptlar/JAXABARBER-TUZATISH-PROMPT.md`. Hammasi `tuzatishlar` bran
   - Server funksiyasi Vercel'ning sinov manzilida ishladi.
   - Upstash ombori Frankfurtda ochiladi, tarifi bepul. Pullik tarifga avtomatik o'tish **o'chirilgan**.
   - Login va parolni `tools/parol.py --vercel` to'g'ridan-to'g'ri Vercel'ga yozadi, parol ekranda ko'rinmaydi.
+- **Internetga chiqdi (2026-11-14):** https://jaxabarber.vercel.app endi tahrirlash bilan ishlaydi.
+  - Upstash ombori ochilib, loyihaga ulandi (siz shartlarni qabul qildingiz, tarif bepul).
+  - Login va parolni siz `tools/parol.py --vercel` bilan yozdingiz.
+  - Tekshirildi: 3 tilda sahifalar ochiladi va keshdan tez beriladi. Kirishsiz tahrirlash ishlamaydi, noto'g'ri
+    login rad etiladi, begona saytdan kelgan so'rov bloklanadi.
+  - Haqiqiy login bilan kirishni siz telefonda sinab ko'rishingiz kerak.
