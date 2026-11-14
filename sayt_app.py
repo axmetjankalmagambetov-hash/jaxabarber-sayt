@@ -14,6 +14,8 @@ Same code on Vercel (api/sayt.py, a Python function behind rewrites; static file
     GET  /api/editor/versions
     POST /api/editor/restore      {rev}                         -> that version becomes the draft
     POST /api/editor/password     {old, new} (master) | {new} (owner: resets the master's password)
+    POST /api/editor/upload       raw WebP / JPEG body (shrunk in the browser) -> {path: "foto/<hash>.webp"}
+    GET  /foto/<hash>.webp        an uploaded picture (immutable, cached for a year)
 
 Public pages are cached by the CDN (s-maxage=60, stale-while-revalidate), so a cold function start is never on a
 visitor's path. If the store cannot be reached, the page is rendered from data.json alone (never an error page).
@@ -170,6 +172,15 @@ def make_app(data_path: Path, site: dict, *, static_dir: Path | None = None, sto
         if op == "restore" and method == "POST":
             draft = box.restore(body_of(environ).get("rev"), who)
             return as_json(start_response, "200 OK", {"ok": True, "rev": draft["rev"]})
+        if op == "upload" and method == "POST":
+            try:
+                size = int(environ.get("CONTENT_LENGTH") or 0)
+            except ValueError:
+                size = 0
+            if size > content.MAX_IMAGE:
+                raise content.Invalid("Rasm juda katta (600 KB gacha)")
+            path = content.save_image(store, slug, environ["wsgi.input"].read(size) if size else b"")
+            return as_json(start_response, "200 OK", {"ok": True, "path": path})
         if op == "password" and method == "POST":
             body = body_of(environ)
             new = body.get("new") or ""
@@ -205,6 +216,14 @@ def make_app(data_path: Path, site: dict, *, static_dir: Path | None = None, sto
             lang = (query.get("lang") or [None])[0] if path.startswith("/api/") else LANG_PATHS.get(path)
             if lang in ("uz", "qq", "ru"):
                 return page(environ, start_response, lang, query)
+            name = path[len("/foto/"):] if path.startswith("/foto/") else (query.get("foto") or [None])[0]
+            if name:
+                found = content.load_image(store, slug, name) if store is not None else None
+                if not found:
+                    return respond(start_response, "404 Not Found", b"Not found", [("Content-Type", "text/plain")])
+                kind, raw = found
+                return respond(start_response, "200 OK", raw, [("Content-Type", kind),
+                                                               ("Cache-Control", "public, max-age=31536000, immutable")])
             served = static(environ, start_response, path)
             if served is not None:
                 return served

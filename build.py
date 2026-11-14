@@ -308,6 +308,7 @@ def build(slug: str, dist: Path | None = None, editor: bool = False) -> Path:
         config["rewrites"] = [{"source": src_path, "destination": page + lang} for src_path, lang in
                               (("/", "uz"), ("/qq", "qq"), ("/qq/", "qq"), ("/ru", "ru"), ("/ru/", "ru"))]
         config["rewrites"].append({"source": "/api/editor/:op", "destination": "/api/sayt?op=:op"})
+        config["rewrites"].append({"source": "/foto/:name", "destination": "/api/sayt?foto=:name"})
     else:
         template = environment().get_template("usta.html")
         texts = load_texts()

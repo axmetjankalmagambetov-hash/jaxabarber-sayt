@@ -49,6 +49,7 @@ FIELDS = {f.key: f for f in (
     Field("master", "text", "Ismi", "about", max=24, hint="«Usta haqida» boʻlimidagi katta ism"),
     Field("experience_years", "int", "Tajriba (yil)", "about", lo=0, hi=70),
     Field("bio", "multiline", "Oʻzi haqida", "about", max=400, per_lang=True),
+    Field("photo", "photo", "Ustaning rasmi (dumaloq)", "about", hint="Telefondan rasm tanlang: oʻrtasi dumaloq qilib kesiladi"),
     Field("instagram", "instagram", "Instagram", "about", hint="Faqat nom: jaxa_barber"),
     Field("services", "services", "Xizmatlar va narxlar", "services", bot=True),
     Field("hidden_reviews", "reviews", "Namuna sharhlarni yashirish", "reviews"),
@@ -169,6 +170,12 @@ def clean(key: str, value, data: dict):
         if value and not re.fullmatch(r"[A-Za-z0-9._]{1,30}", value):
             raise Invalid("Instagram: faqat lotin harflari, raqam, nuqta va _")
         return value or None
+    if f.kind == "photo":  # a picture uploaded through /api/editor/upload: foto/<hash>.webp|jpg, or none
+        if value in (None, ""):
+            return None
+        if not isinstance(value, str) or not re.fullmatch(r"foto/[0-9a-f]{16}\.(webp|jpg)", value):
+            raise Invalid("Rasm: avval rasmni yuklang")
+        return value
     if f.kind == "telegram":  # the master's own account; the booking bot is linked elsewhere
         value = (value or "").strip()
         value = re.sub(r"^(https?://)?(www\.)?(t\.me|telegram\.me)/", "", value).strip("/@ ")
@@ -467,3 +474,45 @@ class Content:
                 self.store.set(self._key("draft"), draft)
                 return draft
         raise Invalid("Bunday versiya yoʻq")
+
+
+# ---------------------------------------------------------------- pictures (owner, 2026-11-14: "Jaxa puts his own photo")
+# Shrunk in the browser (800 px, WebP or JPEG, no EXIF / GPS: a canvas re-encode drops them), kept in the same store
+# as base64 under <slug>:img:<hash>, served by the app at /foto/<hash>.<ext> with a one-year immutable cache.
+MAX_IMAGE = 600 * 1024
+IMAGE_TYPES = {"image/webp": "webp", "image/jpeg": "jpg"}
+
+
+def image_kind(raw: bytes) -> str | None:
+    """The real type by the first bytes (never trust the header alone)."""
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return "image/webp"
+    if raw[:3] == b"\xff\xd8\xff":
+        return "image/jpeg"
+    return None
+
+
+def save_image(store, slug: str, raw: bytes) -> str:
+    import base64
+    import hashlib
+    if not raw or len(raw) > MAX_IMAGE:
+        raise Invalid("Rasm juda katta (600 KB gacha)")
+    kind = image_kind(raw)
+    if kind not in IMAGE_TYPES:
+        raise Invalid("Faqat rasm (WebP yoki JPEG)")
+    digest = hashlib.sha1(raw).hexdigest()[:16]
+    store.set(f"{slug}:img:{digest}", {"type": kind, "data": base64.b64encode(raw).decode()})
+    return f"foto/{digest}.{IMAGE_TYPES[kind]}"
+
+
+def load_image(store, slug: str, name: str) -> tuple[str, bytes] | None:
+    import base64
+    import re as _re
+    m = _re.fullmatch(r"([0-9a-f]{16})\.(webp|jpg)", name or "")
+    if not m or store is None:
+        return None
+    item = store.get(f"{slug}:img:{m.group(1)}")
+    if not item:
+        return None
+    return item["type"], base64.b64decode(item["data"])
+

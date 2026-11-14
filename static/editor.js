@@ -329,6 +329,55 @@
     instagram: function (f, value) { return lineInput(f, value); },
     telegram: function (f, value) { return lineInput(f, value); },
     youtube: function (f, value) { return lineInput(f, value, "url"); },
+    /* the master's photo: picked on the phone, cut to a centred square, shrunk to 800 px and re-encoded in the
+       browser (WebP, JPEG where WebP cannot be written; a re-encode also drops EXIF / GPS), then uploaded */
+    photo: function (f, value) {
+      var current = value || null;
+      var circle = el("div", { style: "width:140px;height:140px;margin:0 auto 14px;border-radius:50%;overflow:hidden;"
+        + "background:#e5243b;display:grid;place-items:center;font:800 56px/1 Unbounded,system-ui;color:#fff;"
+        + "box-shadow:0 0 0 4px #0a0a0b,0 0 0 7px #e5243b" });
+      function show() {
+        circle.textContent = "";
+        if (current) {
+          circle.appendChild(el("img", { src: "/" + current, alt: "", style: "width:100%;height:100%;object-fit:cover" }));
+        } else { circle.textContent = "?"; }
+      }
+      show();
+      var status = el("p", { "class": "ed-note", text: f.hint });
+      var file = el("input", { type: "file", accept: "image/*", style: "display:none" });
+      var pick = el("button", { "class": "ed-btn", type: "button", text: "📷 Rasm tanlash", on: { click: function () { file.click(); } } });
+      var remove = el("button", { "class": "ed-btn ed-btn--ghost", type: "button", text: "Olib tashlash", on: { click: function () {
+        current = null; show(); status.textContent = "Rasm olib tashlanadi (Saqlash bosilgandan keyin).";
+      } } });
+      file.addEventListener("change", function () {
+        var chosen = file.files && file.files[0];
+        if (!chosen) { return; }
+        status.textContent = "Tayyorlanmoqda…";
+        var url = URL.createObjectURL(chosen), img = new Image();
+        img.onload = function () {
+          var side = Math.min(img.naturalWidth, img.naturalHeight), out = Math.min(800, side);
+          var canvas = doc.createElement("canvas");
+          canvas.width = canvas.height = out;
+          canvas.getContext("2d").drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, out, out);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(function (blob) {
+            function send(b) {
+              status.textContent = "Yuklanmoqda…";
+              fetch("/api/editor/upload", { method: "POST", credentials: "same-origin", headers: { "Content-Type": b.type }, body: b })
+                .then(function (r) { return r.json().then(function (d) { if (!r.ok) { throw new Error(d.error || "Xatolik"); } return d; }); })
+                .then(function (d) { current = d.path; show(); status.textContent = "Tayyor. Endi «Saqlash»."; })
+                .catch(function (error) { status.textContent = ""; sheet.showError(error.message); });
+            }
+            if (blob && blob.type === "image/webp") { send(blob); return; }
+            canvas.toBlob(function (jpeg) { send(jpeg); }, "image/jpeg", 0.86);  /* Safari before WebP encoding */
+          }, "image/webp", 0.85);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); sheet.showError("Bu faylni ochib boʻlmadi"); };
+        img.src = url;
+      });
+      return { node: el("div", { "class": "ed-field" }, [circle, el("div", { "class": "ed-row" }, [pick, remove]), status, file]),
+               read: function () { return current; } };
+    },
     phone: function (f, value) { return lineInput(f, value, "tel"); },
     coords: function (f, value) {
       var shown = el("p", { "class": "ed-note", text: value ? value.lat + ", " + value.lon : "Joy belgilanmagan" });

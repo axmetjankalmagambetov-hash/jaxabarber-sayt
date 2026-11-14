@@ -204,3 +204,37 @@ def test_profile_links_are_cleaned_up(client):
 def test_a_draft_url_is_never_cached_even_without_a_session(client):
     page = client.call("GET", "/", query="tahrir=1")  # a stranger opening the editor URL
     assert dict(page["headers"])["Cache-Control"] == "private, no-store"
+
+
+WEBP = b"RIFF\x24\x00\x00\x00WEBPVP8 " + b"\x00" * 24  # the first bytes of a WebP file are enough for the type check
+
+
+def test_the_master_uploads_his_photo_and_it_shows_in_both_circles(client):
+    assert client.call("POST", "/api/editor/upload", None)["status"] == 401  # no session, no upload
+    client.login()
+    raw_call = client.call  # upload sends raw bytes, not JSON
+
+    def upload(data, kind="image/webp"):
+        environ_body = data
+        import io as _io
+        environ = {"REQUEST_METHOD": "POST", "PATH_INFO": "/api/editor/upload", "QUERY_STRING": "", "HTTP_HOST": "localhost:8010",
+                   "CONTENT_LENGTH": str(len(environ_body)), "wsgi.input": _io.BytesIO(environ_body), "REMOTE_ADDR": "10.0.0.1",
+                   "HTTP_COOKIE": client.cookie, "HTTP_ORIGIN": "http://localhost:8010", "CONTENT_TYPE": kind}
+        out = {}
+        body = b"".join(client.app(environ, lambda status, headers: out.update(status=int(status.split()[0]))))
+        return out["status"], json.loads(body)
+
+    assert upload(b"<html>not a picture</html>")[0] == 400
+    assert upload(b"\xff\xd8\xff" + b"0" * (700 * 1024))[0] == 400  # too big
+    status, answer = upload(WEBP)
+    assert status == 200 and re.fullmatch(r"foto/[0-9a-f]{16}\.webp", answer["path"])
+    picture = raw_call("GET", "/" + answer["path"])
+    assert picture["status"] == 200 and dict(picture["headers"])["Cache-Control"].endswith("immutable")
+    rev = raw_call("GET", "/api/editor/state")["json"]["rev"]
+    assert raw_call("POST", "/api/editor/draft", {"rev": rev, "changes": {"photo": "foto/../../etc"}})["status"] == 400
+    draft = raw_call("POST", "/api/editor/draft", {"rev": rev, "changes": {"photo": answer["path"]}})
+    raw_call("POST", "/api/editor/publish", {"rev": draft["json"]["rev"]})
+    client.cookie = ""
+    page = raw_call("GET", "/")["body"]
+    assert page.count(f'src="/{answer["path"]}"') >= 2  # the header circle and the big circle in "About"
+    assert raw_call("GET", "/foto/0123456789abcdef.webp")["status"] == 404

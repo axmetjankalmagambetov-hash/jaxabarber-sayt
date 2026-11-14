@@ -282,3 +282,16 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
   - eski kod va izohlar tozalandi.
 - **Sizning qaroringiz kutilmoqda:** sharhlardagi "namuna" belgisi hali eski tilla rangda.
 - Testlar: 43 ta, hammasi o'tdi. Saytga hali **chiqarilmadi**.
+
+## Jaxa o'z rasmini qo'ya oladi (2026-11-14)
+
+- **Tahrirlashda yangi bo'lim:** "Ustaning rasmi (dumaloq)". Katta dumaloqni (yoki "Hammasi" ichidagi shu bo'limni)
+  bosing, keyin "📷 Rasm tanlash" ni bosib telefondan rasm tanlang. Rasmning o'rtasi dumaloq qilib kesiladi, 800 px
+  gacha kichraytiriladi, joylashuv (GPS) ma'lumoti o'chiriladi. Keyin "Saqlash", so'ng "Chiqarish".
+- Rasm ikkala joyda chiqadi: tepadagi kichik dumaloqda va "Usta haqida"dagi katta dumaloqda.
+- Rasm alohida xizmatda emas, mavjud bepul omborda saqlanadi (bitta rasm taxminan 50–150 KB). Shuning uchun yangi
+  hisob yoki ruxsat kerak bo'lmadi.
+- Faqat haqiqiy rasm qabul qilinadi (WebP yoki JPEG, 600 KB gacha). Rasmni faqat tizimga kirgan usta yuklay oladi.
+- Ishlar galereyasi keyinroq shu yo'l bilan qo'shiladi.
+- Kompyuterdagi telefon rejimida sinaldi: rasm tanlash → yuklash → saqlash → ikkala dumaloqda chiqdi. Testlar: 44 ta,
+  hammasi o'tdi. Saytga hali **chiqarilmadi**.

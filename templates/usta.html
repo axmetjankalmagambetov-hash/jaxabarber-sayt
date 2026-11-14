@@ -94,7 +94,7 @@
   {# ---------- 4. about the master: a bento grid ---------- #}
   {% if about %}
   <section class="bento" id="about">
-    <div class="tile tile--photo rise" data-tilt>
+    <div class="tile tile--photo rise" data-tilt data-edit="photo">
       {% if about.photo %}
       <img src="{{ about.photo.large }}" width="800" height="1000" alt="{{ about.name }}" loading="lazy" decoding="async">
       {% else %}
