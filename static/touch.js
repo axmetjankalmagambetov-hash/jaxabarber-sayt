@@ -4,8 +4,8 @@
 
    press      buttons, service rows and cards answer a press with a red ripple from the finger (CSS .ripple)
    booking    a short vibration on Android when a booking button is pressed (not on iOS: no API there)
-   clipper    the clipper leans toward the finger while it drags, and on Android follows the phone's tilt
-              (deviceorientation without a permission prompt; iOS asks for permission, so it is skipped there)
+   clipper    no finger lean (a finger on a phone means scrolling); on Android the clipper follows the phone's tilt
+              only while the page rests, filtered, with a dead zone (no permission prompt; skipped on iOS)
    Cards settle in with a light 3D turn by CSS scroll-driven animations (motion.css); nothing is hidden. */
 (function () {
   "use strict";

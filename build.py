@@ -285,8 +285,11 @@ def build(slug: str, dist: Path | None = None, editor: bool = False) -> Path:
     if (src / "rasmlar").exists():
         shutil.copytree(src / "rasmlar", out / "rasmlar")
     digest = hashlib.sha1()
-    for path in sorted((ROOT / "static").glob("*")) + sorted((out / "kadrlar").glob("s/00*.webp")):
+    for path in sorted((ROOT / "static").glob("*")):
         digest.update(path.read_bytes())
+    # every frame counts by name and size (reading 14 MB on each build was slow): a remade set gets a new ?v= at once
+    for path in sorted((out / "kadrlar").rglob("*.*")):
+        digest.update(f"{path.relative_to(out).as_posix()}:{path.stat().st_size};".encode())
     assets = digest.hexdigest()[:10]
     headers = [{"key": "X-Content-Type-Options", "value": "nosniff"}]
     if data.get("sample"):

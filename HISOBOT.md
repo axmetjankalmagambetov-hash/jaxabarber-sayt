@@ -261,3 +261,24 @@ Topshiriq: `promptlar/JAXABARBER-MASHINKA-SILLIQ-PROMPT.md`.
 - Brauzer paneli yashirin bo'lgani uchun haqiqiy kadr tezligini kompyuterda o'lchab bo'lmadi. Asosiy natijani
   sizning telefoningizdagi raqamlar ko'rsatadi.
 - Testlar: 41 ta, hammasi o'tdi. Saytga hali **chiqarilmadi**.
+
+## Dizayn tekshiruvi va tuzatishlar (2026-11-14)
+
+Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzatildi:
+
+- **Telefon yonboshga qo'yilganda:** endi u ham telefon deb hisoblanadi: yangi silliq harakat va telefon kadrlari
+  ishlaydi. Sarlavha panel va bo'limlar ostidan boshlanadi, ism kichrayadi (844×390 da o'lchandi).
+- **Tahrirlash sahifasi keshda qolmaydi:** endi uni kim ochsa ham, Jaxa saqlash bosgandan keyin tahrirlash paneli
+  yo'qolmaydi.
+- **Oxirgi sarlavha** ("Keyingi obrazingiz…") bosh qism tugashi bilan yo'qoladi va mashinka ustidan o'tmaydi.
+- **Qizil halqa** endi har kadrda xiralashtirilmaydi, uning o'rniga yengil keng chiziq chiziladi. Telefonda yengilroq.
+- **Bo'lim tugmachalari va logotip** endi 44 px, barmoq bilan bosish oson.
+- **"30 000 sömdan" va "★ 4.9" yozuvlari** endi to'q fonda, mashinka ustida ham aniq o'qiladi.
+- **Mayda sayqallar:**
+  - qiyalik endi tebranishni to'xtovsiz ushlab turmaydi (batareya tejaladi);
+  - iPhone'da 48 ta kadr tayyorlanadi, hammasi emas (xotira tejaladi);
+  - kadrlar qayta yasalsa, telefonlarda darhol yangisi ko'rinadi;
+  - kompyuterda surish yengillashdi;
+  - eski kod va izohlar tozalandi.
+- **Sizning qaroringiz kutilmoqda:** sharhlardagi "namuna" belgisi hali eski tilla rangda.
+- Testlar: 43 ta, hammasi o'tdi. Saytga hali **chiqarilmadi**.

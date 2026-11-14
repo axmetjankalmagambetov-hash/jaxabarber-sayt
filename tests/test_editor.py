@@ -199,3 +199,8 @@ def test_profile_links_are_cleaned_up(client):
     rev = answer["json"]["rev"]
     for bad in ({"telegram": "ab"}, {"youtube": "https://youtu.be/dQw4w9WgXcQ"}, {"youtube": "https://evil.example/@x"}):
         assert client.call("POST", "/api/editor/draft", {"rev": rev, "changes": bad})["status"] == 400, bad
+
+
+def test_a_draft_url_is_never_cached_even_without_a_session(client):
+    page = client.call("GET", "/", query="tahrir=1")  # a stranger opening the editor URL
+    assert dict(page["headers"])["Cache-Control"] == "private, no-store"

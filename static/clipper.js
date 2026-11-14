@@ -41,7 +41,7 @@
     var total = o.total, base = o.base, version = o.version ? "?v=" + o.version : "";
     var raf = scope.requestAnimationFrame ? function (f) { scope.requestAnimationFrame(f); }
       : function (f) { setTimeout(function () { f(now()); }, 16); };
-    var W = 1, H = 1, ratio = 1, phone = false, legacy = !!o.legacy, memory = o.memory || 0, lastT = 0;
+    var W = 1, H = 1, ratio = 1, phone = false, touch = false, legacy = !!o.legacy, memory = o.memory || 0, lastT = 0;
     var stats = o.stats ? { since: now(), frames: 0, dropped: 0, fallback: 0, drawn: 0, dts: [] } : null;
     var target = 0, current = 0, velocity = 0, idle = 0, lastScroll = -1e9, lastInput = now();
     var calmTo = 1, calm = 1, leanToX = 0, leanToY = 0, leanX = 0, leanY = 0, finalTop = 1e9, finalK = 0;
@@ -68,10 +68,10 @@
     /* decoded sizes follow the DRAWN size in device pixels; the sharp window follows the memory budget */
     function plan() {
       var device = drawSize() * ratio * 1.08;
-      if (phone && phoneSet) {  /* the set made for phones: decoded whole when the phone can afford ~150 MB */
+      if (touch && phoneSet) {  /* the set made for phones: decoded whole when the phone can afford ~150 MB */
         if (sharpSet !== "p") { dropSharp(); }
         sharpSet = "p"; sharpSize = 560; previewSize = 240;
-        cap = memory === 0 || memory >= 4 ? total : Math.min(total, 48);
+        cap = memory >= 4 ? total : Math.min(total, 48);  /* unknown (iOS, Firefox) = the safe window */
         return;
       }
       if (sharpSet === "p") { dropSharp(); }
@@ -80,13 +80,14 @@
       if (Math.abs(size - sharpSize) / sharpSize > 0.25) { dropSharp(); }
       sharpSize = size;
       previewSize = Math.round(Math.max(200, Math.min(480, device * 0.5)));
-      var budget = (phone ? 120 : 220) * 1048576;
+      var budget = (touch ? 120 : 220) * 1048576;
       var previewBytes = previewSize * previewSize * 4 * total;
       cap = Math.max(8, Math.min(48, Math.floor((budget - previewBytes) / (sharpSize * sharpSize * 4))));
     }
 
     function size(m) {
       W = Math.max(1, m.width); H = Math.max(1, m.height); ratio = m.ratio || 1; phone = !!m.phone;
+      touch = m.touch === undefined ? phone : !!m.touch;  /* motion and frames follow the finger, layout the width */
       var cw = Math.round(W * ratio), ch = Math.round(H * ratio);
       if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }  /* a resize clears it */
       if (ctx.imageSmoothingQuality) { ctx.imageSmoothingQuality = "high"; }
@@ -133,7 +134,7 @@
 
     /* ---- sharp frames: pick the format that DECODES faster here (bytes matter less than smoothness) ---- */
     function startSharp() {
-      if (phone && phoneSet) {
+      if (touch && phoneSet) {
         fetch(base + "/p/000.webp" + version, { method: "HEAD" }).then(function (r) { return r.ok; }, function () { return false; })
           .then(function (ok) {
             if (!ok) { phoneSet = false; plan(); }
@@ -246,7 +247,7 @@
       var rock = idle * fade * 3.5 * Math.sin(t / 520) * calm;
       var x = Math.max(0, Math.min(total - 1, position(p) + rock));
       var size = drawSize() * move.scale * (1 - 0.3 * finalK);
-      var calmPhone = phone && !legacy;
+      var calmPhone = touch && !legacy;
       var cx = W * (phone ? 0.5 : 0.66 - 0.16 * middle) + leanX * (calmPhone ? 6 : 14);
       var cy = H * (phone ? 0.36 + 0.14 * middle : 0.5) + leanY * (calmPhone ? 4 : 10);
       /* the final call: the clipper rides above it and leaves the text on clear black (owner, 2026-11-13) */
@@ -283,12 +284,13 @@
       if (ring > 0.01) {  /* the accent ring around the last beat */
         ctx.beginPath();
         ctx.arc(cx, cy, Math.min(size * 0.44, W * 0.46) * grow, 0, Math.PI * 2);
-        ctx.lineWidth = Math.max(1.5, size / 300);
-        ctx.strokeStyle = "rgba(229,36,59," + (0.9 * ring).toFixed(3) + ")";
-        ctx.shadowColor = "rgba(229,36,59," + (0.7 * ring).toFixed(3) + ")";
-        ctx.shadowBlur = size / 30;
+        var line = Math.max(1.5, size / 300);
+        ctx.lineWidth = line * 7;  /* a soft halo as a wide faint stroke: no per-frame shadow blur */
+        ctx.strokeStyle = "rgba(229,36,59," + (0.12 * ring).toFixed(3) + ")";
         ctx.stroke();
-        ctx.shadowBlur = 0;
+        ctx.lineWidth = line;
+        ctx.strokeStyle = "rgba(229,36,59," + (0.9 * ring).toFixed(3) + ")";
+        ctx.stroke();
       }
     }
 
@@ -297,7 +299,7 @@
       if (paused) { return; }
       var dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 1 / 60;
       lastT = t;
-      if (phone && !legacy) {
+      if (touch && !legacy) {
         /* phones: follow the finger evenly; at most ~90 frames a second, never past the target */
         var before = current;
         current = follow(current, target, dt, 0.12, 90 / Math.max(1, total - 1));
@@ -314,7 +316,7 @@
       idle += ((resting ? 1 : 0) - idle) * (resting ? 0.02 : 0.2);
       var finalTo = finalTop < H ? smooth((H - finalTop) / (H * 0.6)) : 0;
       /* phones: no lean at all while the page moves (it fought the swipe); it eases back to the centre */
-      var moving = phone && !legacy && t - lastScroll < 300;
+      var moving = touch && !legacy && t - lastScroll < 300;
       var aimX = moving ? 0 : leanToX, aimY = moving ? 0 : leanToY;
       var moves = Math.abs(aimX - leanX) + Math.abs(aimY - leanY) + Math.abs(calmTo - calm) + Math.abs(finalTo - finalK);
       leanX += (aimX - leanX) * 0.06; leanY += (aimY - leanY) * 0.06;
@@ -323,7 +325,7 @@
       var busy = velocity !== 0 || moves > 0.0005 || dirty;
       refill(false);
       /* phones: the idle rocking alone is drawn at 30 fps (half the work, the eye does not see it) */
-      skip = !busy && rocking && phone ? !skip : false;
+      skip = !busy && rocking && touch ? !skip : false;
       if (!skip) { paint(t); }
       if (stats) { measure(t, dt); }
       if (busy || rocking || loaded < total) { wake(); } else { lastT = 0; }
@@ -344,7 +346,7 @@
       post({ type: "stats", fps: Math.round(stats.frames / span), dropped: stats.dropped,
              fallback: stats.drawn ? Math.round(stats.fallback / stats.drawn * 100) : 0,
              decoded: sharpCount + "/" + total, mb: Math.round(decodedBytes / 1048576), set: sharpSet,
-             mode: phone && !legacy ? "yangi" : legacy ? "eski" : "kompyuter" });
+             mode: touch && !legacy ? "yangi" : legacy ? "eski" : "kompyuter" });
       stats.since = t; stats.frames = 0; stats.dropped = 0; stats.fallback = 0; stats.drawn = 0;
     }
 

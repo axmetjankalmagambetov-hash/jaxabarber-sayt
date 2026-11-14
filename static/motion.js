@@ -32,12 +32,14 @@
   function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
   function phone() { return window.innerWidth <= 760; }
+  /* a finger, not the width, decides how the clipper moves: a phone held sideways (844 x 390) is still a phone */
+  var touch = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 
   /* ---- the renderer: a worker when possible ---- */
   function sizes() {
     var small = phone();
-    return { width: canvas.clientWidth, height: canvas.clientHeight, phone: small,
-             ratio: Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2) };
+    return { width: canvas.clientWidth, height: canvas.clientHeight, phone: small, touch: touch || small,
+             ratio: Math.min(window.devicePixelRatio || 1, small || touch ? 1.5 : 2) };
   }
 
   var query = new URLSearchParams(location.search);
@@ -47,7 +49,7 @@
     overlay.setAttribute("aria-hidden", "true");
     overlay.style.cssText = "position:fixed;z-index:99;left:8px;top:120px;margin:0;padding:8px 10px;border-radius:10px;"
       + "font:600 12px/1.45 ui-monospace,Consolas,monospace;color:#fff;background:rgba(0,0,0,.78);pointer-events:none;";
-    overlay.textContent = "fps: surib ko'ring";
+    overlay.textContent = "fps: surib koʻring";
     body.appendChild(overlay);
   }
 
@@ -174,8 +176,8 @@
     }, { passive: true });
   }
 
-  /* phones: touch.js reports the finger and the tilt; the renderer leans the clipper the same way as for a mouse */
-  window.NavbatLean = function (x, y) { send({ type: "state", leanX: x, leanY: y, input: true }); };
+  /* phones: touch.js reports the tilt at rest; it is not "input", so the idle rocking still fades out */
+  window.NavbatLean = function (x, y) { send({ type: "state", leanX: x, leanY: y }); };
 
   doc.addEventListener("visibilitychange", function () { send({ type: doc.hidden ? "pause" : "resume" }); });
 

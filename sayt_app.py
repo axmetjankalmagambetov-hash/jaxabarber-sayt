@@ -115,7 +115,7 @@ def make_app(data_path: Path, site: dict, *, static_dir: Path | None = None, sto
         ctx["editing"] = editing
         html = template.render(**ctx).encode()
         headers = [("Content-Type", "text/html; charset=utf-8"),
-                   ("Cache-Control", "private, no-store" if editing else PAGE_CACHE)]
+                   ("Cache-Control", "private, no-store" if editing or "tahrir" in query else PAGE_CACHE)]
         if data.get("sample") or editing:
             headers.append(("X-Robots-Tag", "noindex, nofollow"))
         return respond(start_response, "200 OK", html, headers)

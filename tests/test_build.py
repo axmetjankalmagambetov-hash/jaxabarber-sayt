@@ -242,3 +242,19 @@ def test_the_final_section_has_the_masters_profiles_and_no_footer_line():
     html = render(copy.deepcopy(JAXA) | {"telegram": "jaxa_barber", "phone": "+998901234567"})
     assert 'href="https://t.me/jaxa_barber"' in html and 'href="tel:+998901234567"' in html
     assert 'class="social"' not in render({"slug": "bosh", "name": "Qayrat", "bot": "navbat_bot"})
+
+
+def test_audit_fixes_2026_11_14():
+    """The design audit: red pills readable, 44 px targets, last beat leaves before the clipper slides under it."""
+    css = (STATIC / "motion.css").read_text(encoding="utf-8")
+    note = re.search(r"\.h2__note \{[^}]*background: (#[0-9a-f]{6})", css)
+    assert note, "the price / rating pill needs an opaque background"
+    bg = tuple(int(note.group(1)[i:i + 2], 16) for i in (1, 3, 5))
+
+    def luminance(color):
+        linear = [v / 255 / 12.92 if v / 255 <= 0.03928 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in color]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    assert (luminance((255, 90, 106)) + 0.05) / (luminance(bg) + 0.05) >= 4.5
+    assert ".mtop__me {" in css and "min-height: 44px" in css.split(".mtop__me {")[1].split("}")[0]
+    assert ".status" not in css
+    assert 'data-to="1.05"' in (ROOT / "templates" / "usta.html").read_text(encoding="utf-8")

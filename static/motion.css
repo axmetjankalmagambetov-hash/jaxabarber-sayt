@@ -54,7 +54,7 @@ ul, ol { list-style: none; }
 /* the owner's phone showed a band ABOVE the header: this strip paints that band in the header's colour, so the header
    always looks glued to the top edge (off-screen when the header sits at 0, as it should) */
 .mtop::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 120px; background: #0a0a0b; pointer-events: none; }
-.mtop__me { display: inline-flex; align-items: center; gap: 10px; min-width: 0; touch-action: manipulation; }  /* 3 quick taps never zoom */
+.mtop__me { display: inline-flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; touch-action: manipulation; }  /* 3 quick taps never zoom */
 .ava { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--fill);
   transition: transform .3s var(--spring); }
 .ava--none { display: grid; place-items: center; background: var(--fill); color: #fff; font: 800 17px/1 var(--display); }
@@ -91,6 +91,7 @@ ul, ol { list-style: none; }
   .mtop__nav::-webkit-scrollbar { display: none; }
   .mtop__nav a { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px;
     font: 600 14px/1 var(--body); scroll-snap-align: start; touch-action: manipulation; box-shadow: inset 0 0 0 1px var(--line);
+    min-height: 44px;
     transition: background .25s ease, color .25s ease, box-shadow .25s ease; }
   .mtop__nav a.is-active { background: var(--fill); color: #fff; box-shadow: none; }
   .js .mtop { background: rgba(10, 10, 11, .94); }
@@ -109,9 +110,6 @@ ul, ol { list-style: none; }
 h1 { font: 800 clamp(34px, calc(92vw / var(--nl, 10) * 1.25), 104px)/.98 var(--display); letter-spacing: -.025em; margin: 0 0 var(--s2); overflow-wrap: anywhere; }
 .stars { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .stars b { color: var(--cream); font-weight: 600; }
-.status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin-top: 8px; }
-.status i { width: 8px; height: 8px; border-radius: 50%; background: #71717a; }
-.status--open i { background: #34d399; box-shadow: 0 0 0 4px rgba(52, 211, 153, .18); }
 .cta { margin-top: var(--s3); }
 .line { font: 600 clamp(25px, 5.2vw, 52px)/1.06 var(--display); letter-spacing: -.02em; max-width: 14ch; text-wrap: balance; }
 .beat--last .btn { margin-top: var(--s3); }
@@ -143,6 +141,15 @@ h1 { font: 800 clamp(34px, calc(92vw / var(--nl, 10) * 1.25), 104px)/.98 var(--d
   .js h1 { font-size: clamp(31px, calc((100vw - 40px) / var(--nl, 10) * 1.3), 84px); }
   .line { max-width: 16ch; }
   .cta .btn { width: 100%; }
+}
+
+/* a phone held sideways (owner's audit, 2026-11-14): the hero text starts under the header + chip strip */
+@media (max-height: 500px) and (orientation: landscape) {
+  .js .beat { top: 132px; bottom: auto; transform: none; width: min(52vw, 560px); }
+  .js h1 { font-size: clamp(28px, 11vh, 52px); }
+  .js .line { font-size: clamp(22px, 8vh, 34px); }
+  .cta { margin-top: 12px; }
+  .btn--big { min-height: 48px; padding: 0 24px; font-size: 15px; }
 }
 
 /* ---- 3. facts: one clean band ---- */
@@ -178,7 +185,7 @@ h1 { font: 800 clamp(34px, calc(92vw / var(--nl, 10) * 1.25), 104px)/.98 var(--d
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 h2 { font: 800 clamp(25px, 4.4vw, 44px)/1.06 var(--display); letter-spacing: -.025em; margin-bottom: var(--s3); text-wrap: balance; }
 .h2__note { display: inline-block; font: 600 15px/1 var(--body); letter-spacing: 0; color: var(--brass); vertical-align: middle;
-  white-space: nowrap; padding: 7px 12px; border-radius: 999px; background: rgba(229, 36, 59, .12); }
+  white-space: nowrap; padding: 7px 12px; border-radius: 999px; background: #2a0f14; }  /* opaque: readable over the clipper */
 .lead { font-size: clamp(18px, 2.2vw, 20px); line-height: 1.5; }
 
 /* ---- 4. about: a bento grid ---- */
@@ -269,6 +276,7 @@ h2 { font: 800 clamp(25px, 4.4vw, 44px)/1.06 var(--display); letter-spacing: -.0
 .lb[hidden] { display: none; }
 .lb img { max-width: 92vw; max-height: 86vh; border-radius: 14px; }
 .lb button { position: absolute; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12);
+  touch-action: manipulation;
   color: var(--cream); font: 400 28px/1 var(--body); cursor: pointer; }
 .lb__x { top: max(16px, env(safe-area-inset-top)); right: 16px; }
 .lb__nav { top: 50%; margin-top: -24px; }

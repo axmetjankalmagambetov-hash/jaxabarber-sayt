@@ -23,7 +23,6 @@
   function request() { dirty = true; if (!scheduled) { scheduled = true; window.requestAnimationFrame(frame); } }
   doc.addEventListener("pointermove", function (event) { mx = event.clientX; my = event.clientY; request(); }, { passive: true });
   doc.addEventListener("pointerleave", function () { mx = my = -100; request(); });
-  window.addEventListener("scroll", request, { passive: true });
 
   /* ---- nav pill ---- */
   var nav = doc.querySelector(".mtop__nav");

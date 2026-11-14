@@ -30,8 +30,9 @@ plain Uzbek (Latin).
   baked on the page black with feathered edges (`tools/video_to_frames.py`, parallel, ~1 min).
   Phones: a critically damped follow with a speed cap (no spring), no lean while scrolling, the 560 px `p` set decoded
   whole (`--sets p` remakes only it). `?fps=1` = numbers overlay; `?harakat=eski` = the old motion, until the owner picks.
-- Phones: `static/touch.js` (ripple, vibration on booking, tilt lean); section nav and round avatar have owner
-  variants `?nav=a|b|c`, `?ava=a|b` (default on `<html data-nav data-ava>`; pending his pick, screenshots in `variantlar/`).
+- Phones: `static/touch.js` (ripple, vibration on booking, tilt only at rest). He picked the chip strip + big round
+  avatar; the other variants are gone. Motion mode and frame set follow `pointer: coarse` (a phone held sideways is
+  still a phone); layout follows the width.
 
 ## Hidden editor (P7 of `promptlar/JAXABARBER-TUZATISH-PROMPT.md`)
 - 3 taps on the header logo (or `#tahrir`) -> login -> `?tahrir=1` draft page with `static/editor.js|css`.
