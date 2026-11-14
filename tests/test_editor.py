@@ -186,3 +186,16 @@ def test_no_secret_in_the_built_site_and_no_editor_code_for_visitors(tmp_path):
             assert not real_hash.search(text) and not re.search(r"SESSION_SECRET=\S", text), path
     page = Client(make_app(DATA, SITE, store=None, env={}), None, DATA).call("GET", "/")["body"]  # a visitor
     assert "editor.js" not in page
+
+
+def test_profile_links_are_cleaned_up(client):
+    client.login()
+    rev = client.call("GET", "/api/editor/state")["json"]["rev"]
+    answer = client.call("POST", "/api/editor/draft", {"rev": rev, "changes": {
+        "telegram": "https://t.me/jaxa_barber", "youtube": "https://youtube.com/@jaxangirabdimuratov?si=P8ZyXGNJ"}})
+    assert answer["status"] == 200, answer
+    values = client.call("GET", "/api/editor/state")["json"]["values"]
+    assert values["telegram"] == "jaxa_barber" and values["youtube"] == "https://www.youtube.com/@jaxangirabdimuratov"
+    rev = answer["json"]["rev"]
+    for bad in ({"telegram": "ab"}, {"youtube": "https://youtu.be/dQw4w9WgXcQ"}, {"youtube": "https://evil.example/@x"}):
+        assert client.call("POST", "/api/editor/draft", {"rev": rev, "changes": bad})["status"] == 400, bad

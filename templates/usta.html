@@ -233,12 +233,13 @@
   <p class="final__title" data-edit="text.web_final_title">{{ t("web_final_title") }}</p>
   <p class="final__sub" data-edit="text.web_final_sub">{{ t("web_final_sub") }}</p>
   <a class="btn btn--big" href="{{ book_url }}" data-e="book" data-magnet><span>{{ t("web_book_btn") }}</span><i class="arr" aria-hidden="true">→</i></a>
-  <p class="final__links">
-    {% if page.phone %}<a href="tel:{{ page.phone }}" data-e="phone">{{ page.phone }}</a>{% endif %}
-    {% if instagram_url %}<a href="{{ instagram_url }}" target="_blank" rel="noopener" data-e="instagram">Instagram</a>{% endif %}
-  </p>
+  {% if socials %}
+  <nav class="social" aria-label="{{ page.name }}" data-edit="instagram telegram youtube phone">
+    {% for s in socials %}<a class="social__item" href="{{ s.url }}"{% if s.external %} target="_blank" rel="noopener"{% endif %} data-e="{{ s.kind }}" aria-label="{{ s.label }}" title="{{ s.label }}" data-magnet>{{ s.icon }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
   <p class="wordmark" aria-hidden="true" style="--wl:{{ [page.name|length, 4]|max }}">{{ page.name }}</p>
-  <p class="final__foot">{{ page.name }} · {{ t("web_powered") }}</p>
 </section>
 
 <a class="fab" id="fab" href="{{ book_url }}" data-e="book">{{ t("web_book_short") }}</a>

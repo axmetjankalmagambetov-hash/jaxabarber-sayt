@@ -314,11 +314,17 @@ h2 { font: 800 clamp(25px, 4.4vw, 44px)/1.06 var(--display); letter-spacing: -.0
 .final { position: relative; z-index: 3; text-align: center; padding: clamp(64px, 12vw, 136px) 20px calc(104px + env(safe-area-inset-bottom)); overflow: hidden; }
 .final__title { font: 800 clamp(28px, 6vw, 56px)/1.04 var(--display); letter-spacing: -.025em; max-width: 16ch; margin: 0 auto var(--s2); text-wrap: balance; }
 .final__sub { color: var(--muted); margin-bottom: var(--s4); }
-.final__links { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); font-size: 15px; }
-.final__links a { border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+/* the master's profiles as round icon buttons (owner, 2026-11-14: "Instagram, Telegram, YouTube icons that open the
+   profiles"); only the ones he has; white outline, red when pressed or hovered */
+.social { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: var(--s5); }
+.social__item { position: relative; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  color: var(--cream); background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .24);
+  touch-action: manipulation; }
+.social__item svg { width: 24px; height: 24px; }
+.social__item:active { background: var(--fill); color: #fff; box-shadow: none; }
+@media (hover: hover) { .social__item:hover { background: var(--fill); color: #fff; box-shadow: 0 10px 30px rgba(229, 36, 59, .35); } }
 .wordmark { margin: var(--s5) auto 0; font: 800 clamp(24px, calc((100vw - 40px) / var(--wl, 11) * 1.38), 220px)/.9 var(--display);
   letter-spacing: -.04em; white-space: nowrap; text-align: center; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .16); }
-.final__foot { margin-top: var(--s3); font-size: 13px; color: #71717a; }
 
 /* headings come in when their card arrives: transform + opacity only (a blur on big text repainted every frame) */
 .js h2.rise { opacity: .3; transition: transform .6s var(--spring), opacity .6s ease; }

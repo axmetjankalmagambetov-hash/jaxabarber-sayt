@@ -13,7 +13,7 @@
   if (!media || !media("(pointer: coarse)").matches || media("(prefers-reduced-motion: reduce)").matches) { return; }
   doc.documentElement.classList.add("touch");
 
-  var PRESSABLE = ".btn, .svc__go, .svc__row, .tile:not(.tile--photo), .step, .rev, .faq__item summary, .fab, .mtop__nav a";
+  var PRESSABLE = ".btn, .svc__go, .svc__row, .tile:not(.tile--photo), .step, .rev, .faq__item summary, .fab, .mtop__nav a, .social__item";
   doc.addEventListener("pointerdown", function (event) {
     if (event.pointerType === "mouse" || !event.target.closest) { return; }
     var target = event.target.closest(PRESSABLE);

@@ -230,3 +230,15 @@ def test_nothing_blurs_while_the_page_scrolls():
     for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
         assert "backdrop-filter" not in body, selector.strip()
         assert not re.search(r"(^|[;\s])filter\s*:", body), selector.strip()
+
+
+def test_the_final_section_has_the_masters_profiles_and_no_footer_line():
+    """Round icons that open his own profiles (owner, 2026-11-14); the "… · Navbat orqali" line is gone."""
+    html = render(JAXA)
+    assert 'href="https://instagram.com/jaxa_barber"' in html
+    assert 'href="https://www.youtube.com/@jaxangirabdimuratov"' in html and 'aria-label="YouTube"' in html
+    assert 'aria-label="Telegram"' not in html  # no own Telegram account in the data: no icon (the bot is elsewhere)
+    assert "final__foot" not in html and "Navbat orqali" not in html and "Navbat arqalı" not in render(JAXA, "qq")
+    html = render(copy.deepcopy(JAXA) | {"telegram": "jaxa_barber", "phone": "+998901234567"})
+    assert 'href="https://t.me/jaxa_barber"' in html and 'href="tel:+998901234567"' in html
+    assert 'class="social"' not in render({"slug": "bosh", "name": "Qayrat", "bot": "navbat_bot"})

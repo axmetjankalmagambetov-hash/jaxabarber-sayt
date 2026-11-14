@@ -24,6 +24,7 @@ from types import SimpleNamespace
 from urllib.parse import quote_plus
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup
 
 import alifbo
 
@@ -125,7 +126,43 @@ def json_ld(data: dict, book: str, loc) -> str | None:
     if data.get("services"):
         ld["makesOffer"] = [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": loc(s["name"])},
                              "price": s["price"], "priceCurrency": "UZS"} for s in data["services"]]
+    profiles = [s["url"] for s in socials(data) if s["external"]]
+    if profiles:
+        ld["sameAs"] = profiles
     return json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
+
+
+# Round icons of the master's profiles in the final section (owner, 2026-11-14). Fixed markup, never user data.
+ICONS = {
+    "instagram": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
+                 '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/>'
+                 '<circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    "telegram": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" '
+                'aria-hidden="true"><path d="M21.5 3.5 2.5 10.8l6.6 2.3 2.3 7.4 3.6-4.6 4.9 3.6Z"/>'
+                '<path d="m9.1 13.1 9-7.6"/></svg>',
+    "youtube": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'
+               '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/>'
+               '<path d="m10 9.2 5 2.8-5 2.8Z" fill="currentColor" stroke="none"/></svg>',
+    "phone": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+             'stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2 '
+             '4.3 1.7V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4Z"/></svg>',
+}
+
+
+def socials(data: dict, call_label: str = "Telefon") -> list[dict]:
+    """Only the profiles the master has: Instagram, Telegram (his own account, not the booking bot), YouTube, phone."""
+    out = []
+    if data.get("instagram"):
+        out.append({"kind": "instagram", "label": "Instagram", "url": f"https://instagram.com/{data['instagram']}", "external": True})
+    if data.get("telegram"):
+        out.append({"kind": "telegram", "label": "Telegram", "url": f"https://t.me/{data['telegram']}", "external": True})
+    if data.get("youtube"):
+        out.append({"kind": "youtube", "label": "YouTube", "url": data["youtube"], "external": True})
+    if data.get("phone"):
+        out.append({"kind": "phone", "label": call_label, "url": f"tel:{data['phone']}", "external": False})
+    for item in out:
+        item["icon"] = Markup(ICONS[item["kind"]])
+    return out
 
 
 def photo(path: str | None) -> dict | None:
@@ -191,6 +228,7 @@ def context(data: dict, texts: dict, lang: str, frames: int, assets: str) -> dic
         "nav": nav,
         "map_url": f"https://yandex.uz/maps/?text={quote_plus(loc(data['address'], respell=False))}" if data.get("address") else None,
         "instagram_url": f"https://instagram.com/{data['instagram']}" if data.get("instagram") else None,
+        "socials": socials(data, t("web_call_short")),
     }
 
 

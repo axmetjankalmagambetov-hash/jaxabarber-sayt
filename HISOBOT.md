@@ -226,3 +226,15 @@ Topshiriq: `promptlar/JAXABARBER-TUZATISH-PROMPT.md`. Hammasi `tuzatishlar` bran
   - Tekshirildi: 3 tilda sahifalar ochiladi va keshdan tez beriladi. Kirishsiz tahrirlash ishlamaydi, noto'g'ri
     login rad etiladi, begona saytdan kelgan so'rov bloklanadi.
   - Haqiqiy login bilan kirishni siz telefonda sinab ko'rishingiz kerak.
+
+## Oxirgi bo'lim: profil belgilari (2026-11-14)
+
+- **"Jaxa Barber · Navbat arqalı"** yozuvi olib tashlandi (3 tilda).
+- Oxirgi bo'limda "Instagram" so'zi o'rniga **dumaloq belgilar** turibdi: Instagram, YouTube, Telegram va telefon.
+  Bosilganda ustaning sahifasi ochiladi. Faqat usta kiritgan havolalar chiqadi. Kompyuterda belgilar sichqonchaga
+  tortiladi, telefonda bosilganda qizil bo'ladi.
+- **Havolalar Jaxaning Instagram'idan olindi:** YouTube — `youtube.com/@jaxangirabdimuratov`. Instagram bio'sining
+  ochiq qismida Telegram havolasi yo'q. Shuning uchun Telegram belgisi hozircha chiqmaydi: Jaxa uni tahrirlashda
+  qo'shadi ("Hammasi" → "Telegram (shaxsiy sahifa)"). Havola qanday yozilsa ham to'g'ri ko'rinishga keltiriladi.
+- Bu havolalar Google uchun ham qo'shildi (haqiqiy sahifada, `sameAs`).
+- Testlar: 38 ta, hammasi o'tdi. Vercel'ga hali **chiqarilmadi**, sizning ruxsatingiz kerak.

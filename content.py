@@ -59,6 +59,8 @@ FIELDS = {f.key: f for f in (
     Field("phone", "phone", "Telefon", "place", hint="+998 90 123 45 67"),
     Field("text.web_final_title", "text", "Oxirgi boʻlim: sarlavha", "final", max=60, per_lang=True),
     Field("text.web_final_sub", "text", "Oxirgi boʻlim: kichik matn", "final", max=90, per_lang=True),
+    Field("telegram", "telegram", "Telegram (shaxsiy sahifa)", "final", hint="Masalan: jaxa_barber yoki t.me/jaxa_barber"),
+    Field("youtube", "youtube", "YouTube kanali", "final", hint="Masalan: youtube.com/@kanal_nomi"),
     Field("description", "text", "Google qidiruvidagi tavsif", "seo", max=160, per_lang=True),
 )}
 OWNER_ONLY = ("sample",)   # the platform owner turns a sample page into a real one (noindex, "namuna" tags)
@@ -167,6 +169,23 @@ def clean(key: str, value, data: dict):
         if value and not re.fullmatch(r"[A-Za-z0-9._]{1,30}", value):
             raise Invalid("Instagram: faqat lotin harflari, raqam, nuqta va _")
         return value or None
+    if f.kind == "telegram":  # the master's own account; the booking bot is linked elsewhere
+        value = (value or "").strip()
+        value = re.sub(r"^(https?://)?(www\.)?(t\.me|telegram\.me)/", "", value).strip("/@ ")
+        if value and not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{4,31}", value):
+            raise Invalid("Telegram: foydalanuvchi nomi (5–32 ta lotin harfi, raqam yoki _)")
+        return value or None
+    if f.kind == "youtube":  # a channel, never a single video; stored as a clean https link without tracking
+        value = (value or "").strip()
+        if not value:
+            return None
+        if value.startswith("@"):
+            value = "youtube.com/" + value
+        m = re.fullmatch(r"(?:https?://)?(?:www\.|m\.)?youtube\.com(/(?:@[\w.-]{3,30}|channel/[\w-]{10,40}|c/[\w.-]{1,100}"
+                         r"|user/[\w.-]{1,100}))/?(?:[?#].*)?", value)
+        if not m:
+            raise Invalid("YouTube: kanal havolasi (masalan youtube.com/@kanal_nomi)")
+        return "https://www.youtube.com" + m.group(1)
     if f.kind == "phone":
         digits = re.sub(r"[\s()-]", "", value or "")
         if not digits:

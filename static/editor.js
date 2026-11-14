@@ -327,6 +327,8 @@
     multiline: textBuilder,
     int: function (f, value) { return lineInput(f, value, "number"); },
     instagram: function (f, value) { return lineInput(f, value); },
+    telegram: function (f, value) { return lineInput(f, value); },
+    youtube: function (f, value) { return lineInput(f, value, "url"); },
     phone: function (f, value) { return lineInput(f, value, "tel"); },
     coords: function (f, value) {
       var shown = el("p", { "class": "ed-note", text: value ? value.lat + ", " + value.lon : "Joy belgilanmagan" });
