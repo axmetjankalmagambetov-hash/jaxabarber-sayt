@@ -40,13 +40,15 @@ plain Uzbek (Latin).
   both git-ignored) and by Vercel through `build.py <slug> --editor` (`api/sayt.py` + `api/_sayt/`, rewrites).
 - Vercel env vars (names only): EDITOR_LOGIN, EDITOR_PASSWORD_HASH, SESSION_SECRET, OWNER_LOGIN, OWNER_PASSWORD_HASH,
   UPSTASH_REDIS_REST_URL/_TOKEN (or KV_REST_API_URL/_TOKEN). `tools/parol.py` makes hashes; the owner types passwords.
-- NOT deployed yet: needs his OK for the Upstash store and the env vars. Without --editor the build stays fully static.
+- LIVE since 2026-11-14: Upstash "jaxabarber-tahrir" (fra1, free, autoUpgrade off) connected to the project (KV_REST_*
+  env vars); the owner set EDITOR_LOGIN / hash / SESSION_SECRET himself. Without --editor the build stays fully static.
 - Owner-facing log (Uzbek): `HISOBOT.md` - append a section after every site change. Its first sections were moved here
   from the bot's report on 2026-11-13 (the bot's own log is `../barbershop_nawbet_bot/nawbet_bot/HISOBOT.md`).
 
 ## Live
 - JaxaBarber demo: https://jaxabarber.vercel.app = `dist/jaxabarber` (Vercel CLI logged in to the owner's account,
-  project "jaxabarber"). **Deploy only after the owner's explicit OK**: `cd dist/jaxabarber && npx vercel deploy --prod --yes`.
+  project "jaxabarber"). **Deploy only after the owner's explicit OK**: `python build.py jaxabarber --editor`, then
+  `cd dist/jaxabarber && npx vercel deploy --prod --yes` (a build WITHOUT --editor would drop the editor from the live site).
 - After the separation the build was diffed against the live pages: identical except the intended static changes.
 
 ## Owner rules (keep them)
