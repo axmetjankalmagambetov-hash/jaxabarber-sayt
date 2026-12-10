@@ -12,3 +12,5 @@ ustalar/*/overrides.local.tmp
 variantlar/
 # /jury evidence screenshots (large; the scorecard.md next to them is kept)
 .jury/*/shots/
+# /awwwards QA screenshots (large)
+.shots/

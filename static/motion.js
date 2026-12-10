@@ -22,12 +22,14 @@
   root.classList.add("js");
 
   var load = doc.getElementById("load"), fab = doc.getElementById("fab"), bar = doc.getElementById("mtop");
-  var finalCall = doc.getElementById("final"), cards = [].slice.call(doc.querySelectorAll(".sheet > *"));
+  var finalCall = doc.querySelector(".final__title") || doc.getElementById("final"), cards = [];  /* the clipper rides above the final title */  /* no cards over the clipper any more (Fade, 2026-12-10) */
   var beats = [].slice.call(doc.querySelectorAll(".beat")).map(function (el) {
     return { el: el, from: parseFloat(el.getAttribute("data-from")), to: parseFloat(el.getAttribute("data-to")), o: -1, on: null };
   });
   var trackTop = 0, span = 1, finalDocTop = 1e9, viewH = window.innerHeight;
   var send = function () {}, lastFrame = 0, scheduled = false, fabOn = null, solid = null;
+  /* the signature: the blade line crosses the name over the first 55% of the hero, on the same number as the frames */
+  var name = doc.getElementById("name"), bladeX = -1, bladeO = -1, resting = null;
 
   function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
@@ -88,6 +90,7 @@
       var renderer = window.NavbatClipper.create(canvas, init, onRenderer);
       send = function (m) { if (renderer[m.type]) { renderer[m.type](m); } };
       root.setAttribute("data-renderer", "main");
+      resting = null;  /* the pause / resume state is sent again to the renderer that exists now */
       update();
     };
     doc.head.appendChild(script);
@@ -124,12 +127,21 @@
       if (show !== fabOn) { fabOn = show; fab.classList.toggle("is-on", show); }
     }
     if (bar && (p >= 1) !== solid) { solid = p >= 1; bar.classList.toggle("is-solid", solid); }
+    if (name) {
+      var x = Math.round(clamp(p / 0.55) * 1000) / 10, edge = Math.min(x, 100 - x);
+      var o = Math.round(clamp(edge / 4) * 100) / 100;
+      if (x !== bladeX) { bladeX = x; name.style.setProperty("--x", x); }
+      if (o !== bladeO) { bladeO = o; name.style.setProperty("--blade", o); }
+    }
+    /* below the hero the page is solid black over the clipper: the renderer sleeps until the final call comes near */
+    var away = p > 1.15 && finalTop > viewH * 1.4;
+    if (away !== resting) { resting = away; send({ type: away ? "pause" : "resume" }); }
   }
 
   /* safety net: anything on screen is shown even if an IntersectionObserver callback never came (in-app browsers);
      it runs when the scroll settles, not per frame */
   function sweep() {
-    var pending = doc.querySelectorAll(".rise:not(.is-in)");
+    var pending = doc.querySelectorAll(".rise:not(.is-in), .sec:not(.is-in)");
     for (var i = 0; i < pending.length; i++) {
       var r = pending[i].getBoundingClientRect();
       if (r.top < window.innerHeight && r.bottom > 0) { pending[i].classList.add("is-in"); }
@@ -179,7 +191,7 @@
   /* phones: touch.js reports the tilt at rest; it is not "input", so the idle rocking still fades out */
   window.NavbatLean = function (x, y) { send({ type: "state", leanX: x, leanY: y }); };
 
-  doc.addEventListener("visibilitychange", function () { send({ type: doc.hidden ? "pause" : "resume" }); });
+  doc.addEventListener("visibilitychange", function () { send({ type: doc.hidden || resting ? "pause" : "resume" }); });
 
   measure();
   startRenderer();
@@ -264,7 +276,7 @@
   }
 
   /* content: a small rise, never hidden */
-  var rising = [].slice.call(doc.querySelectorAll(".rise"));
+  var rising = [].slice.call(doc.querySelectorAll(".rise, .sec"));
   if ("IntersectionObserver" in window) {
     var seen = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {

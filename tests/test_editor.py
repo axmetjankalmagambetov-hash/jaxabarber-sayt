@@ -149,7 +149,7 @@ def test_a_stale_save_is_refused_and_versions_can_be_restored(client):
     assert len(versions) == 1
     restored = client.call("POST", "/api/editor/restore", {"rev": versions[0]["rev"]})["json"]["rev"]
     client.call("POST", "/api/editor/publish", {"rev": restored})
-    assert "Birinchi</h1>" in client.call("GET", "/")["body"]
+    assert '<span class="name__in">Birinchi</span>' in client.call("GET", "/")["body"]
 
 
 def test_the_master_changes_his_password(client):

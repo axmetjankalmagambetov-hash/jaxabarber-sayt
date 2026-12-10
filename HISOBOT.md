@@ -295,3 +295,16 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
 - Ishlar galereyasi keyinroq shu yo'l bilan qo'shiladi.
 - Kompyuterdagi telefon rejimida sinaldi: rasm tanlash → yuklash → saqlash → ikkala dumaloqda chiqdi. Testlar: 44 ta,
   hammasi o'tdi. Saytga hali **chiqarilmadi**.
+
+## Yangi dizayn: "Fade" (2026-12-10, ish davom etmoqda)
+
+- `/awwwards` skill bilan sayt qaytadan qurilmoqda. 3 konsepsiyadan siz **A. Fade** ni tanladingiz: sayt bitta fade
+  soch turmagi kabi. Scroll qilinganda qizil "tig'" chizig'i nom ustidan o'tadi va orqasida nomni pastga qarab
+  ingichkalashib boruvchi chiziqlarga kesib qoldiradi. Har bo'lim toza qizil kesim chizig'i bilan boshlanadi.
+- Palitra o'sha (qora, qizil, oq), mashinka kadrlari o'sha. Kartalar va shaffof fonlar olib tashlandi: bo'limlar
+  qora fonda, mashinka hero'da va oxirgi chaqiriqda ko'rinadi.
+- Qo'shildi: sayt uslubidagi 404 sahifa, favicon, share rasmi (og.png), robots.txt, har til uchun alohida sarlavha,
+  "asosiy qismga o'tish" havolasi, til almashganda yumshoq o'tish, xarita yuklanmasa manzil yozuvi.
+- Sharhlar tarjima qilinmaydi (mijozning o'z so'zi): rus/qoraqalpoq sahifada "o'zbekcha" belgisi chiqadi.
+- Matnlardagi uzun tire (—) olib tashlandi.
+- Testlar: 44 ta, hammasi o'tdi. Saytga **chiqarilmadi**, chiqarish uchun sizning ruxsatingiz kerak.

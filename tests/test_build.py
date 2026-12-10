@@ -84,7 +84,7 @@ def test_text_is_escaped():
     data = copy.deepcopy(JAXA) | {"name": "Bek <Barber>"}
     data["reviews"][0]["text"] = "Zo'r <b>usta</b>"
     html = render(data)
-    assert "Bek &lt;Barber&gt;</h1>" in html and "<Barber>" not in html
+    assert '<span class="name__solid"><span class="name__in">Bek &lt;Barber&gt;</span>' in html and "<Barber>" not in html
     assert "Zör &lt;b&gt;usta&lt;/b&gt;" in html
 
 
@@ -159,6 +159,7 @@ def test_content_is_never_hidden_without_javascript():
                                      ".bento::before",                         # decoration only: no edge stroke
                                      ".tile--photo::after",                    # no spotlight on the round photo
                                      ".mtop__nav::-webkit-scrollbar",          # the chip strip scrolls without a bar
+                                     ".name__blade",                           # the red blade line: decoration, aria-hidden
                                      ".fab::before"))                          # the booking bar's breathing ring
             assert not hidden_by_default, selector
     js = (STATIC / "motion.js").read_text(encoding="utf-8")

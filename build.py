@@ -191,7 +191,10 @@ def context(data: dict, texts: dict, lang: str, frames: int, assets: str) -> dic
             week.append({"day": names[day], "today": False, "off": not h.get("open"),
                          "value": f"{h['open']}–{h['close']}" if h.get("open") else t("day_off")})
     gallery = [{"small": "/" + g, "large": "/" + g} for g in data.get("gallery", [])]
+    # a review is the client's own words: never translated. A plain string is Uzbek (as the bot exports it), so on the
+    # qq / ru pages it is marked with lang="uz" and a small "in Uzbek" note instead of pretending to be a translation.
     reviews = [SimpleNamespace(name=r["name"], rating=r["rating"], text=loc(r["text"]), reply=loc(r.get("reply")),
+                               text_lang="uz" if isinstance(r["text"], str) and lang != "uz" else None,
                                sample=r.get("sample", data.get("sample", False))) for r in data.get("reviews", [])]
     page = SimpleNamespace(name=name, slug=data["slug"], services=services, reviews=reviews,
                            rating=data.get("rating"), rating_count=data.get("rating_count") or 0,
@@ -209,7 +212,12 @@ def context(data: dict, texts: dict, lang: str, frames: int, assets: str) -> dic
                  "years": data.get("experience_years"), "photo": photo(data.get("photo"))}
     cheapest = min((s.price for s in services), default=0)
     url = (data.get("url") or "").rstrip("/")
+    place = loc(data.get("city")) or loc(data.get("address"))
+    kicker = loc(data.get("title")) or t("web_kicker")
     return {
+        "title": f"{name}: {kicker}" + (f", {place}" if place else ""),
+        "og_locale": {"uz": "uz_UZ", "qq": "kaa_UZ", "ru": "ru_RU"}[lang],
+        "longest": max((s.duration_min for s in services), default=1) or 1,
         "lang": lang, "t": t, "caps": lambda text: alifbo.caps(text, lang), "page": page, "assets": assets, "frames": frames, "frames_base": "/kadrlar",
         "html_lang": next(tag for code, _, _, tag, _ in LANGS if code == lang),
         "langs": [{"code": c, "name": alifbo.uz(n) if c == "uz" else n, "short": s, "tag": tag, "url": "/" + folder,
@@ -217,8 +225,8 @@ def context(data: dict, texts: dict, lang: str, frames: int, assets: str) -> dic
                   for c, n, s, tag, folder in LANGS],
         "canonical": url + "/" + next(folder for c, *_, folder in LANGS if c == lang) if url else None,
         "description": (loc(data.get("description")) or t("web_meta_desc", name=name))[:160],
-        "og_image": None, "json_ld": json_ld(data, book, loc), "noindex": bool(data.get("sample")),
-        "district": loc(data.get("city")), "kicker": loc(data.get("title")) or t("web_kicker"),
+        "og_image": url + "/og.png" if url and (ROOT / "ustalar" / data["slug"] / "og.png").exists() else None, "json_ld": json_ld(data, book, loc), "noindex": bool(data.get("sample")),
+        "district": loc(data.get("city")), "kicker": kicker,
         "name_len": max(4, min(18, max((len(w) for w in name.split()), default=4))),
         "book_url": book, "tg": lambda service_id=None: bot_link(data, service_id=service_id),
         "price": lambda amount: money(amount, t), "groups": grouped, "week": week, "gallery": gallery,
@@ -265,13 +273,42 @@ def bundle(slug: str, out: Path, frames: int, assets: str) -> None:
     (out / "requirements.txt").write_text("Jinja2==3.1.6\n", encoding="utf-8")
 
 
+FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#e5243b"/>'
+           '<text x="32" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="34" '
+           'fill="#fff">{initial}</text></svg>')
+
+
+def site_files(data: dict, out: Path, assets: str) -> None:
+    """Files around the pages: a designed 404 (uz, with links to every language), robots.txt, a sitemap with hreflang
+    alternates (real pages only: a sample page is noindex), the favicon (the round initial of the top bar) and og.png."""
+    texts = load_texts()
+    ctx = context(data, texts, "uz", 0, assets)
+    page = environment().get_template("404.html").render(**ctx)
+    (out / "404.html").write_text(page, encoding="utf-8")
+    (out / "favicon.svg").write_text(FAVICON.format(initial=ctx["initial"]), encoding="utf-8")
+    url = (data.get("url") or "").rstrip("/")
+    robots = "User-agent: *\nAllow: /\n"
+    if url and not data.get("sample"):
+        robots += f"\nSitemap: {url}/sitemap.xml\n"
+        links = "".join(f'<xhtml:link rel="alternate" hreflang="{tag}" href="{url}/{folder}"/>'
+                        for _c, _n, _s, tag, folder in LANGS)
+        entries = "".join(f"<url><loc>{url}/{folder}</loc>{links}</url>" for *_r, folder in LANGS)
+        (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/'
+                                         'schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+                                         f"{entries}</urlset>\n", encoding="utf-8")
+    (out / "robots.txt").write_text(robots, encoding="utf-8")
+    og = ROOT / "ustalar" / data["slug"] / "og.png"
+    if og.exists():
+        shutil.copy2(og, out / "og.png")
+
+
 def build(slug: str, dist: Path | None = None, editor: bool = False) -> Path:
     src = ROOT / "ustalar" / slug
     data = json.loads((src / "data.json").read_text(encoding="utf-8"))
     out = (dist or ROOT / "dist") / slug
     out.mkdir(parents=True, exist_ok=True)
     for generated in ("index.html", "qq", "ru", "static", "kadrlar", "rasmlar", "vercel.json", "api",
-                      "requirements.txt"):  # keep .vercel/ (the link)
+                      "requirements.txt", "404.html", "robots.txt", "sitemap.xml", "favicon.svg", "og.png"):  # keep .vercel/ (the link)
         path = out / generated
         if path.is_dir():
             shutil.rmtree(path)
@@ -316,6 +353,7 @@ def build(slug: str, dist: Path | None = None, editor: bool = False) -> Path:
             target = out / folder / "index.html"
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(template.render(**context(data, texts, code, frames, assets)), encoding="utf-8")
+    site_files(data, out, assets)
     (out / "vercel.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
     return out
 
