@@ -1,0 +1,38 @@
+WARN  /                             missing og:image
+WARN  /                             no favicon link
+WARN  /                             16 em/en dash(es) in visible text (read as AI tell; rewrite)
+WARN  /qq/                          missing og:image
+WARN  /qq/                          no favicon link
+WARN  /qq/                          16 em/en dash(es) in visible text (read as AI tell; rewrite)
+WARN  /ru/                          missing og:image
+WARN  /ru/                          no favicon link
+WARN  /ru/                          16 em/en dash(es) in visible text (read as AI tell; rewrite)
+WARN  site                          404 page has no <h1> (design it: a way back, in the site voice)
+WARN  site                          no robots.txt
+WARN  site                          no sitemap
+WARN  site                          no valid JSON-LD on any page (Person, Organization or WebSite)
+WARN  /                             ttf/otf font shipped: gNMZW3F-SZuj7zOT0IfSjTS16cPh9R-Zsg.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: gNMZW3F-SZuj7zOT0IfSjTS16cPhxx-Zsg.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: gNMZW3F-SZuj7zOT0IfSjTS16cPhKxiZsg.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: gNMZW3F-SZuj7zOT0IfSjTS16cPhdRiZsg.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: Yq6F-LOTXCb04q32xlpat-6uR42XTqtG68b2040.ttf (use woff2)
+WARN  /                             ttf/otf font shipped: Yq6F-LOTXCb04q32xlpat-6uR42XTqtG65j2040.ttf (use woff2)
+WARN  /                             fonts 1084 KB (fewer weights, variable font, subset)
+WARN  /qq/                          ttf/otf font shipped: gNMZW3F-SZuj7zOT0IfSjTS16cPh9R-Zsg.ttf (use woff2)
+WARN  /qq/                          ttf/otf font shipped: gNMZW3F-SZuj7zOT0IfSjTS16cPhxx-Zsg.ttf (use woff2)
+WARN  /qq/                          ttf/otf font shipped: gNMZW3F-SZuj7zOT0IfSjTS16cPhKxiZsg.ttf (use woff2)
+WARN  /qq/                          ttf/otf font shipped: gNMZW3F-SZuj7zOT0IfSjTS16cPhdRiZsg.ttf (use woff2)
+WARN  /qq/                          ttf/otf font shipped: Yq6F-LOTXCb04q32xlpat-6uR42XTqtG68b2040.ttf (use woff2)
+WARN  /qq/                          ttf/otf font shipped: Yq6F-LOTXCb04q32xlpat-6uR42XTqtG65j2040.ttf (use woff2)
+WARN  /qq/                          fonts 1084 KB (fewer weights, variable font, subset)
+WARN  /ru/                          ttf/otf font shipped: gNMZW3F-SZuj7zOT0IfSjTS16cPh9R-Zsg.ttf (use woff2)
+WARN  /ru/                          ttf/otf font shipped: gNMZW3F-SZuj7zOT0IfSjTS16cPhxx-Zsg.ttf (use woff2)
+WARN  /ru/                          ttf/otf font shipped: gNMZW3F-SZuj7zOT0IfSjTS16cPhKxiZsg.ttf (use woff2)
+WARN  /ru/                          ttf/otf font shipped: gNMZW3F-SZuj7zOT0IfSjTS16cPhdRiZsg.ttf (use woff2)
+WARN  /ru/                          ttf/otf font shipped: Yq6F-LOTXCb04q32xlpat-6uR42XTqtG68b2040.ttf (use woff2)
+WARN  /ru/                          ttf/otf font shipped: Yq6F-LOTXCb04q32xlpat-6uR42XTqtG65j2040.ttf (use woff2)
+WARN  /ru/                          fonts 1084 KB (fewer weights, variable font, subset)
+
+3 pages crawled from http://127.0.0.1:4400/
+heaviest page /ru/: ~1131 KB | html 4 | JS 10 (gz) | CSS 8 (gz) | fonts 1084 | images 25
+0 FAIL, 34 WARN
