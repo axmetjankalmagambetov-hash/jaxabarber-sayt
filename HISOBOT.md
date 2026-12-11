@@ -320,3 +320,5 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
   kod emas, kontent: namuna sharhlar, ish rasmlari va usta rasmi yo'q.
 - Testlar: 45 ta, hammasi o'tdi.
 - 2026-12-11: saytga chiqarildi (siz o'z kompyuteringizdan, editor bilan): https://jaxabarber.vercel.app, Vercel holati READY.
+- 2026-12-11: sizga yoqmadi, sayt **eski versiyaga qaytarildi** (Vercel rollback, 2026-11-14 dagi deploy). Fade kodi
+  branch'da qoldi; eski kod git'da `00a3f0c` commitida.
