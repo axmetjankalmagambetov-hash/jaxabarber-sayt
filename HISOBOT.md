@@ -296,7 +296,7 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
 - Kompyuterdagi telefon rejimida sinaldi: rasm tanlash → yuklash → saqlash → ikkala dumaloqda chiqdi. Testlar: 44 ta,
   hammasi o'tdi. Saytga hali **chiqarilmadi**.
 
-## Yangi dizayn: "Fade" (2026-12-10, ish davom etmoqda)
+## Yangi dizayn: "Fade" (2026-12-10 .. 11)
 
 - `/awwwards` skill bilan sayt qaytadan qurilmoqda. 3 konsepsiyadan siz **A. Fade** ni tanladingiz: sayt bitta fade
   soch turmagi kabi. Scroll qilinganda qizil "tig'" chizig'i nom ustidan o'tadi va orqasida nomni pastga qarab
@@ -307,4 +307,15 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
   "asosiy qismga o'tish" havolasi, til almashganda yumshoq o'tish, xarita yuklanmasa manzil yozuvi.
 - Sharhlar tarjima qilinmaydi (mijozning o'z so'zi): rus/qoraqalpoq sahifada "o'zbekcha" belgisi chiqadi.
 - Matnlardagi uzun tire (—) olib tashlandi.
-- Testlar: 44 ta, hammasi o'tdi. Saytga **chiqarilmadi**, chiqarish uchun sizning ruxsatingiz kerak.
+- 2026-12-11 tuzatishlar (mustaqil "hakam" tekshiruvidan keyin):
+  - "Usta haqida"da rasm bo'lmasa ham rasm joyi turadi (katta "J" harfi + qizil kesim): yashirin editorda shu joyni
+    bosib rasm qo'yasiz.
+  - Yuqori panel endi to'liq qora: orqasidan matn ko'rinmaydi. Telefondagi bo'limlar qatori ham to'liq qora.
+  - Telefondagi pastki "Yoziliş" tugmasi sahifadagi boshqa "Yoziliş" tugmasi ustiga tushsa, chetga chiqadi; sahifa
+    oxiri tugma ostida qolmaydi.
+  - Nom (h1) ekran o'qigichda endi 1 marta o'qiladi (oldin 9 marta).
+  - Menyu havolalari ostidagi qizil chiziq, logoga sichqoncha borganda oq halqa.
+- Tekshiruv (lokal, production build): 0 FAIL, axe xatolari 0, telefonda LCP ~1.1 s, CLS 0.001, 60 FPS.
+- Hakam bahosi: 6.9 / 10 (Dizayn 7, Qulaylik 7, G'oya 7, Kontent 6). Bahoni eng ko'p tushirayotgan narsalar
+  kod emas, kontent: namuna sharhlar, ish rasmlari va usta rasmi yo'q.
+- Testlar: 45 ta, hammasi o'tdi. Saytga **chiqarilmadi**, chiqarish uchun sizning ruxsatingiz kerak.

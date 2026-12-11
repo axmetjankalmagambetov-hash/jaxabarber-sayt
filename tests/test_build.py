@@ -159,6 +159,7 @@ def test_content_is_never_hidden_without_javascript():
                                      ".bento::before",                         # decoration only: no edge stroke
                                      ".tile--photo::after",                    # no spotlight on the round photo
                                      ".mtop__nav::-webkit-scrollbar",          # the chip strip scrolls without a bar
+                                     "a::after",                               # .mtop__nav a::after: no underline on a phone chip
                                      ".name__blade",                           # the red blade line: decoration, aria-hidden
                                      ".fab::before"))                          # the booking bar's breathing ring
             assert not hidden_by_default, selector
@@ -259,3 +260,14 @@ def test_audit_fixes_2026_11_14():
     assert ".mtop__me {" in css and "min-height: 44px" in css.split(".mtop__me {")[1].split("}")[0]
     assert ".status" not in css
     assert 'data-to="1.05"' in (ROOT / "templates" / "usta.html").read_text(encoding="utf-8")
+
+
+def test_about_keeps_a_photo_target_for_the_editor_without_a_photo():
+    data = copy.deepcopy(JAXA)
+    data.pop("photo", None)
+    data["bio"] = data.get("bio") or "Soch olaman."
+    html = render(data)
+    assert 'about__photo--none' in html and 'data-edit="photo"' in html
+    data["photo"] = "rasmlar/portrait.jpg"
+    html = render(data)
+    assert 'about__photo--none' not in html and html.count('data-edit="photo"') == 1

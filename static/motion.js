@@ -27,7 +27,7 @@
     return { el: el, from: parseFloat(el.getAttribute("data-from")), to: parseFloat(el.getAttribute("data-to")), o: -1, on: null };
   });
   var trackTop = 0, span = 1, finalDocTop = 1e9, viewH = window.innerHeight;
-  var send = function () {}, lastFrame = 0, scheduled = false, fabOn = null, solid = null;
+  var send = function () {}, lastFrame = 0, scheduled = false, fabOn = null, solid = null, underFab = [];
   /* the signature: the blade line crosses the name over the first 55% of the hero, on the same number as the frames */
   var name = doc.getElementById("name"), bladeX = -1, bladeO = -1, resting = null;
 
@@ -123,7 +123,7 @@
       if (on !== b.on) { b.on = on; b.el.classList.toggle("is-on", on); }
     }
     if (fab) {  /* hidden while another booking button is on screen: the hero's first screen, the last beat, the final call */
-      var show = finalTop > viewH * 0.8 && ((p > 0.14 && p < 0.74) || p >= 1.08);
+      var show = finalTop > viewH * 0.8 && ((p > 0.14 && p < 0.74) || p >= 1.08) && !underFab.length;
       if (show !== fabOn) { fabOn = show; fab.classList.toggle("is-on", show); }
     }
     if (bar && (p >= 1) !== solid) { solid = p >= 1; bar.classList.toggle("is-solid", solid); }
@@ -158,6 +158,19 @@
   }
 
   function relayout() { measure(); update(); }
+
+  /* a booking button of the page itself in the bottom quarter (where the bar sits): the bar steps aside */
+  if (fab && "IntersectionObserver" in window) {
+    var below = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var at = underFab.indexOf(entry.target);
+        if (entry.isIntersecting && at < 0) { underFab.push(entry.target); }
+        if (!entry.isIntersecting && at >= 0) { underFab.splice(at, 1); }
+      });
+      if (!scheduled) { scheduled = true; window.requestAnimationFrame(update); }
+    }, { rootMargin: "-75% 0px 0px 0px" });
+    [].slice.call(doc.querySelectorAll('[data-e="book"]:not(.fab), .svc__go')).forEach(function (el) { below.observe(el); });
+  }
 
   /* a text card across the middle of the screen: the clipper moves half as much (never dimmed) */
   if ("IntersectionObserver" in window && cards.length) {

@@ -21,7 +21,7 @@
 </header>
 <main class="lost__main" id="main" tabindex="-1">
   {# the name with nothing left in it: every band cut away, only the cut lines remain #}
-  <p class="name name--gone" aria-hidden="true" style="--nl:{{ name_len }};--nf:{{ page.name|length }}"><span class="name__fade"><span class="name__in">{% for band in range(8) %}<span class="name__b" style="--i:{{ band }}">{{ page.name }}</span>{% endfor %}</span></span></p>
+  <p class="name name--gone" aria-hidden="true" style="--nl:{{ name_len }};--nf:{{ page.name|length }}"><span class="name__fade"><span class="name__in">{% for band in range(8) %}<span class="name__b" style="--i:{{ band }}" data-t="{{ page.name }}"></span>{% endfor %}</span></span></p>
   <p class="lost__code">404</p>
   <h1 class="lost__title">{{ t("web_404_title") }}</h1>
   <p class="lost__text">{{ t("web_404_text") }}</p>

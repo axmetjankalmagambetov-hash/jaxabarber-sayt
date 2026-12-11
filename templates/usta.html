@@ -70,7 +70,7 @@
 
     <div class="hero">
       <p class="hero__kicker" data-edit="title city">{{ caps(kicker) }}{% if district %} · {{ caps(district) }}{% endif %}</p>
-      <h1 class="name" id="name" style="--nl:{{ name_len }}" data-edit="name"><span class="name__solid"><span class="name__in">{{ page.name }}</span></span><span class="name__fade" aria-hidden="true"><span class="name__in">{% for band in range(8) %}<span class="name__b" style="--i:{{ band }}">{{ page.name }}</span>{% endfor %}</span></span><i class="name__blade" aria-hidden="true"></i></h1>
+      <h1 class="name" id="name" style="--nl:{{ name_len }}" data-edit="name"><span class="name__solid"><span class="name__in">{{ page.name }}</span></span><span class="name__fade" aria-hidden="true"><span class="name__in">{% for band in range(8) %}<span class="name__b" style="--i:{{ band }}" data-t="{{ page.name }}"></span>{% endfor %}</span></span><i class="name__blade" aria-hidden="true"></i></h1>
 
       <div class="beats">
         <div class="beat beat--first" data-from="-1" data-to="0.16">
@@ -108,7 +108,7 @@
       <h2 class="about__name rise" id="about-h" data-edit="master">{{ about.name }}</h2>
       {% if about.bio %}<blockquote class="statement rise" data-edit="bio"><p data-edit-text>{{ about.bio }}</p></blockquote>{% endif %}
       <p class="chips rise" data-edit="title experience_years city">{% if about.title %}<span>{{ about.title }}</span>{% endif %}{% if about.years %}<span>{{ t("web_m_about_exp", years=about.years) }}</span>{% endif %}{% if district %}<span>{{ district }}</span>{% endif %}</p>
-      {% if about.photo %}<img class="about__photo rise" src="{{ about.photo.large }}" width="800" height="1000" alt="{{ about.name }}" loading="lazy" decoding="async" data-edit="photo">{% endif %}
+      {% if about.photo %}<img class="about__photo rise" src="{{ about.photo.large }}" width="800" height="1000" alt="{{ about.name }}" loading="lazy" decoding="async" data-edit="photo">{% else %}<div class="about__photo about__photo--none rise" data-edit="photo" aria-hidden="true"><span>{{ initial }}</span></div>{% endif %}
       {% if instagram_url %}
       <a class="insta rise" href="{{ instagram_url }}" target="_blank" rel="noopener" data-e="instagram" data-edit="instagram">
         {% if works %}<span class="insta__grid">{% for w in works %}<img src="{{ w.small }}" alt="" loading="lazy" decoding="async" width="240" height="240">{% endfor %}</span>{% endif %}
@@ -252,7 +252,7 @@
     {% endfor %}
   </nav>
   {% endif %}
-  <p class="wordmark name name--done" aria-hidden="true" style="--nl:{{ name_len }};--nf:{{ page.name|length }}"><span class="name__fade"><span class="name__in">{% for band in range(8) %}<span class="name__b" style="--i:{{ band }}">{{ page.name }}</span>{% endfor %}</span></span></p>
+  <p class="wordmark name name--done" aria-hidden="true" style="--nl:{{ name_len }};--nf:{{ page.name|length }}"><span class="name__fade"><span class="name__in">{% for band in range(8) %}<span class="name__b" style="--i:{{ band }}" data-t="{{ page.name }}"></span>{% endfor %}</span></span></p>
 </footer>
 
 <a class="fab" id="fab" href="{{ book_url }}" data-e="book"><span>{{ t("web_book_short") }}</span></a>
