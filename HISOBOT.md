@@ -318,4 +318,5 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
 - Tekshiruv (lokal, production build): 0 FAIL, axe xatolari 0, telefonda LCP ~1.1 s, CLS 0.001, 60 FPS.
 - Hakam bahosi: 6.9 / 10 (Dizayn 7, Qulaylik 7, G'oya 7, Kontent 6). Bahoni eng ko'p tushirayotgan narsalar
   kod emas, kontent: namuna sharhlar, ish rasmlari va usta rasmi yo'q.
-- Testlar: 45 ta, hammasi o'tdi. Saytga **chiqarilmadi**, chiqarish uchun sizning ruxsatingiz kerak.
+- Testlar: 45 ta, hammasi o'tdi.
+- 2026-12-11: saytga chiqarildi (siz o'z kompyuteringizdan, editor bilan): https://jaxabarber.vercel.app, Vercel holati READY.
