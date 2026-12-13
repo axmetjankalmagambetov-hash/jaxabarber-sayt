@@ -1,0 +1,608 @@
+{
+  "ref_w": 1280,
+  "ref_h": 720,
+  "assembled": {
+    "w": 198,
+    "h": 566,
+    "file": "assembled.webp",
+    "cx": -25.0,
+    "cy": 3.0
+  },
+  "angles": [
+    0,
+    30,
+    60,
+    90,
+    180,
+    270,
+    300,
+    330
+  ],
+  "parts": {
+    "ustki_qopqoq": {
+      "label": "Ustki qizil korpus",
+      "side": "left",
+      "home": [
+        0.0,
+        24.0,
+        24.0
+      ],
+      "exploded": [
+        -218.0,
+        24.0,
+        24.0
+      ],
+      "win": [
+        0.03,
+        0.14
+      ],
+      "symmetric": false,
+      "ref0_offset": [
+        -180.5,
+        23.0
+      ],
+      "views": {
+        "0": {
+          "w": 133,
+          "h": 482,
+          "file": "ustki_qopqoq_0.webp"
+        },
+        "30": {
+          "w": 115,
+          "h": 482,
+          "file": "ustki_qopqoq_30.webp"
+        },
+        "60": {
+          "w": 103,
+          "h": 482,
+          "file": "ustki_qopqoq_60.webp"
+        },
+        "90": {
+          "w": 123,
+          "h": 482,
+          "file": "ustki_qopqoq_90.webp"
+        },
+        "180": {
+          "w": 136,
+          "h": 482,
+          "file": "ustki_qopqoq_180.webp"
+        },
+        "270": {
+          "w": 123,
+          "h": 482,
+          "file": "ustki_qopqoq_270.webp"
+        },
+        "300": {
+          "w": 103,
+          "h": 482,
+          "file": "ustki_qopqoq_300.webp"
+        },
+        "330": {
+          "w": 115,
+          "h": 482,
+          "file": "ustki_qopqoq_330.webp"
+        }
+      }
+    },
+    "ostki_qopqoq": {
+      "label": "Ostki qizil korpus",
+      "side": "right",
+      "home": [
+        0.0,
+        26.0,
+        -24.0
+      ],
+      "exploded": [
+        218.0,
+        26.0,
+        -24.0
+      ],
+      "win": [
+        0.08,
+        0.19
+      ],
+      "symmetric": false,
+      "ref0_offset": [
+        195.0,
+        28.0
+      ],
+      "views": {
+        "0": {
+          "w": 118,
+          "h": 460,
+          "file": "ostki_qopqoq_0.webp"
+        },
+        "30": {
+          "w": 107,
+          "h": 460,
+          "file": "ostki_qopqoq_30.webp"
+        },
+        "60": {
+          "w": 87,
+          "h": 460,
+          "file": "ostki_qopqoq_60.webp"
+        },
+        "90": {
+          "w": 115,
+          "h": 460,
+          "file": "ostki_qopqoq_90.webp"
+        },
+        "180": {
+          "w": 120,
+          "h": 460,
+          "file": "ostki_qopqoq_180.webp"
+        },
+        "270": {
+          "w": 115,
+          "h": 460,
+          "file": "ostki_qopqoq_270.webp"
+        },
+        "300": {
+          "w": 87,
+          "h": 460,
+          "file": "ostki_qopqoq_300.webp"
+        },
+        "330": {
+          "w": 107,
+          "h": 460,
+          "file": "ostki_qopqoq_330.webp"
+        }
+      }
+    },
+    "bolt_chap": {
+      "label": "1-oltin bolt (chap)",
+      "side": "left",
+      "home": [
+        -42.0,
+        -222.0,
+        14.0
+      ],
+      "exploded": [
+        -208.0,
+        -242.0,
+        18.0
+      ],
+      "win": [
+        0.13,
+        0.23
+      ],
+      "symmetric": false,
+      "ref0_offset": [
+        -218.0,
+        -239.0
+      ],
+      "views": {
+        "0": {
+          "w": 50,
+          "h": 32,
+          "file": "bolt_chap_0.webp"
+        },
+        "30": {
+          "w": 41,
+          "h": 32,
+          "file": "bolt_chap_30.webp"
+        },
+        "60": {
+          "w": 41,
+          "h": 32,
+          "file": "bolt_chap_60.webp"
+        },
+        "90": {
+          "w": 48,
+          "h": 32,
+          "file": "bolt_chap_90.webp"
+        },
+        "180": {
+          "w": 58,
+          "h": 31,
+          "file": "bolt_chap_180.webp"
+        },
+        "270": {
+          "w": 48,
+          "h": 32,
+          "file": "bolt_chap_270.webp"
+        },
+        "300": {
+          "w": 41,
+          "h": 32,
+          "file": "bolt_chap_300.webp"
+        },
+        "330": {
+          "w": 41,
+          "h": 32,
+          "file": "bolt_chap_330.webp"
+        }
+      }
+    },
+    "bolt_ong": {
+      "label": "2-oltin bolt (o'ng)",
+      "side": "right",
+      "home": [
+        42.0,
+        -222.0,
+        -14.0
+      ],
+      "exploded": [
+        208.0,
+        -242.0,
+        -18.0
+      ],
+      "win": [
+        0.16,
+        0.26
+      ],
+      "symmetric": false,
+      "ref0_offset": [
+        206.0,
+        -233.0
+      ],
+      "views": {
+        "0": {
+          "w": 52,
+          "h": 32,
+          "file": "bolt_ong_0.webp"
+        },
+        "30": {
+          "w": 42,
+          "h": 32,
+          "file": "bolt_ong_30.webp"
+        },
+        "60": {
+          "w": 35,
+          "h": 32,
+          "file": "bolt_ong_60.webp"
+        },
+        "90": {
+          "w": 50,
+          "h": 32,
+          "file": "bolt_ong_90.webp"
+        },
+        "180": {
+          "w": 58,
+          "h": 31,
+          "file": "bolt_ong_180.webp"
+        },
+        "270": {
+          "w": 50,
+          "h": 32,
+          "file": "bolt_ong_270.webp"
+        },
+        "300": {
+          "w": 35,
+          "h": 32,
+          "file": "bolt_ong_300.webp"
+        },
+        "330": {
+          "w": 42,
+          "h": 32,
+          "file": "bolt_ong_330.webp"
+        }
+      }
+    },
+    "pastki_qopqoq": {
+      "label": "Oltin pastki qopqoq",
+      "side": "center",
+      "home": [
+        0.0,
+        260.0,
+        0.0
+      ],
+      "exploded": [
+        0.0,
+        294.0,
+        0.0
+      ],
+      "win": [
+        0.18,
+        0.28
+      ],
+      "symmetric": true,
+      "ref0_offset": [
+        0.0,
+        273.0
+      ],
+      "views": {
+        "0": {
+          "w": 136,
+          "h": 50,
+          "file": "pastki_qopqoq_0.webp"
+        },
+        "30": {
+          "w": 135,
+          "h": 51,
+          "file": "pastki_qopqoq_30.webp"
+        },
+        "60": {
+          "w": 136,
+          "h": 51,
+          "file": "pastki_qopqoq_60.webp"
+        },
+        "90": {
+          "w": 136,
+          "h": 52,
+          "file": "pastki_qopqoq_90.webp"
+        },
+        "180": {
+          "w": 136,
+          "h": 50,
+          "file": "pastki_qopqoq_180.webp"
+        },
+        "270": {
+          "w": 136,
+          "h": 52,
+          "file": "pastki_qopqoq_270.webp"
+        },
+        "300": {
+          "w": 136,
+          "h": 51,
+          "file": "pastki_qopqoq_300.webp"
+        },
+        "330": {
+          "w": 135,
+          "h": 51,
+          "file": "pastki_qopqoq_330.webp"
+        }
+      }
+    },
+    "batareya": {
+      "label": "Li-ion batareya",
+      "side": "right",
+      "home": [
+        6.0,
+        22.0,
+        -6.0
+      ],
+      "exploded": [
+        114.0,
+        22.0,
+        -10.0
+      ],
+      "win": [
+        0.21,
+        0.31
+      ],
+      "symmetric": true,
+      "ref0_offset": [
+        96.0,
+        18.0
+      ],
+      "views": {
+        "0": {
+          "w": 76,
+          "h": 204,
+          "file": "batareya_0.webp"
+        },
+        "30": {
+          "w": 82,
+          "h": 204,
+          "file": "batareya_30.webp"
+        },
+        "60": {
+          "w": 76,
+          "h": 206,
+          "file": "batareya_60.webp"
+        },
+        "90": {
+          "w": 76,
+          "h": 204,
+          "file": "batareya_90.webp"
+        },
+        "180": {
+          "w": 73,
+          "h": 204,
+          "file": "batareya_180.webp"
+        },
+        "270": {
+          "w": 76,
+          "h": 204,
+          "file": "batareya_270.webp"
+        },
+        "300": {
+          "w": 76,
+          "h": 206,
+          "file": "batareya_300.webp"
+        },
+        "330": {
+          "w": 82,
+          "h": 204,
+          "file": "batareya_330.webp"
+        }
+      }
+    },
+    "kronshteyn": {
+      "label": "Metall kronshteyn",
+      "side": "right",
+      "home": [
+        10.0,
+        -124.0,
+        -4.0
+      ],
+      "exploded": [
+        114.0,
+        -124.0,
+        -8.0
+      ],
+      "win": [
+        0.24,
+        0.33
+      ],
+      "symmetric": false,
+      "ref0_offset": [
+        99.0,
+        -128.0
+      ],
+      "views": {
+        "0": {
+          "w": 58,
+          "h": 96,
+          "file": "kronshteyn_0.webp"
+        },
+        "30": {
+          "w": 55,
+          "h": 98,
+          "file": "kronshteyn_30.webp"
+        },
+        "60": {
+          "w": 46,
+          "h": 96,
+          "file": "kronshteyn_60.webp"
+        },
+        "90": {
+          "w": 58,
+          "h": 96,
+          "file": "kronshteyn_90.webp"
+        },
+        "180": {
+          "w": 50,
+          "h": 94,
+          "file": "kronshteyn_180.webp"
+        },
+        "270": {
+          "w": 58,
+          "h": 96,
+          "file": "kronshteyn_270.webp"
+        },
+        "300": {
+          "w": 46,
+          "h": 96,
+          "file": "kronshteyn_300.webp"
+        },
+        "330": {
+          "w": 55,
+          "h": 98,
+          "file": "kronshteyn_330.webp"
+        }
+      }
+    },
+    "prujina": {
+      "label": "Prujina",
+      "side": "right",
+      "home": [
+        8.0,
+        174.0,
+        -6.0
+      ],
+      "exploded": [
+        114.0,
+        174.0,
+        -10.0
+      ],
+      "win": [
+        0.26,
+        0.35
+      ],
+      "symmetric": true,
+      "ref0_offset": [
+        100.5,
+        173.0
+      ],
+      "views": {
+        "0": {
+          "w": 51,
+          "h": 86,
+          "file": "prujina_0.webp"
+        },
+        "30": {
+          "w": 52,
+          "h": 87,
+          "file": "prujina_30.webp"
+        },
+        "60": {
+          "w": 53,
+          "h": 87,
+          "file": "prujina_60.webp"
+        },
+        "90": {
+          "w": 54,
+          "h": 86,
+          "file": "prujina_90.webp"
+        },
+        "180": {
+          "w": 52,
+          "h": 86,
+          "file": "prujina_180.webp"
+        },
+        "270": {
+          "w": 54,
+          "h": 86,
+          "file": "prujina_270.webp"
+        },
+        "300": {
+          "w": 53,
+          "h": 87,
+          "file": "prujina_300.webp"
+        },
+        "330": {
+          "w": 52,
+          "h": 87,
+          "file": "prujina_330.webp"
+        }
+      }
+    },
+    "markaz_shassi": {
+      "label": "Markaziy shassi (tig', motor, plata)",
+      "side": "center",
+      "home": [
+        -4.0,
+        -26.0,
+        0.0
+      ],
+      "exploded": [
+        -10.0,
+        -26.0,
+        0.0
+      ],
+      "win": [
+        0.03,
+        0.25
+      ],
+      "symmetric": false,
+      "ref0_offset": [
+        -26.5,
+        -35.5
+      ],
+      "views": {
+        "0": {
+          "w": 193,
+          "h": 513,
+          "file": "markaz_shassi_0.webp"
+        },
+        "30": {
+          "w": 177,
+          "h": 513,
+          "file": "markaz_shassi_30.webp"
+        },
+        "60": {
+          "w": 124,
+          "h": 513,
+          "file": "markaz_shassi_60.webp"
+        },
+        "90": {
+          "w": 114,
+          "h": 513,
+          "file": "markaz_shassi_90.webp"
+        },
+        "180": {
+          "w": 193,
+          "h": 513,
+          "file": "markaz_shassi_180.webp"
+        },
+        "270": {
+          "w": 114,
+          "h": 513,
+          "file": "markaz_shassi_270.webp"
+        },
+        "300": {
+          "w": 124,
+          "h": 513,
+          "file": "markaz_shassi_300.webp"
+        },
+        "330": {
+          "w": 177,
+          "h": 513,
+          "file": "markaz_shassi_330.webp"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="uz" data-theme="obsidian" data-xray="0">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jaxa Barber — 3 ta Scroll-Uyg'un 3D Harakat Usuli (360° teskari bo'lmaydigan)</title>
+  <meta name="description" content="Jaxa Barber — 360 gradus teskari aylanmasdan, sahifa bo'limlari bilan uyg'un harakatlanuvchi 3 ta 3D usul: S-Yo'lak Parallaks, Macro Kamera Fokus va Vertikal Lift Kaskad.">
+  <meta name="theme-color" content="#090c12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@600;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&text=%C7%B4%C7%B5&display=swap">
+  <link rel="stylesheet" href="./portlash.css?v=7">
+</head>
+<body>
+  <!-- Fixed 60fps Supersampled GPU ImageBitmap Canvas Background -->
+  <div class="clipper-stage" aria-hidden="true">
+    <canvas id="clipper-canvas" class="clipper-canvas"></canvas>
+  </div>
+  <div class="clipper-vignette" aria-hidden="true"></div>
+
+  <!-- Top Bar: 3 Motion Methods + Theme/X-Ray + Video Modal -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#sec-hero">
+        <span class="brand__mark" aria-hidden="true">J</span>
+        <span>Jaxa Barber · 3 Usul</span>
+      </a>
+
+      <div class="modes" role="group" aria-label="Harakat usullari">
+        <button type="button" class="pill-btn" data-motion-mode="macro" aria-pressed="true">
+          Macro (Vertikal)
+        </button>
+        <button type="button" class="pill-btn" data-motion-mode="sway" aria-pressed="false">
+          1 · S-Yo'lak
+        </button>
+        <button type="button" class="pill-btn" data-motion-mode="cascade" aria-pressed="false">
+          3 · Kaskad
+        </button>
+        <button type="button" class="pill-btn" data-motion-mode="vertikal360" aria-pressed="false">
+          Vertikal 360°
+        </button>
+      </div>
+
+      <div class="modes" role="group" aria-label="Mavzu va video">
+        <button type="button" class="pill-btn" data-set-mode="obsidian" aria-pressed="true">
+          Obsidian
+        </button>
+        <button type="button" class="pill-btn" data-set-mode="fade" aria-pressed="false">
+          Fade
+        </button>
+        <button type="button" class="pill-btn" data-set-mode="xray" aria-pressed="false">
+          Toza Fon
+        </button>
+        <button type="button" class="pill-btn pill-btn--video" data-open-video>
+          ▶ Videolar
+        </button>
+        <button type="button" class="pill-btn" id="btn-fps" aria-pressed="false">
+          FPS
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Clean X-Ray Inspection Banner -->
+  <div class="xray-banner" role="status">
+    <span>Toza fon rejimi: tepadagi 1 / 2 / 3 usul tugmalarini bosib scroll qilib solishtiring</span>
+    <button type="button" class="pill-btn is-active" id="btn-exit-xray">Kartalarni qaytarish</button>
+  </div>
+
+  <!-- Bottom-right Section Keyframe Rail & Live FPS -->
+  <aside class="hud" aria-label="Sahifa bo'limlari">
+    <div id="fps-badge" class="fps-badge" hidden>60 FPS · 0% kechikish · macro</div>
+    <div class="hud__rail">
+      <button type="button" class="hud__dot is-active" data-jump-sec="#sec-hero" aria-label="1-bo'lim" title="1-bo'lim"></button>
+      <button type="button" class="hud__dot" data-jump-sec="#sec-facts" aria-label="2-bo'lim" title="2-bo'lim"></button>
+      <button type="button" class="hud__dot" data-jump-sec="#sec-masters" aria-label="3-bo'lim" title="3-bo'lim"></button>
+      <button type="button" class="hud__dot" data-jump-sec="#sec-shop" aria-label="4-bo'lim" title="4-bo'lim"></button>
+      <button type="button" class="hud__dot" data-jump-sec="#sec-how" aria-label="5-bo'lim" title="5-bo'lim"></button>
+      <button type="button" class="hud__dot" data-jump-sec="#sec-final" aria-label="6-bo'lim" title="6-bo'lim"></button>
+      <span id="hud-state" class="hud__state">0% · 01 · Bosh sahifa</span>
+    </div>
+  </aside>
+
+  <!-- Alternating Left/Right Sections Harmonized with the S-Corridor Clipper Glide -->
+  <main class="page" id="main">
+    <!-- SECTION 1 (LEFT): Clipper stands upright 90° on RIGHT -->
+    <section class="stage-sec stage-sec--hero" id="sec-hero">
+      <div class="wrap">
+        <div class="hero-copy">
+          <p class="kicker"><i class="kicker__tick" aria-hidden="true"></i>360° TESKARI BO'LMAYDIGAN · 3 TA JONLI USUL</p>
+          <h1 class="hero-title">
+            Aniq kesim.
+            <span class="hero-title__warm">Sahifa bilan uyg'un.</span>
+          </h1>
+          <p class="lead">
+            Tepadagi <strong>1 · S-Yo'lak Parallaks</strong>, <strong>2 · Macro Kamera Fokus</strong> va <strong>3 · Vertikal Kaskad</strong> tugmalarini bosib pastga scroll qiling: mashinka hech qachon oyoq osmondan (180° teskari) bo'lib ketmaydi — kartochkalarga yo'l bo'shatib, 5 bosqichli ketma-ket tartibda silliq ochilib-yig'iladi.
+          </p>
+          <div class="cta-row">
+            <a class="btn-main" href="https://t.me/salon_jaziliw_bot" target="_blank" rel="noopener">
+              <span>Telegram orqali yozilish</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <button type="button" class="btn-ghost" data-open-video>
+              <span>▶ 3 ta usul videosini ko'rish</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 (RIGHT): Clipper glides to open LEFT space -->
+    <section class="stage-sec" id="sec-facts">
+      <div class="wrap">
+        <div class="card-panel col-right">
+          <span class="kf-tag">02 · Chap yo'lak — Tig' va vintlar ochilishi</span>
+          <h2 class="sec-title">Matnga yo'l bo'shatib suzish</h2>
+          <p class="sec-desc">
+            Kartochka o'ng tomonda chiqqani zahoti mashinka 3D burchak (`X · Y · Z`) bilan chap bo'shliqqa o'tadi. <strong>2-usulda (Macro)</strong> kamera aynan shu joyda oltin fade tig' va prujinaga yaqinlashadi.
+          </p>
+          <div class="facts-row">
+            <div class="fact-box">
+              <b>10 yil</b>
+              <span>Tajriba</span>
+            </div>
+            <div class="fact-box">
+              <b>3 usul</b>
+              <span>Jonli sinov</span>
+            </div>
+            <div class="fact-box">
+              <b>60 FPS</b>
+              <span>Inersiyali</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 (LEFT): Clipper glides to open RIGHT space -->
+    <section class="stage-sec stage-sec--tall" id="sec-masters">
+      <div class="wrap">
+        <div class="card-panel col-left">
+          <span class="kf-tag">03 · O'ng yo'lak — Korpus va mis motor</span>
+          <h2 class="sec-title">Salon ustalari va xizmatlar</h2>
+          <p class="sec-desc">
+            Endi kartochka chapda, mashinka esa o'ng bo'shliqda! Yaltiroq qizil <code>BaBylissPRO</code> yozuvi doim to'g'ri o'qiladi, <strong>Macro</strong> rejimida esa mis o'ramli motor va elektron plata yirik planda ko'rinadi.
+          </p>
+
+          <div class="master-item">
+            <img class="master-ava" src="../obsidian-ice-design/assets/masters/jaxa.webp" alt="Jaxa Barber" width="56" height="56">
+            <div>
+              <strong>Jaxa Barber</strong>
+              <div style="font-size:13px;color:var(--muted)">Asosiy usta · Fade va saqol</div>
+            </div>
+          </div>
+          <div class="master-item">
+            <img class="master-ava" src="../obsidian-ice-design/assets/masters/dawlet.webp" alt="Dawlet" width="56" height="56">
+            <div>
+              <strong>Dawlet <span class="sample-pill">NAMUNA</span></strong>
+              <div style="font-size:13px;color:var(--muted)">Klassik va bolalar soch turmagi</div>
+            </div>
+          </div>
+
+          <ul class="svc-mini">
+            <li><span>Fade soch olish · 45 daq</span><b>60 000 so'm</b></li>
+            <li><span>Soch + saqol tekislash · 60 daq</span><b>85 000 so'm</b></li>
+            <li><span>Bolalar soch turmagi · 30 daq</span><b>45 000 so'm</b></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 (RIGHT): Clipper glides to open LEFT space in full 20-part 3D Hologram -->
+    <section class="stage-sec stage-sec--tall" id="sec-shop">
+      <div class="wrap">
+        <div class="card-panel col-right">
+          <span class="kf-tag">04 · Chap yo'lak — To'liq 20 qismli 3D chizma</span>
+          <h2 class="sec-title">Onlayn do'kon va parvarish</h2>
+          <p class="sec-desc">
+            Chap bo'shliqda barcha 20 ta detal to'liq 3 qavatli 3D izometriyada ko'rinadi: kumush kesuvchi pichoq mayin ishchi harakatda, lazer o'qi bo'ylab batareyadan tig'ga quvvat oqib turadi, tez scroll qilsangiz 3D inersiya seziladi.
+          </p>
+          <ul class="svc-mini">
+            <li><span>Matte Hair Clay · 100 ml <span class="sample-pill">NAMUNA</span></span><b>95 000 so'm</b></li>
+            <li><span>Saqol yog'i Cedar · 50 ml <span class="sample-pill">NAMUNA</span></span><b>78 000 so'm</b></li>
+            <li><span>Daily Barber Shampoo · 250 ml <span class="sample-pill">NAMUNA</span></span><b>89 000 so'm</b></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 (LEFT): Clipper glides to open RIGHT space while reassembling 5->1 -->
+    <section class="stage-sec" id="sec-how">
+      <div class="wrap">
+        <div class="card-panel col-left">
+          <span class="kf-tag">05 · O'ng yo'lak — Teskari tartibda yig'ilish</span>
+          <h2 class="sec-title">Bir daqiqada navbatga yozilish</h2>
+          <p class="sec-desc">
+            O'ng bo'shliqda avval ichki yadro (motor, plata, batareya), keyin qizil qobiqlar va oxirida oltin tig', richag hamda vintlar ketma-ketlikda qulflanadi.
+          </p>
+          <ol class="step-list">
+            <li><span class="step-num">1</span><div><strong>Xizmat va ustani tanlang</strong><div style="font-size:13px;color:var(--muted)">Narx va daqiqasi aniq ko'rsatilgan</div></div></li>
+            <li><span class="step-num">2</span><div><strong>Bo'sh vaqtni belgilang</strong><div style="font-size:13px;color:var(--muted)">Telegram botda bir bosishda</div></div></li>
+            <li><span class="step-num">3</span><div><strong>Belgilangan vaqtda keling</strong><div style="font-size:13px;color:var(--muted)">Kutishsiz, o'z navbatingizda</div></div></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6 (LEFT): Clipper docks upright 90° on RIGHT -->
+    <section class="stage-sec" id="sec-final">
+      <div class="wrap">
+        <div class="card-panel col-left">
+          <span class="kf-tag">06 · Yakun — 90° tik qayta yig'ilgan mashinka</span>
+          <h2 class="sec-title">Mashinka tayyor. Navbatingiz ham.</h2>
+          <p class="sec-desc">
+            Sahifa oxirida barcha 20 ta detal o'ng tomonda qaytadan bitta choksiz 90° tik mashinkaga birlashadi. Qaysi usul (1, 2 yoki 3) ko'proq yoqsa, o'shanisini asosiy saytga ulaymiz!
+          </p>
+          <div class="cta-row">
+            <a class="btn-main" href="https://t.me/salon_jaziliw_bot" target="_blank" rel="noopener">
+              <span>Telegram botda yozilish</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <button type="button" class="btn-ghost" data-open-video>
+              <span>▶ 3 ta usulning 1080p videolarini ko'rish</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Video Preview Modal (All 3 Non-360° Methods in 1080p 60 FPS + Mobile) -->
+  <div class="vmodal" id="video-modal" role="dialog" aria-modal="true" aria-label="3 ta harakat usuli videolari" hidden>
+    <div class="vmodal__box">
+      <div class="vmodal__head">
+        <div class="vmodal__tabs" role="group" aria-label="Video usuli">
+          <button type="button" class="pill-btn" data-switch-video="./video/usul2-macro-1080p.mp4?v=12" aria-pressed="true">
+            Macro Vertikal (1080p)
+          </button>
+          <button type="button" class="pill-btn" data-switch-video="./video/usul2-macro-telefon.mp4?v=12" aria-pressed="false">
+            Macro Vertikal (Telefon)
+          </button>
+          <button type="button" class="pill-btn" data-switch-video="./video/usul1-syolak-1080p.mp4?v=7" aria-pressed="false">
+            1 · S-Yo'lak
+          </button>
+          <button type="button" class="pill-btn" data-switch-video="./video/usul3-vertikal-1080p.mp4?v=7" aria-pressed="false">
+            3 · Kaskad
+          </button>
+        </div>
+        <button type="button" class="pill-btn" id="btn-close-video">✕ Yopish</button>
+      </div>
+      <video id="video-player" class="vmodal__player" src="./video/usul2-macro-1080p.mp4?v=12" controls loop playsinline></video>
+      <p class="vmodal__note">
+        Qat'iy vertikal (90°) turgan Macro animatsiya: barcha 20 ta detal chap va o'ng yon taraflarga ketma-ket sochilib, so'ng teskari tartibda qayta yig'iladi (60 FPS).
+      </p>
+    </div>
+  </div>
+
+  <script src="./vendor/gsap.min.js"></script>
+  <script src="./vendor/ScrollTrigger.min.js"></script>
+  <script src="./portlash.js?v=12"></script>
+</body>
+</html>

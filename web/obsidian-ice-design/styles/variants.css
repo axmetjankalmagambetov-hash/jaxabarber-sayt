@@ -1,0 +1,117 @@
+/* =========================================================
+   Jaxa Barber 2.2 — Obsidian Ice + Heritage Micro-Accents
+   Core Surfaces: Obsidian (#080B10 / #101621)
+   Primary Accents: Glacier Ice (#67C6F8) & Champagne Gold (#DEC08F)
+   Fine-Detail Micro-Accents:
+     - Heritage Emerald (#2DD47E) — matches vintage emerald barber chair
+     - Barber Crimson (#E84855) — classic barber pole, sale badges & favorites
+     - Warm Amber (#F5A642) — schedule & rating warmth
+   ========================================================= */
+
+:root {
+  /* Core Neutrals (Obsidian) */
+  --bg: #080B10;
+  --surface: #101621;
+  --surface-2: #161F2E;
+  --surface-3: #1D283A;
+  --border: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(125, 211, 252, 0.28);
+  --ink: #F2F5FA;
+  --muted: #93A2B8;
+
+  /* Accent 1: Glacier Ice */
+  --accent-fill: #67C6F8;
+  --accent-on-fill: #06131D;
+  --accent-text: #7DD3FC;
+  --ice-soft: rgba(103, 198, 248, 0.12);
+  --ice-border: rgba(103, 198, 248, 0.28);
+
+  /* Accent 2: Champagne Gold */
+  --secondary-fill: #DEC08F;
+  --secondary-on-fill: #120E08;
+  --gold-text: #DEC08F;
+  --gold-soft: rgba(222, 192, 143, 0.13);
+  --gold-border: rgba(222, 192, 143, 0.30);
+
+  /* Fine-Detail Micro-Accents (for icons, dots, badges, micro-stripes) */
+  --emerald: #2DD47E;
+  --emerald-soft: rgba(45, 212, 126, 0.13);
+  --emerald-border: rgba(45, 212, 126, 0.30);
+
+  --crimson: #E84855;
+  --crimson-soft: rgba(232, 72, 85, 0.14);
+  --crimson-border: rgba(232, 72, 85, 0.32);
+
+  --amber: #F5A642;
+  --amber-soft: rgba(245, 166, 66, 0.13);
+  --amber-border: rgba(245, 166, 66, 0.30);
+
+  --marker-bg: #DEC08F;
+  --marker-ink: #120E08;
+  --sample-bg: rgba(222, 192, 143, 0.12);
+  --sample-text: #DEC08F;
+
+  /* Semantic */
+  --danger: #E84855;
+  --success: #2DD47E;
+
+  /* Footer */
+  --footer-bg: #05070B;
+  --footer-ink: #F2F5FA;
+  --footer-muted: #93A2B8;
+
+  /* Typography */
+  --font-display: "Unbounded", "Golos Text", "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Onest", "Golos Text", "Noto Sans", "Segoe UI", system-ui, sans-serif;
+
+  /* Subtle Ambient Obsidian Mesh */
+  --ambient-mesh:
+    radial-gradient(50% 44% at 14% 14%, rgba(103, 198, 248, 0.10), transparent 64%),
+    radial-gradient(44% 44% at 80% 24%, rgba(45, 212, 126, 0.08), transparent 62%),
+    radial-gradient(48% 46% at 88% 72%, rgba(222, 192, 143, 0.07), transparent 66%);
+
+  /* High-opacity smoked obsidian surfaces (60 FPS safe, zero blur lag) */
+  --glass-strong: rgba(13, 18, 28, 0.95);
+  --glass-card: rgba(15, 21, 32, 0.90);
+  --glass-soft: rgba(13, 18, 28, 0.78);
+  --glass-border: rgba(148, 163, 184, 0.14);
+  --header-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+  --card-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+  --pill-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+
+  --modal-stage-bg: radial-gradient(circle at 50% 35%, #192336 0%, #0d131e 72%, #090d15 100%);
+  --connector-grad: linear-gradient(90deg, #67C6F8, #DEC08F, #2DD47E);
+  --hero-accent-ink: #DEC08F;
+  --hero-rule-grad: linear-gradient(90deg, #2DD47E, #67C6F8, #DEC08F);
+  --avatar-ring: linear-gradient(135deg, #67C6F8, rgba(148, 163, 184, 0.25));
+  --avatar-ring-ustaz: linear-gradient(135deg, #DEC08F, #2DD47E, #67C6F8);
+
+  --tint-bg: rgba(103, 198, 248, 0.12);
+  --tint-ink: #7DD3FC;
+  --tint-border: rgba(103, 198, 248, 0.26);
+}
+
+/* Purposeful fine-detail micro-tints (icon orbs & numbers only, cards stay clean Obsidian) */
+.tint-mint {
+  --tint-bg: rgba(45, 212, 126, 0.13);
+  --tint-ink: #34E08C;
+  --tint-border: rgba(45, 212, 126, 0.30);
+}
+
+.tint-sky {
+  --tint-bg: rgba(103, 198, 248, 0.13);
+  --tint-ink: #7DD3FC;
+  --tint-border: rgba(103, 198, 248, 0.30);
+}
+
+.tint-amber {
+  --tint-bg: rgba(245, 166, 66, 0.14);
+  --tint-ink: #F5B562;
+  --tint-border: rgba(245, 166, 66, 0.30);
+}
+
+.tint-coral {
+  --tint-bg: rgba(232, 72, 85, 0.14);
+  --tint-ink: #F46E79;
+  --tint-border: rgba(232, 72, 85, 0.30);
+}

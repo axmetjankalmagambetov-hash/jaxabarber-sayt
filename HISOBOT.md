@@ -319,3 +319,154 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
 - Hakam bahosi: 6.9 / 10 (Dizayn 7, Qulaylik 7, G'oya 7, Kontent 6). Bahoni eng ko'p tushirayotgan narsalar
   kod emas, kontent: namuna sharhlar, ish rasmlari va usta rasmi yo'q.
 - Testlar: 45 ta, hammasi o'tdi. Saytga **chiqarilmadi**, chiqarish uchun sizning ruxsatingiz kerak.
+
+## 2.0-versiya, 0-bosqich: PlatoBooks uslubidagi 3 ta egiluvchan dizayn + 3D mashinka (2026-12-12)
+
+- **Nima qayta qurildi:** Egasi bergan namuna (`https://platobooks.vercel.app/?fps=1`) asosida `v2-dizayn` branchida (`web/design-variants/`) **3 ta egiluvchan, jonli va rang kayfiyati bilan ajralib turuvchi dizayn varianti** yaratildi (eski V1 fayllariga tegilmadi):
+  1. **Variant 1 — Mint & Pine Gallery:** yorug' mint-shisha fon (`#E4EFE9` + pastel nurli mesh), chuqur qarag'ay matn (`#0E2A20`), zumrad (`#0C7D53`), yorqin yashil belgi (`#2CE59B`) va havorang (`#7BC5F8`) — PlatoBooks uslubidagi kunduzgi toza galereya.
+  2. **Variant 2 — Obsidian Glass & Ice:** tungi qora-grafit fon (`#090C12`), tutunli shisha kartalar (`#121824`), muzdek ko'k (`#67C6F8`) va bosiq shampan (`#DEC08F`) — tungi premium 3D studiya uslubi.
+  3. **Variant 3 — Warm Sand & Espresso:** iliq qum-oq fon (`#F2ECE2`), shisha-oq kartalar (`#FFFDF9`), chuqur espresso matn (`#1B1613`), terakota (`#A8422C`) va zaytun-yashil (`#245944`) — quyoshli parfyumeriya va barbershop butik uslubi.
+- **Orqa fondagi 3D mashinka (swipe / scroll bilan sochilib yig'iladi):** Three.js WebGL yordamida (lokal oflayn `web/design-variants/vendor/three.module.js`) Jaxa'ning qizil-tilla mashinkasi asosida **13 ta alohida mexanik qism** (tilla tishli pichoq, titan pichoq, vintlar, mis statorli motor, batareya, tilla tugma va korpus) qurildi. Sahifani pastga surganingiz sayin mashinka orqa fonda silliq aylanib **13 qismga sochiladi** (`0% -> 100%`) va sahifa oxirida yana **yig'ilib joyiga qaytadi** (`100% -> 0%`). `?fps=1` orqali jonli FPS va 3D holat ko'rsatkichi ishlaydi.
+- **Egiluvchan katalog va tugmalar:** suzuvchi shisha pill-header, 4 til (`QQ` asosiy + `USTA HAQQÍNDA`, `UZ` 2026, `RU`, `EN`), `☰` chap menyu, telefon pastki barmoq paneli, ustalar kartasida xizmat tanlaganda jonli vaqt va narx yangilanishi, do'konda **3 qatlamli filtr** (izlash, saralash, `Tor / Qator` ko'rinishi, `Hit / Chegirma / Yangi` kolleksiyalari, `Faqat sotuvda borlari` o'tkazgichi, rangli sonli kategoriya tugmalari), sevimlilar yurakchasi, **2 ustunli 3D ko'rish oynasi** (`Oldi | Yoni | 360°` + 4 ta xususiyat katakchasi) va sirpanuvchi savat paneli.
+- **Tekshiruv:** `node web/design-variants/verify.mjs` (**313 ta tekshiruv o'tdi**: 3 palitrada 45 ta WCAG AA kontrast juftligi >= 4.5:1, 28 ta maxsus harf canvas tekshiruvi, 13 qismli 3D mashinka `0% -> 100% -> 0%` sikli, mobil `390×844` va kompyuter `1440×900` skrinshotlari `variantlar/phase0/` da) va `.venv/Scripts/python.exe -m pytest -q` (**45 passed**).
+- **Jonli ko'rish:** `http://127.0.0.1:8020/?fps=1` (variantlar `?v=1`, `?v=2`, `?v=3`). Supabase bepul tarifi uchun ruxsat olingan (egasi 3 variantdan birini tanlagach, 1-bosqichda ochiladi).
+### 0-bosqich yakuni: Obsidian Ice tanlandi va alohida saqlandi (2026-12-12)
+
+- **Tanlangan dizayn:** **Variant 2 — Obsidian Ice** (`#090C12` + tutunli shisha + `#67C6F8` muzdek ko'k + `#DEC08F` bosiq shampan).
+- **Egasi ko'rsatgan 2 ta tuzatish bajarildi:**
+  1. Bosh sarlavhadagi PlatoBooks'dan o'tgan qiya stiker-to'rtburchak (`bir jerde` fon bloki) olib tashlandi — o'rniga Jaxa Barber'ning o'ziga xos tekis ikki qatorli shampan-oq shrift kompozitsiyasi va yupqa gradient chiziq qo'yildi, 3D mashinka ham sarlavhadan toza pastga tushirildi.
+  2. Ustalar kartochkalarida kvadrat monogrammalar o'rniga **dumaloq rasmli avalar (`96×96 px`, `border-radius: 50%`)** va markazlashtirilgan portret kartochkalar (`web/obsidian-ice-design/assets/masters/*.webp`) joriy qilindi.
+- **Alohida saqlandi:** Toza, mustaqil Obsidian Ice dizayni **`web/obsidian-ice-design/`** papkasiga saqlandi (`DESIGN_HANDOFF.md` yo'riqnomasi bilan). Keyingi sessiyada skillar bilan ishlash uchun tayyor.
+
+
+## Tozalangan 20 qatlamli mashinka videosi va 60 FPS scroll-background (`web/portlash/`, 2026-12-12)
+
+- **Topilgan va o'rnatilgan skill (`/find-skills`):** `greensock/gsap-skills@gsap-scrolltrigger` (108.8K o'rnatish, rasmiy GSAP ScrollTrigger skilli global o'rnatildi: `C:\Users\AXMET\.agents\skills\gsap-scrolltrigger\SKILL.md`).
+- **Eski videodagi 5 ta kamchilik bartaraf etildi:**
+  1. 11.5–13.5-soniyada o'ngdan kirib kelgan **odam qo'li** olib tashlandi;
+  2. 3.5–10-soniyada AI ikkita qilib chizib yuborgan **ustki qizil old korpus** bitta haqiqiy korpusga keltirildi;
+  3. 13.5-soniyadagi **sakrash (jump-cut)** va detallarning erib o'zgarishi o'rniga teskari tartibda (ichki detallar oldin, tashqi qobiq keyin) silliq yig'ilish fizikasi qurildi;
+  4. **Oq fon va pol soyasi** toza qora-obsidian fonga o'tkazildi, 20 ta detal alohida shaffof WebP qatlamga (`web/portlash/qatlamlar/1x` — jami ~319 KB, telefonlar uchun `05x`) kesib olindi (`tools/clipper_layers.py`);
+  5. MP4 videoni `currentTime` bilan surishda yuzaga keladigan **qotish** oldindan GPU xotirasiga ochilgan `ImageBitmap` + `GSAP ScrollTrigger` (`scrub: 0.48`, scroll paytida 0 ta DOM layout o'qish, `backdrop-filter` siz) bilan hal qilindi.
+- **Qayta yaratilgan videolar (`tools/render_portlash_video.py`, v3 — 90° tik boshlanish, ixcham masofa, yuqori tiniqlik va tartibli siljib-aylanish):**
+  - `web/portlash/video/portlash-1080p.mp4` (`1920×1080`, 60 FPS, CRF 15, kompyuter 16:9);
+  - `web/portlash/video/portlash-telefon.mp4` (`1080×1920`, 60 FPS, CRF 15, telefon 9:16);
+  - Asosiy sahifada mashinka o'ng tomonda **90° tik holatda** va ixchamroq masofada (`s = 0.375..0.41`) turadi (matnga xalaqit bermaydi);
+  - **v7 — 360° teskari bo'lmaydigan, sahifa bilan uyg'un 3 ta jonli 3D harakat usuli:** Yuqori panelga bir bosishda almashadigan 3 ta usul qo'shildi (mashinka hech qachon `180°` oyoq osmondan teskari bo'lib ketmaydi, `BaBylissPRO` yorlig'i doim o'ng holatda o'qiladi, kartochkalar chap-o'ng navbatlashib mashinkaga yo'l bo'shatadi, scroll tezligiga mos 3D inersiya va pichoq harakati ishlaydi):
+    1. **`1 · S-Yo'lak Parallaks` (`usul1-syolak-1080p.mp4`)** — Kartochkalarga qarama-qarshi bo'sh yo'lakka S-shaklda suzib o'tish va `±34°` mayatnikli 3D parallaks;
+    2. **`2 · Macro Kamera Fokus` (`usul2-macro-1080p.mp4`)** — 3D kinokamera yaqinlashuvi (`Tig' va prujina` -> `Mis motor va plata` -> `Batareya va CNC g'ilza` -> `To'liq yig'ilish`);
+    3. **`3 · Vertikal Kaskad` (`usul3-vertikal-1080p.mp4`)** — Scroll yo'nalishi bilan `1:1` vertikal lift kabi pastga cho'zilib ochilish va pastda ketma-ket taxlanib yig'ilish;
+  - Tiniqlik oshirildi: JPEG fon shovqini tozalandi, WebP `quality=97` + UnsharpMask, brauzerda har doim to'liq `1x` to'plam + `1.75x+` supersampling va `imageSmoothingQuality = "high"` yoqildi.
+- **6 ta sahifaga belgilangan kadrlar va 3 ta variant (`web/portlash/index.html`):**
+  - Sahifalar bo'yicha kadrlar: `01 yigilgan` (Hero) -> `02 ochilish` (Faktlar) -> `03 texnik` (Ustalar) -> `04 sochilgan + orbita` (Onlayn do'kon) -> `05 yigilish` (Qanday ishlaydi) -> `06 yakun` (Footer).
+  - Yuqori panelda 3 ta ko'rinish varianti: **1 · Obsidian Ice**, **2 · Qora-Qizil Fade**, **3 · Toza Fon (UI siz)** + ichki **1080p / Telefon video pleyeri** va jonli **FPS** o'lchagich.
+- **Tayyor promptlar:** `promptlar/CLIPPER-SCROLL-VIDEO-PROMPT.md` (tayanch kadrlar, AI video First-to-Last Frame + Negative Prompt va GSAP ScrollTrigger texnik prompti).
+- **Mavjud V1 sayt butun:** V1 fayllariga tegilmadi, `.venv/Scripts/python.exe -m pytest -q` -> **45 passed**.
+
+
+## Vertikal 360° ketma-ket ajraluvchi mashinka videosi va 60 FPS scroll-background (`web/portlash/`, 2026-12-13)
+
+- **Yuklangan video (`gemini_generated_video.mp4`) tahrirlandi va qayta yig'ildi:**
+  - **Faqat 2 ta bolt:** ustki qismdagi 4 ta boltdan 2 tasi butunlay olib tashlandi — faqat 1 ta chap va 1 ta o'ng oltin bolt qoldirildi (`tools/extract_vertikal_360_parts.py`).
+  - **Ketma-ket chap/o'ng ochilish (`Stagger`):** markazda vertikal turgan mashinkaning avval ustki qizil korpusi chapga, keyin ostki qizil korpusi o'ngga, so'ng 2 ta ustki bolt, pastki oltin qopqoq va ichki detallar (ko'k batareya, metall kronshteyn, prujina) ketma-ketlikda ajraladi.
+  - **To'liq 360° aylanish:** Nano Banana yordamida mos 180° orqa ko'rinish yaratildi va 8 ta burchak (`0°, 30°, 60°, 90°, 180°, 270°, 300°, 330°`) bo'yicha 3D chuqurlik (`Z-sorting` + perspektiva) bilan to'liq **360°** aylanish, so'ng teskari ketma-ketlikda qayta yig'ilish qo'shildi.
+  - **O'rtacha masofa va qotmaslik (60 FPS):** `web/portlash/vertikal360/qatlamlar/` (73 ta shaffof WebP, jami ~708 KB / mobil ~260 KB) `createImageBitmap()` bilan GPU xotirasiga ochiladi va `GSAP ScrollTrigger` (`ease: "none"`, `scrub: 0.36` / mobil `0.22`, scroll vaqtida 0 ta DOM o'lchash) orqali ekran markazida o'rtacha masofada (`57%` desktop / `47%` telefon balandligi) qotmasdan ishlaydi.
+- **Yaratilgan 60 FPS videolar (`tools/render_vertikal_360_video.py`):**
+  - `web/portlash/video/vertikal-360-1080p.mp4` (`1920×1080`, 60 FPS, CRF 16);
+  - `web/portlash/video/vertikal-360-telefon.mp4` (`1080×1920`, 60 FPS, CRF 16).
+- **Promptlar saqlandi:** `promptlar/VERTIKAL-360-VIDEO-PROMPT.md`.
+- **Tekshiruv:** `node --check web/portlash/portlash.js` OK, 73 ta `1x`/`05x` qatlam (qat'iy 2 ta bolt) tekshirildi, `.venv/Scripts/python -m pytest -q` -> **45 passed**. Saytga hali **chiqarilmadi**.
+
+
+## Haqiqiy 3D (Three.js PBR) Vertikal 360° mashinka va 60 FPS videolar (`web/portlash/`, 2026-12-13)
+
+- **2D qatlamlar o'rniga haqiqiy 3D WebGL PBR (`web/portlash/vertikal3d.js`):**
+  - Egasi so'rovi bo'yicha 360° aylanish 2D kadr almashishidan **haqiqiy 3D geometriyaga (Three.js `MeshPhysicalMaterial` + PMREM studiya yoritilishi)** o'tkazildi.
+  - Har bir detal haqiqiy 3D qattiq jism: olmos nakatkali ichi bo'sh qizil ustki va ostki yarim-korpuslar (ichki qovurg'alar va vint uyalari bilan), **qat'iy 2 ta 3D oltin bolt** (rezbali), 25 tishli oltin fade tig'i + orqa 2 ta kumush vinti, yon oltin richag, mis o'ramli motor, 3D SMD chipli yashil elektron plata, `18650` ko'k Li-ion batareya, `TubeGeometry` haqiqiy spiral prujina, metall kronshteyn va pastki oltin qopqoq.
+  - `web/portlash/index.html` va `portlash.js` da `Vertikal 360°` rejimi haqiqiy 3D WebGL `<canvas id="clipper-canvas-3d">` orqali `GSAP ScrollTrigger` (`ease: "none"`, `scrub`) bilan 60 FPS silliq ishlaydi, masofa kompyuter va telefonda o'rtacha ushlanadi.
+- **Yangi haqiqiy 3D 60 FPS videolar (`tools/render_vertikal_3d_video.py`, 12 s, 720 kadr, CRF 16):**
+  - `web/portlash/video/vertikal-360-1080p.mp4` (`1920×1080`, 60 FPS, 3.44 MB);
+  - `web/portlash/video/vertikal-360-telefon.mp4` (`1080×1920`, 60 FPS).
+- **Tekshiruv:** `node --check vertikal3d.js & portlash.js` OK, 0°/90°/180°/270° 3D nazorat kadrlari va tayyor 1080p video kadrlar bo'yicha vizual tekshirildi, `.venv/Scripts/python -m pytest -q` -> **45 passed**. Saytga hali **chiqarilmadi**.
+
+
+## Vertikal 360° Pro: Haqiqiy fotorealistik mashinka + Macro va Kaskad birlashmasi (`web/portlash/`, 2026-12-13)
+
+- **Sintetik 3D maket olib tashlandi — 100% haqiqiy fotorealistik qatlamlar qaytarildi (`web/portlash/portlash.js`, `index.html`, `tools/render_vertikal_360_video.py`):**
+  - Egasi talabi bo'yicha bugungi haqiqiy fotorealistik vertikal mashinka (faqat **2 ta ustki bolt**, ketma-ket chap/o'ng ochilish, to'liq **360°** oldi/orqa aylanish va teskari yig'ilish) ustiga kechagi **Macro** hamda **Kaskad** animatsiyasining eng kuchli jihatlari biriktirildi:
+    1. **Macro fokus va tiniqlik:** `1.75x–2.25x` supersampled HD `1x` WebP (`imageSmoothingQuality = "high"`) + `catmull` egri chizig'i bo'ylab `+14%` yumshoq Macro fokus yaqinlashishi va kamera pan harakati (o'rtacha masofa saqlangan).
+    2. **Kaskad chiziqlari va gologramma:** 2 ta 3D gologramma halqa (muzdek ko'k `#67C6F8` va qizil `#E5243B` — orqa/oldi chuqurlik bo'linishi bilan), vertikal markaziy lazer o'qi, 3 ta oquvchi qizil quvvat impulsi hamda har bir ajralgan detalni shassi uyasiga bog'lovchi shtrixli CAD chiziqlari va qizil anker nuqtalari.
+    3. **Fleksibillik (egiluvchan 3D inersiya):** scroll tezligiga mos 3D aerodinamik og'ish (`velBankY`, `velBankZ`), elastik kaskad cho'zilishi (`velStretch`) va detallarning jonli `breathZ` nafas olishi.
+- **Yangilangan 60 FPS Pro videolar (12 s, 720 kadr, CRF 15):**
+  - `web/portlash/video/vertikal-360-1080p.mp4` (`1920×1080`, 60 FPS);
+  - `web/portlash/video/vertikal-360-telefon.mp4` (`1080×1920`, 60 FPS).
+- **Birlashtirilgan Master Prompt saqlandi:** `promptlar/VERTIKAL-360-MACRO-KASKAD-PROMPT.md`.
+- **Tekshiruv:** `node --check web/portlash/portlash.js` OK, `.venv/Scripts/python -m pytest -q` -> **45 passed**. Saytga hali **chiqarilmadi**.
+
+
+## Macro (Vertikal — yon tarafga sochilish) yangilandi (`web/portlash/`, 2026-12-13)
+
+- **Faqat `Macro` rejimi ustida ishlandi (`web/portlash/holatlar.json`, `portlash.js`, `index.html`, `tools/render_portlash_video.py`):**
+  - Mashinka endi **qat'iy 90° vertikal holatda** ekran markazida turadi (`rz = 90°`, yonboshga qiyshaymaydi).
+  - Barcha **20 ta haqiqiy fotorealistik detal** 5 bosqichli ketma-ket tartibda faqat **chap va o'ng yon taraflarga** (ustma-ust tushmasdan, kadr chetidan chiqmasdan) sochiladi, so'ng teskari tartibda (avval ichki detallar, keyin qobiqlar, oxirida tig', richag va vintlar) qayta yig'iladi.
+  - Macro kamera fokus-yaqinlashishi (`s: 0.43 -> 0.50 -> 0.48 -> 0.43`), 3D gologramma halqalari, vertikal lazer o'qi, qizil quvvat impulslari, shtrixli CAD bog'lovchi chiziqlari va scroll tezligiga mos 3D inersiya to'liq saqlandi va `Macro (Vertikal)` asosiy rejim etib belgilandi.
+- **Yangilangan 60 FPS Macro videolar (`1920×1080` va `1080×1920`, CRF 15):**
+  - `web/portlash/video/usul2-macro-1080p.mp4`
+  - `web/portlash/video/usul2-macro-telefon.mp4`
+- **Tekshiruv:** 6 ta nazorat kadri (`macro_01..06`) vizual tekshirildi, `node --check` OK, `.venv/Scripts/python -m pytest -q` -> **45 passed**. Saytga hali **chiqarilmadi**.
+
+- **Yig'ilish ko'rinishi tuzatildi (`v12`, 2026-12-13):** `macro` rejimida ichki detallar (`motor`, `plata`, `batareya`, `shassi`, `pichoq`, `karetka`, `prujina`) yig'ilish paytida bo'sh joyda yo'qolib ketmasdan, markazda to'liq ko'rinib yig'iladigan va ustidan qizil `korpus` + `gilza` yopilgandagina ichkarida qoladigan qilindi; vintlar va shaybalar ham o'z joyiga to'liq qotgunicha ko'rinib turadi. `usul2-macro-1080p.mp4` va `usul2-macro-telefon.mp4` qayta render qilindi.
+
+- **Loyiha papkasiga saqlandi (2026-12-13):** egasi tasdiqlagan **Macro (Vertikal — yon tarafga sochilish, v12)** animatsiyasining to'liq paketi (1080p + telefon 60 FPS videolari, 20 ta `1x`/`05x` WebP qatlam, `holatlar.json`, `portlash.js`, `portlash.css`, `gsap`/`ScrollTrigger` va `README.md`) `ustalar/jaxabarber/macro-vertikal/` papkasiga saqlandi. Asosiy saytga egasi ruxsat bergandan keyin joylashtiriladi.
+
+
+## Obsidian Ice 2.0 + 2-bo'limdan boshlanuvchi Macro (Vertikal) + Yangi bo'limlar va Tier-1 CRO (2026-12-13)
+
+- **1. Eski Fade dizayni o'chirildi (Option A):** `DESIGN.md`, `templates/`, `static/`, `dist/jaxabarber/`, `ustalar/jaxabarber/kadrlar/`, eski Higgsfield video va qoralama PNGlar, `tools/video_to_frames.py`, `tools/render_clipper_frames.py`, `tests/test_motion.py` batamom o'chirildi. `web/obsidian-ice-design/`, `ustalar/jaxabarber/macro-vertikal/`, `ustalar/jaxabarber/data.json`, `alifbo.py` va Python backend fayllari saqlab qolindi.
+- **2. Obsidian Ice + 2-bo'limdan boshlanuvchi Macro (Vertikal, v12) 60 FPS animatsiyasi:**
+  - Eski sintetik Three.js 3D mashinka (`js/clipper3d.js`, `vendor/three.*`, `assets/clipper/`) olib tashlandi.
+  - O'rniga 20 qatlamli fotorealistik **Macro (Vertikal, v12)** (`js/macro-clipper.js` + `assets/macro-clipper/` + lokal GSAP ScrollTrigger) ulandi.
+  - **Hero (`#hero`) toza qoldi:** 1-ekranda (`scrollY = 0`) mashinka kanvasi `opacity: 0` va 0% chizish sarfi bilan mutlaqo yashirin; 2-bo'lim (`#why-us`) boshlanishidan silliq chiqib, chap/o'ngga ketma-ket sochiladi va yig'ilishi to'liq ko'ringan holda yakunlanadi.
+- **3. Tier-1 E-Commerce CRO modullari (faqat tasdiqlangan 6 ta modul):**
+  - Tayyor parvarish toplamlari (`-15%`, 1 bosishda savatga qo'shish);
+  - Savat ichida `200 000 so'm` bepul yetkazib berish progress bari + **Salondan olish / Nukus yetkazib berish** tanlovi;
+  - **Shoppable galereya** (har bir ish kartasida va Lightbox'da ishlatilgan kosmetikani 1 bosishda savatga qo'shish);
+  - **Smart Telegram checkout** (buyurtma matnini buferga nusxalab `@salon_jaziliw_bot`ni ochadi);
+  - 1 qatorli **Tez soch/soqol tanlash** filtri (`Qalin / Yupqa / Quruq / Soqol`);
+  - Kartochkada inline `− / +` soni boshqaruvi va jonli **Toast** xabarnomasi.
+- **4. Yangi bo'limlar va Interaktiv Usta Profili:**
+  - **«Nima uchun biz?» (`#why-us`, 2-bo'lim):** 6 ta aniq afzallik kartochkasi (resepshn ichimliklarisiz) + 4 ta ko'rsatkich.
+  - **«Bizning ishlar» (`#works`, 4-bo'lim):** 6 ta Obsidian studiya namuna surati (`640×800 WebP`, `ÚLGI` belgisi bilan), uslub va usta bo'yicha filtrlar hamda **Lightbox** (`Esc / ← / →`).
+  - **Usta Profili Modali (`#master-modal`):** har bir ustani bosganda katta portret, tajriba, reyting, ish grafigi, mutaxassisliklar, interaktiv narxlar, **ustaning o'z ishlari suratlari** (bosilganda Lightbox ochiladi) va Telegram yozilish tugmasi chiqadi.
+- **5. Saytni tartibga keltirish va Skillar:**
+  - Global o'rnatilgan skillar: `copywriting`, `cro` (avval o'rnatilgan `gsap-scrolltrigger`, `ui-ux-pro-max`, `web-design-guidelines` bilan birga).
+  - Eski Mint / Warm Sand qoldiqlari (`data/tokens.js`), barcha 15 ta `backdrop-filter: blur()` qoidasi va `"Faza 0/2"` yozuvlari olib tashlandi; favikon Obsidian Ice SVG'ga almashtirildi; 4 til (`QQ`, `UZ 2026`, `RU`, `EN`) imlosi tuzatildi (`USTA HAQQÍNDA`).
+  - Master Promptlar `promptlar/OBSIDIAN-ICE-MASTER-PROMPTS.md` ga saqlandi.
+- **Tekshiruv:** Playwright E2E + vizual tekshiruv (Desktop `1440×900` va Mobile `390×844`): 0 ta gorizontal toshish, 0 ta singan rasm, 0 ta JS xato, Hero'da `canvasOpacity === 0`, 2-bo'limdan `opacity === 1`, barcha modallar, filtrlar, savat va 4 til 100% ishladi. `tests/test_alifbo.py` 7/7 o'tdi (eski `test_editor.py` Option A da o'chirilgan V1 `templates/usta.html`ga bog'langani sababli kutilganidek o'tmadi). Vercel'ga hali **chiqarilmadi**.
+
+
+## Obsidian Ice 2.1 — 15 ta vizual vazifa, 3D Kreslo, 3D Mahsulotlar (oldi-orqasi), Kabinet va Mobile UX (2026-12-13)
+
+- **1-rasm (Hero + 3D Barber Kreslo):** Asosiy sahifa 2 ustunga ajratildi (chapda yozuv, izlash va tugmalar; o'ngda **Three.js PBR 3D kreslo** — o'zi sekin aylanib turadi, sichqoncha va barmoq bilan 360° aylantirib ko'rish mumkin, `js/chair-3d.js`).
+- **2-rasm (Ixcham Menyu):** Chap menyu ixchamlashtirildi (`286px`), har bir bo'limga aniq SVG ikonlar, Kabinet havolasi, ixcham til tugmalari, `Áste animaciya` o'tkazgichi va pastda salon manzili/vaqti tartibga keltirildi.
+- **3-rasm (Header: Til dropdown + Kabinet):** 4 ta uzun til tugmasi o'rniga bosilganda pastga ochilib-yig'iladigan **Til dropdown** qo'yildi; o'ng tarafga **Kabinet (Kirish / Registratsiya / Profil)** modali va `localStorage` sessiya qo'shildi.
+- **4-rasm («Nima uchun biz?»):** Katta kartochkalar ixcham gorizontal katalog ko'rinishiga keltirildi, ko'rsatkichlar bitta ixcham qatorga yig'ildi.
+- **5-rasm (Ustalar kartochkalari):** Ortiqcha matn va narxlar olib tashlandi — faqat **kattaroq dumaloq rasm (`120–136px`)**, ism, reyting va **«Profil · Tanısıw» + «Jazılıw»** tugmalari qoldirildi.
+- **6-rasm (Usta Profili modali):** Yuqori profil qismi, aniq **Ish vaqti (`Hár kúni · 09:00–21:00`)**, interaktiv xizmatlar katalogi, ishlar galereyasi va pastki tanlangan xizmat + Telegram tugmasi tartibli joylashtirildi.
+- **7–8-rasm («Bizning ishlar»):** Telefonga mos kichikroq rasmlar (`2–3 ustun` mobile, `6 ustun` desktop), pastki izoh bloki butunlay olib tashlandi — faqat rasm yuqorisida **ustaning ismi** qoldi (bosilganda Lightbox ochiladi).
+- **9-rasm (Tayın toplamlar):** Katalogda ixcham ko'rinish (mini rasmlar, nomi, `-15%`, narx); bosilganda **Toplam modali** (`#bundle-modal`) ochilib to'liq tarkibi, **Savatga qo'shish** va **Buyurtma berish** tugmalari chiqadi.
+- **10–11-rasm (Do'kon filtri):** `Tez tańlaw` qatori butunlay olib tashlandi; telefonga qulay qidiruv + 1 qatorli kategoriya chiplari + yig'ilib-ochiladigan **«Filtr»** paneli yaratildi.
+- **12–13-rasm (Mahsulot kartochkalari va Haqiqiy 3D Oldi-Orqasi):** Katalog kartochkasida faqat rasm, `3D` belgisi, **nomi va narxi** qoldirildi. Bosilganda **Three.js 3D ko'rish modali (`js/product-3d.js`)** ochilib, har bir mahsulotning (shampun, parfyum, pomada, soqol eliksiri) **oldi (`Aldı`), orqasi (`Arqası` — tarkib, foydalanish va shtrix-kod) va `360°`** tomonlarini aylantirib ko'rish mumkin.
+- **14–15-rasm (Yetkazib berish va Footer):** Yozuvlar kichraytirildi, harakatlanuvchi nurli chiziqli kreativ 3-bosqichli timeline qilindi; Footer sayt qoidasi bo'yicha 4 ustunli tuzilmaga o'tkazilib, katta `JaxaBarber` yozuvi ixchamlashtirildi.
+- **3 rangli palitra va animatsiyalar:** Butun sayt qat'iy 3 ta uyg'un rangga (Obsidian `#080B10` / `#101621`, Muzdek ko'k `#67C6F8`, Shampan `#DEC08F`) keltirildi; kartochka va tugmalarga hover animatsiyasi hamda sichqoncha harakatiga ergashuvchi yengil nurli effekt (`#cursor-glow` + `.glow-card`) qo'shildi.
+- **Tekshiruv:** Playwright Desktop (`1440×900`) va Mobile (`390×844`): 0 ta gorizontal toshish (`OVERFLOW=False`), 0 ta JS xato, 3D kreslo va 3D mahsulot oldi-orqasi vizual tasdiqlandi. Vercel'ga hali **chiqarilmadi**.
+
+## Obsidian Ice 2.2 — Fotorealistik Muallaq 3D Kreslo, Kreativ Hero, Keng «Nima uchun biz?» va Vercel Production Deploy (2026-12-13)
+
+- **1-rasm («Nima uchun biz?»):** Matnlar qisqartirildi, zich 3 ustunli qatorlar o'rniga desktopda qizil mashinkani markazda ochiq qoldiradigan **2 yon qanotli keng joylashuv** (`why-grid`) va pastda tiniq o'qiluvchi ko'rsatkichlar paneli (`highlights-bar`) qilindi.
+- **2-rasm (Menyu):** `Áste animaciya` o'tkazgichi chap menyudan butunlay olib tashlandi.
+- **3-rasm (Savat matni):** `@salon_jaziliw_bot` yozuvi barcha 4 til va havolalardan olib tashlandi (toza Telegram xabari qoldirildi).
+- **4-rasm (Fotorealistik Muallaq 3D Kreslo, `js/chair-3d.js`):** Ramka/quti va `"360° · Aylantırıp kóriń"` yozuvi olib tashlandi — kreslo ochiq fazoda muallaq turadi. Haqiqiy 3D vertex-displaced Chesterfield zumrad-yashil charm, yuqori kontrastli studio PMREM oyna-xrom akslari va cho'tkalangan tilla gidravlik asos yaratildi.
+- **5-rasm (Kreativ Hero):** Barber chiziqli `NÓKIS · BARBER ATELIER` belgisi, ixcham kuchli sarlavha (`Qayshı. Anıqlıq. Taza stil.` / `Qayçi. Aniqlik. Toza uslub.`), va pastda `★ 4.9 · 10+ jıl · 09:00–21:00` qatori qo'yildi.
+- **Kichik detal ranglari & Mishka effekti:** Kichik ikonlar, chegirma (`-15%`, `-12%`) va holat belgilariga zumrad-yashil (`#2DD47E`), barber-qizil (`#E84855`) va iliq amber (`#F5A642`) urg'ulari berildi; mishka siljigandagi nurli harakat animatsiyasi (`#cursor-glow`, `initPointerGlow`) butunlay olib tashlandi.
+- **Vercel Production Deploy (egasi ruxsati bilan):** `web/obsidian-ice-design/` loyihasi **`jaxabarber`** Vercel proyektiga production sifatida chiqarildi (`dpl_BCgioMu1qkdhAhqBHcDYZvGEcg8f`, status: `READY`).

@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="kaa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Jaxa Barber — Nókis barbershop hám onlayn dúkan</title>
+  <meta name="description" content="Jaxa Barber (Nókis) — jeke ustalar, jumıslar galereyası, 1 minutta Telegram jazılıw hám shash-saqal parvarishi onlayn dúkanı." />
+  <meta name="theme-color" content="#080B10" />
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap"
+  />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&text=%C7%B4%C7%B5&display=swap"
+  />
+  <link rel="stylesheet" href="./styles/variants.css" />
+  <link rel="stylesheet" href="./styles/base.css" />
+  <link rel="stylesheet" href="./styles/sections.css" />
+</head>
+<body>
+  <!-- Full-screen Ambient Obsidian Ice Mesh -->
+  <div id="ambient-mesh" class="ambient-mesh" aria-hidden="true"></div>
+
+  <!-- Fixed 60 FPS Strictly-Vertical Macro Clipper Background (Hidden on Hero, starts from Section 2) -->
+  <canvas id="bg-clipper-canvas" class="bg-clipper-canvas" aria-hidden="true"></canvas>
+
+  <!-- Live ?fps=1 Telemetry Overlay -->
+  <div id="fps-overlay" class="fps-overlay" hidden aria-live="off">60 fps · Hero</div>
+
+  <!-- Floating Obsidian Ice Pill Header -->
+  <div id="top-chrome" class="top-chrome">
+    <header id="top-header" class="top-header-wrap">
+      <div class="container">
+        <div class="floating-pill-header">
+          <div class="header-left">
+            <button
+              type="button"
+              id="menu-btn"
+              class="icon-circle-btn"
+              aria-label="Menyudı ashıw"
+              aria-expanded="false"
+              aria-controls="nav-drawer"
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="15" y2="12" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+              </svg>
+            </button>
+
+            <a href="#hero" class="brand-pill-link" aria-label="Jaxa Barbershop">
+              <img src="./assets/logo.png" alt="Jaxa Barbershop" class="brand-logo-img" width="36" height="36" />
+              <span class="brand-word">JaxaBarber</span>
+            </a>
+          </div>
+
+          <nav class="header-desktop-nav" aria-label="Main sections">
+            <a href="#why-us" id="nav-link-why" class="nav-link">Abzallıqlar</a>
+            <a href="#masters" id="nav-link-masters" class="nav-link">Ustalar</a>
+            <a href="#courses" id="nav-link-courses" class="nav-link">Kurslar</a>
+            <a href="#works" id="nav-link-works" class="nav-link">Islerimiz</a>
+            <a href="#shop" id="nav-link-shop" class="nav-link">Dúkan</a>
+            <a href="#delivery" id="nav-link-delivery" class="nav-link">Jetkiziw</a>
+          </nav>
+
+          <div class="header-right">
+            <!-- Collapsible Dropdown Language Switcher -->
+            <div class="lang-dropdown" id="lang-dropdown">
+              <button
+                type="button"
+                id="lang-dropdown-btn"
+                class="lang-dropdown-trigger"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-label="Til tańlaw"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18" />
+                </svg>
+                <span id="lang-current-code">QQ</span>
+                <svg class="lang-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <div class="lang-dropdown-menu" id="lang-dropdown-menu" role="listbox" hidden>
+                <button type="button" class="lang-opt is-active" data-lang-btn="qq" role="option" aria-selected="true">
+                  <span class="lang-opt-code">QQ</span>
+                  <span class="lang-opt-name">Qaraqalpaqsha</span>
+                </button>
+                <button type="button" class="lang-opt" data-lang-btn="uz" role="option" aria-selected="false">
+                  <span class="lang-opt-code">UZ</span>
+                  <span class="lang-opt-name">Özbekça</span>
+                </button>
+                <button type="button" class="lang-opt" data-lang-btn="ru" role="option" aria-selected="false">
+                  <span class="lang-opt-code">RU</span>
+                  <span class="lang-opt-name">Русский</span>
+                </button>
+                <button type="button" class="lang-opt" data-lang-btn="en" role="option" aria-selected="false">
+                  <span class="lang-opt-code">EN</span>
+                  <span class="lang-opt-name">English</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" id="header-fav-btn" class="icon-circle-btn fav-trigger" aria-label="Sevimlilar">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <path d="M12 20.5s-7.5-4.8-9.2-9C1.6 8.3 3.8 5 7.2 5c2 0 3.6 1.1 4.8 2.7C13.2 6.1 14.8 5 16.8 5c3.4 0 5.6 3.3 4.4 6.5-1.7 4.2-9.2 9-9.2 9z" />
+              </svg>
+              <span class="mini-count" data-fav-count hidden>0</span>
+            </button>
+
+            <button
+              type="button"
+              id="cart-btn"
+              class="cart-pill-btn"
+              aria-label="Sebetti ashıw"
+              aria-expanded="false"
+              aria-controls="cart-drawer"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6 7h12l-1 13H7L6 7z" />
+                <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+              </svg>
+              <span id="nav-cart-label" class="cart-pill-label">Sebet</span>
+              <span class="cart-pill-count tabular-num" data-cart-count>0</span>
+            </button>
+
+            <!-- Personal Cabinet (Login / Registration) on the right -->
+            <button
+              type="button"
+              id="header-account-btn"
+              class="account-pill-btn"
+              aria-label="Kabinet"
+              aria-expanded="false"
+              aria-controls="account-modal"
+            >
+              <span id="account-btn-avatar" class="account-avatar-dot" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+                </svg>
+              </span>
+              <span id="nav-account-label" class="account-pill-label">Kabinet</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main id="main-content" class="page-main">
+    <!-- Section 1: Split Hero — Left Editorial Copy & Actions, Right Interactive 3D Barber Chair -->
+    <section id="hero" class="hero-section">
+      <div class="container hero-split">
+        <div class="hero-copy">
+          <div class="hero-atelier-badge">
+            <span class="barber-stripe-bars" aria-hidden="true">
+              <i class="bs-ice"></i>
+              <i class="bs-crimson"></i>
+              <i class="bs-emerald"></i>
+            </span>
+            <span id="hero-atelier-tag">NÓKIS · BARBER ATELIER</span>
+            <span class="hero-atelier-dot" aria-hidden="true"></span>
+          </div>
+
+          <h1 class="hero-title">
+            <span id="hero-title-line1" class="hero-title-main">Qayshı. Anıqlıq.</span>
+            <span id="hero-title-highlight" class="hero-highlight-marker">Taza stil.</span>
+          </h1>
+
+          <p id="hero-subtitle" class="hero-subtitle">
+            10+ jıllıq tájiriybe, jeke ustalar, avtorlıq kurslar hám tańlanǵan er adamlar parvarishi.
+          </p>
+
+          <form id="hero-search-form" class="hero-search-bar" role="search">
+            <svg class="hero-search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <label for="hero-search-input" class="sr-only">Izlew</label>
+            <input
+              id="hero-search-input"
+              class="hero-search-input"
+              type="search"
+              placeholder="Shampun, parfyum, stil yamasa usta izleń..."
+              autocomplete="off"
+            />
+            <button type="submit" id="hero-search-submit" class="hero-search-go" aria-label="Izlew">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </button>
+          </form>
+
+          <div class="hero-ctas">
+            <a
+              id="hero-book-cta"
+              class="pill-cta pill-cta-primary"
+              href="https://t.me/jaxa_barber"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span id="hero-book-label">Telegram jazılıw</span>
+            </a>
+            <a id="hero-shop-cta" class="pill-cta pill-cta-secondary" href="#shop">
+              <span id="hero-shop-label">Onlayn dúkan</span>
+            </a>
+          </div>
+
+          <div class="hero-micro-strip">
+            <span class="hero-micro-item"><span class="hm-star" aria-hidden="true">★</span> <strong class="tabular-num">4.9</strong></span>
+            <span class="hero-micro-item"><span class="hm-emerald" aria-hidden="true">●</span> <span id="hero-trust-exp">10+ jıl tájiriybe</span></span>
+            <span class="hero-micro-item"><span class="hm-ice" aria-hidden="true">◷</span> <span id="hero-trust-hours" class="tabular-num">09:00–21:00</span></span>
+          </div>
+        </div>
+
+        <!-- Frameless Floating Interactive 3D Barber Chair -->
+        <div class="hero-visual">
+          <div class="hero-chair-float">
+            <div id="hero-chair-stage" class="hero-chair-stage" aria-label="3D Barber Chair"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sections 2–6: Macro (Vertical) 60 FPS background starts cleanly HERE -->
+    <div id="macro-sections" class="macro-sections">
+      <!-- Section 2: Compact "Nima uchun biz?" Advantages + Metrics Bar -->
+      <section id="why-us" class="page-section">
+        <div class="container">
+          <div class="section-head-clean">
+            <h2 id="why-title" class="section-title">Hár bir detal — taza stil hám isenim ushın</h2>
+            <p id="why-subtitle" class="section-subtitle">
+              Tájiriybe, sterillik, ashıq baha hám kútiwsiz onlayn náwbet.
+            </p>
+          </div>
+          <div id="why-grid" class="why-grid"></div>
+          <div id="highlights-grid" class="highlights-bar"></div>
+        </div>
+      </section>
+
+      <!-- Section 3: Simplified Masters Showcase (Large Avatar, Name, Rating, Profile & Book Buttons) -->
+      <section id="masters" class="page-section">
+        <div class="container">
+          <div class="section-head-clean">
+            <h2 id="masters-title" class="section-title">Salon ustaları</h2>
+            <p id="masters-subtitle" class="section-subtitle">
+              Ustanı tańlap profili hám isleri menen tanısıń yamasa jazılıń.
+            </p>
+          </div>
+          <div id="masters-grid" class="masters-grid"></div>
+        </div>
+      </section>
+
+      <!-- Section 3.5: Jaxa Barber Courses & Lessons (Compact Cards -> Tap for Full Program & Purchase Modal) -->
+      <section id="courses" class="page-section">
+        <div class="container">
+          <div class="section-head-clean">
+            <h2 id="courses-title" class="section-title">Jaxa Barber kursları</h2>
+            <p id="courses-subtitle" class="section-subtitle">
+              Bas ustanıń avtorlıq darslikleri — kartanı basıp tolıq baǵdarlama menen tanısıń hám satıp alıń.
+            </p>
+          </div>
+          <div id="courses-grid" class="courses-grid"></div>
+        </div>
+      </section>
+
+      <!-- Section 4: Compact Mobile-First "Bizning ishlar" Portfolio Gallery (Photo + Master Name Top Only) -->
+      <section id="works" class="page-section">
+        <div class="container">
+          <div class="section-head-clean">
+            <h2 id="works-title" class="section-title">Shash turmaqları hám saqal parvarishi</h2>
+            <p id="works-subtitle" class="section-subtitle">
+              Stil yamasa usta boyınsha filtrleń hám súwretti basıp kóriń.
+            </p>
+          </div>
+
+          <div class="works-filter-panel">
+            <div id="works-cat-bar" class="pill-scroll-row" role="group" aria-label="Work categories"></div>
+            <div id="works-master-bar" class="pill-scroll-row" role="group" aria-label="Filter by barber"></div>
+          </div>
+
+          <div id="works-grid" class="works-grid"></div>
+          <p id="works-empty" class="shop-empty" hidden>Bul filtr boyınsha jumıslar tabılmadı.</p>
+        </div>
+      </section>
+
+      <!-- Section 5: Streamlined Online Shop (Compact Bundles -> Modal, Mobile Filter Bar, Minimal Product Cards -> 3D Modal) -->
+      <section id="shop" class="page-section">
+        <div class="container">
+          <div class="section-head-clean section-head-row">
+            <div>
+              <h2 id="shop-title" class="section-title">Onlayn dúkan</h2>
+              <p id="shop-subtitle" class="section-subtitle">
+                Salondan alıp ketiw biypul, Nókis boylap jetkiziw bar.
+              </p>
+            </div>
+            <span id="shop-found-count" class="found-pill tabular-num">6 ónim</span>
+          </div>
+
+          <!-- Compact Curated Bundles (Tap to view full contents & order/add) -->
+          <div class="bundles-block">
+            <div class="bundles-head">
+              <h3 id="bundles-heading" class="bundles-title">Tayın toplamlar · −15%</h3>
+            </div>
+            <div id="bundles-grid" class="bundles-grid"></div>
+          </div>
+
+          <!-- Compact Mobile-First Shop Filter Bar (No "Tez tanlaw" row) -->
+          <div class="filter-glass-panel">
+            <div class="filter-primary-row">
+              <div class="shop-search-wrap">
+                <svg class="shop-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+                <label for="shop-search" class="sr-only">Dúkannan izlew</label>
+                <input
+                  id="shop-search"
+                  class="shop-search-input"
+                  type="search"
+                  placeholder="Ónim atı yamasa iyisi..."
+                  autocomplete="off"
+                />
+              </div>
+
+              <button
+                type="button"
+                id="shop-filter-toggle"
+                class="filter-toggle-btn"
+                aria-expanded="false"
+                aria-controls="shop-filter-drawer"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="6" x2="20" y2="6" />
+                  <line x1="7" y1="12" x2="17" y2="12" />
+                  <line x1="10" y1="18" x2="14" y2="18" />
+                </svg>
+                <span id="shop-filter-btn-label">Filtr</span>
+                <span id="shop-filter-badge" class="filter-active-badge tabular-num" hidden>0</span>
+              </button>
+            </div>
+
+            <!-- Single-row Category Chips -->
+            <div id="category-bar" class="pill-scroll-row" role="group" aria-label="Product categories"></div>
+
+            <!-- Collapsible Advanced Filters (Sort, Collection, In-Stock, View Mode) -->
+            <div id="shop-filter-drawer" class="filter-collapsible" hidden>
+              <div class="filter-collapsible-inner">
+                <div class="pill-scroll-row" role="group" aria-label="Product collections">
+                  <button type="button" class="col-pill is-active" data-collection="all" aria-pressed="true" id="col-all-btn">Barlıǵı</button>
+                  <button type="button" class="col-pill" data-collection="featured" aria-pressed="false" id="col-featured-btn">Hit</button>
+                  <button type="button" class="col-pill" data-collection="sale" aria-pressed="false" id="col-sale-btn">Chegirma</button>
+                  <button type="button" class="col-pill" data-collection="new" aria-pressed="false" id="col-new-btn">Jańa</button>
+                </div>
+
+                <div class="filter-extra-controls">
+                  <label for="shop-sort" class="sr-only">Sort</label>
+                  <select id="shop-sort" class="filter-select">
+                    <option value="featured" id="opt-sort-featured">Usınılǵan</option>
+                    <option value="price-asc" id="opt-sort-low">Arzan → Qımbat</option>
+                    <option value="price-desc" id="opt-sort-high">Qımbat → Arzan</option>
+                  </select>
+
+                  <button type="button" id="stock-toggle-btn" class="stock-switch-btn" role="switch" aria-checked="false">
+                    <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    <span id="stock-toggle-label">Tek satıwda barları</span>
+                  </button>
+
+                  <div class="view-mode-group" role="group" aria-label="Catalog layout switcher">
+                    <button type="button" class="view-mode-btn is-active" data-view-mode="grid" aria-pressed="true" id="view-grid-btn" aria-label="Grid">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                      </svg>
+                      <span id="view-grid-label">Tor</span>
+                    </button>
+                    <button type="button" class="view-mode-btn" data-view-mode="list" aria-pressed="false" id="view-list-btn" aria-label="List">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="4" y1="6" x2="20" y2="6" />
+                        <line x1="4" y1="12" x2="20" y2="12" />
+                        <line x1="4" y1="18" x2="20" y2="18" />
+                      </svg>
+                      <span id="view-list-label">Qatar</span>
+                    </button>
+                  </div>
+
+                  <button type="button" id="shop-filter-reset" class="filter-reset-btn">Tazalaw</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="shop-grid" class="shop-grid" data-view="grid"></div>
+          <p id="shop-empty" class="shop-empty" hidden>Soraw boyınsha ónim tabılmadı.</p>
+        </div>
+      </section>
+
+      <!-- Section 6: Creative Interactive 3-Step Booking & Delivery Timeline -->
+      <section id="delivery" class="page-section">
+        <div class="container">
+          <div class="section-head-clean">
+            <h2 id="delivery-title" class="section-title section-title-sm">Bir minutta jazılıw hám jetkiziw</h2>
+          </div>
+
+          <div class="delivery-timeline">
+            <div class="delivery-rail" aria-hidden="true">
+              <div class="delivery-rail-beam"></div>
+            </div>
+            <div id="delivery-grid" class="delivery-grid"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Structured Website Footer with Compact Brand Mark -->
+  <footer id="site-footer" class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col-brand">
+          <a href="#hero" class="footer-brand-row">
+            <img src="./assets/logo.png" alt="Jaxa Barbershop" class="brand-logo-img brand-logo-lg" width="40" height="40" />
+            <span class="footer-brand-name">JaxaBarber</span>
+          </a>
+          <p id="footer-tagline" class="footer-tagline">
+            Nókistegi zamanagóy barbershop hám parvarish onlayn dúkanı.
+          </p>
+        </div>
+
+        <div class="footer-col-links">
+          <h3 id="footer-nav-title" class="footer-col-head">Bólimler</h3>
+          <ul class="footer-link-list">
+            <li><a href="#why-us" id="flink-why">Abzallıqlar</a></li>
+            <li><a href="#masters" id="flink-masters">Ustalar</a></li>
+            <li><a href="#courses" id="flink-courses">Kurslar</a></li>
+            <li><a href="#works" id="flink-works">Islerimiz</a></li>
+            <li><a href="#shop" id="flink-shop">Dúkan</a></li>
+            <li><a href="#delivery" id="flink-delivery">Jetkiziw</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col-info">
+          <h3 id="footer-salon-title" class="footer-col-head">Salon</h3>
+          <ul class="footer-info-list">
+            <li>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span id="footer-address">Nókis qalası</span>
+            </li>
+            <li>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15 14" />
+              </svg>
+              <span id="footer-hours" class="tabular-num">Hár kúni 09:00–21:00</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-col-connect">
+          <h3 id="footer-connect-title" class="footer-col-head">Baylanıs</h3>
+          <a
+            id="footer-cta-btn"
+            class="pill-cta pill-cta-secondary footer-tg-btn"
+            href="https://t.me/jaxa_barber"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+            <span id="footer-cta-label">Telegramda jazıw</span>
+          </a>
+
+          <div class="footer-lang-pills" role="group" aria-label="Footer language switcher">
+            <button type="button" class="flang-btn is-active" data-lang-btn="qq">QQ</button>
+            <button type="button" class="flang-btn" data-lang-btn="uz">UZ</button>
+            <button type="button" class="flang-btn" data-lang-btn="ru">RU</button>
+            <button type="button" class="flang-btn" data-lang-btn="en">EN</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <span id="footer-copyright" class="footer-copy">© 2026 Jaxa Barber · Barlıq huqıqlar qorǵalǵan</span>
+        <span class="footer-mini-wordmark" aria-hidden="true">JaxaBarber</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Floating Bottom Thumb Bar (< 900px) -->
+  <nav id="bottom-bar" class="bottom-bar" aria-label="Mobile quick navigation">
+    <a href="#hero" class="bottom-tab" data-bottom-tab="home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+      </svg>
+      <span id="btab-home">Bas bet</span>
+    </a>
+
+    <a href="#masters" class="bottom-tab" data-bottom-tab="masters">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5" />
+        <circle cx="17" cy="9" r="2.5" />
+        <path d="M16.5 14.8c2.2.4 4.5 1.8 4.5 5.2" />
+      </svg>
+      <span id="btab-masters">Ustalar</span>
+    </a>
+
+    <a
+      href="https://t.me/jaxa_barber"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="bottom-tab bottom-tab-cta"
+      data-bottom-tab="book"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="16" rx="3" />
+        <path d="M8 3v4M16 3v4M3 10h18" />
+      </svg>
+      <span id="btab-book">Jazılıw</span>
+    </a>
+
+    <a href="#works" class="bottom-tab" data-bottom-tab="works">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="2.5" />
+        <circle cx="8.5" cy="9.5" r="1.5" />
+        <path d="M21 15l-5-5L5 20" />
+      </svg>
+      <span id="btab-works">Isler</span>
+    </a>
+
+    <a href="#shop" class="bottom-tab" data-bottom-tab="shop">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <path d="M6 7h12l-1 13H7L6 7z" />
+        <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+      </svg>
+      <span id="btab-shop">Dúkan</span>
+    </a>
+  </nav>
+
+  <!-- Compact, Crisp Slide-Out Navigation Drawer with Icons -->
+  <div id="drawer-backdrop" class="overlay-backdrop" hidden></div>
+  <aside id="nav-drawer" class="drawer drawer-left drawer-compact" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-header">
+      <div class="drawer-brand-mini">
+        <img src="./assets/logo.png" alt="Jaxa Barbershop" class="brand-logo-img brand-logo-sm" width="32" height="32" />
+        <h2 id="drawer-title" class="drawer-title">Menyu</h2>
+      </div>
+      <button type="button" id="drawer-close-btn" class="icon-circle-btn icon-circle-sm" aria-label="Jabıw">
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+
+    <div class="drawer-body drawer-body-compact">
+      <nav class="drawer-nav-list" aria-label="Drawer sections">
+        <a href="#why-us" class="drawer-nav-item" data-drawer-jump>
+          <span class="drawer-item-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>
+          </span>
+          <span id="dnav-why" class="drawer-item-text">Abzallıqlar</span>
+          <span class="drawer-item-chev" aria-hidden="true">›</span>
+        </a>
+        <a href="#masters" class="drawer-nav-item" data-drawer-jump>
+          <span class="drawer-item-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.8c2.2.4 4.5 1.8 4.5 5.2"/></svg>
+          </span>
+          <span id="dnav-masters" class="drawer-item-text">Ustalar</span>
+          <span class="drawer-item-chev" aria-hidden="true">›</span>
+        </a>
+        <a href="#courses" class="drawer-nav-item" data-drawer-jump>
+          <span class="drawer-item-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10l-10-5L2 10l10 5 10-5z"/><path d="M6 12v5c0 1.8 2.7 3 6 3s6-1.2 6-3v-5"/></svg>
+          </span>
+          <span id="dnav-courses" class="drawer-item-text">Kurslar</span>
+          <span class="drawer-item-chev" aria-hidden="true">›</span>
+        </a>
+        <a href="#works" class="drawer-nav-item" data-drawer-jump>
+          <span class="drawer-item-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+          </span>
+          <span id="dnav-works" class="drawer-item-text">Islerimiz</span>
+          <span class="drawer-item-chev" aria-hidden="true">›</span>
+        </a>
+        <a href="#shop" class="drawer-nav-item" data-drawer-jump>
+          <span class="drawer-item-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+          </span>
+          <span id="dnav-shop" class="drawer-item-text">Dúkan</span>
+          <span class="drawer-item-chev" aria-hidden="true">›</span>
+        </a>
+        <a href="#delivery" class="drawer-nav-item" data-drawer-jump>
+          <span class="drawer-item-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="1" y="4" width="14" height="12" rx="2"/><path d="M15 8h4l3 4v4h-7V8z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>
+          </span>
+          <span id="dnav-delivery" class="drawer-item-text">Jetkiziw</span>
+          <span class="drawer-item-chev" aria-hidden="true">›</span>
+        </a>
+      </nav>
+
+      <div class="drawer-divider"></div>
+
+      <!-- Compact Cabinet Shortcut -->
+      <button type="button" id="drawer-account-btn" class="drawer-nav-item">
+        <span class="drawer-item-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        </span>
+        <span id="drawer-account-text" class="drawer-item-text">Jeke kabinet</span>
+        <span class="drawer-item-chev" aria-hidden="true">›</span>
+      </button>
+
+      <!-- Compact Language Row -->
+      <div class="drawer-compact-row">
+        <span id="drawer-lang-label" class="drawer-label-sm">Til</span>
+        <div class="drawer-lang-mini" role="group" aria-label="Drawer language switcher">
+          <button type="button" class="dlang-chip is-active" data-lang-btn="qq">QQ</button>
+          <button type="button" class="dlang-chip" data-lang-btn="uz">UZ</button>
+          <button type="button" class="dlang-chip" data-lang-btn="ru">RU</button>
+          <button type="button" class="dlang-chip" data-lang-btn="en">EN</button>
+        </div>
+      </div>
+
+      <!-- Compact Saved Favorites -->
+      <div class="drawer-fav-section">
+        <p id="drawer-fav-heading" class="drawer-label-sm">Sevimlilar</p>
+        <div id="drawer-fav-list" class="drawer-fav-list"></div>
+      </div>
+
+      <!-- Minimal Salon Info Footer -->
+      <div class="drawer-salon-foot">
+        <div class="drawer-foot-line">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <span id="drawer-address-value">Nókis qalası</span>
+        </div>
+        <div class="drawer-foot-line">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15 14" />
+          </svg>
+          <span id="drawer-hours-value" class="tabular-num">09:00–21:00</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Slide-Over Cart Drawer -->
+  <div id="cart-backdrop" class="overlay-backdrop" hidden></div>
+  <aside id="cart-drawer" class="drawer drawer-right" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
+    <div class="drawer-header">
+      <h2 id="cart-title" class="drawer-title">Sebet</h2>
+      <button type="button" id="cart-close-btn" class="icon-circle-btn icon-circle-sm" aria-label="Jabıw">
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+
+    <div class="drawer-body cart-body">
+      <div id="free-ship-box" class="free-ship-box">
+        <p id="free-ship-text" class="free-ship-text"></p>
+        <div class="free-ship-track" aria-hidden="true">
+          <div id="free-ship-fill" class="free-ship-fill"></div>
+        </div>
+      </div>
+
+      <div id="cart-empty" class="cart-empty">
+        <strong id="cart-empty-title">Sebet házirshe bos</strong>
+        <p id="cart-empty-desc">Dúkannan shash yamasa saqal kútimi ónimin qosıń.</p>
+      </div>
+      <div id="cart-items" class="cart-items"></div>
+    </div>
+
+    <div id="cart-footer" class="cart-footer">
+      <div class="delivery-method-toggle" role="group" aria-label="Delivery method">
+        <button type="button" class="dmethod-btn is-active" data-delivery-method="pickup" id="dmethod-pickup" aria-pressed="true">Salondan (0 swm)</button>
+        <button type="button" class="dmethod-btn" data-delivery-method="delivery" id="dmethod-delivery" aria-pressed="false">Nókis jetkiziw</button>
+      </div>
+
+      <div class="cart-subtotal-row">
+        <span id="cart-subtotal-label">Jámi summa</span>
+        <strong id="cart-subtotal-value" class="tabular-num">0 swm</strong>
+      </div>
+      <button type="button" id="cart-checkout-btn" class="pill-cta pill-cta-primary pill-cta-full">
+        Telegram arqalı jiberiw
+      </button>
+      <p id="cart-checkout-note" class="cart-note">
+        Buyırtpa matni nusqalanıp Telegram ashıladı · Tólem ornında.
+      </p>
+    </div>
+  </aside>
+
+  <!-- Account / Personal Cabinet Modal (Login, Registration, Profile View) -->
+  <div id="account-modal-backdrop" class="overlay-backdrop" hidden></div>
+  <div id="account-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" hidden>
+    <div class="modal-card account-modal-card">
+      <div class="modal-header">
+        <h2 id="account-modal-title" class="drawer-title">Jeke kabinet</h2>
+        <button type="button" id="account-modal-close" class="icon-circle-btn icon-circle-sm" aria-label="Jabıw">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <!-- Auth View (when signed out) -->
+      <div id="account-auth-view" class="account-modal-body">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab is-active" data-auth-tab="login" id="auth-tab-login" role="tab" aria-selected="true">Kiriw</button>
+          <button type="button" class="auth-tab" data-auth-tab="register" id="auth-tab-register" role="tab" aria-selected="false">Registraciya</button>
+        </div>
+
+        <p id="auth-error-msg" class="auth-error-msg" hidden role="alert"></p>
+
+        <form id="auth-login-form" class="auth-form" novalidate>
+          <div class="auth-field">
+            <label for="login-identifier" id="lbl-login-id">Login yamasa telefon</label>
+            <input id="login-identifier" type="text" autocomplete="username" placeholder="username yamasa +998..." required />
+          </div>
+          <div class="auth-field">
+            <label for="login-password" id="lbl-login-pass">Parol</label>
+            <input id="login-password" type="password" autocomplete="current-password" placeholder="Keminde 4 belgiden" required />
+          </div>
+          <button type="submit" id="btn-login-submit" class="pill-cta pill-cta-primary pill-cta-full">Kabinetke kiriw</button>
+        </form>
+
+        <form id="auth-register-form" class="auth-form" hidden novalidate>
+          <div class="auth-field">
+            <label for="reg-name" id="lbl-reg-name">Atıńız</label>
+            <input id="reg-name" type="text" autocomplete="name" placeholder="Mısalı: Alisher" required />
+          </div>
+          <div class="auth-field">
+            <label for="reg-identifier" id="lbl-reg-id">Login yamasa telefon</label>
+            <input id="reg-identifier" type="text" autocomplete="username" placeholder="username yamasa +998..." required />
+          </div>
+          <div class="auth-field">
+            <label for="reg-password" id="lbl-reg-pass">Parol</label>
+            <input id="reg-password" type="password" autocomplete="new-password" placeholder="Keminde 4 belgiden" required />
+          </div>
+          <div class="auth-field">
+            <label for="reg-confirm" id="lbl-reg-confirm">Paroldi tastıyıqlań</label>
+            <input id="reg-confirm" type="password" autocomplete="new-password" placeholder="Paroldi qaytalań" required />
+          </div>
+          <button type="submit" id="btn-register-submit" class="pill-cta pill-cta-secondary pill-cta-full">Dizimnen ótiw</button>
+        </form>
+      </div>
+
+      <!-- Profile View (when signed in) -->
+      <div id="account-profile-view" class="account-modal-body" hidden>
+        <div class="profile-hero-row">
+          <div id="profile-avatar-circle" class="profile-avatar-circle">A</div>
+          <div>
+            <strong id="profile-user-name" class="profile-user-name">User</strong>
+            <span id="profile-user-login" class="profile-user-login">@user</span>
+            <small id="profile-user-sub" class="profile-user-sub">Jaxa Barber klient kabineti</small>
+          </div>
+        </div>
+
+        <div class="profile-stats-grid">
+          <div class="profile-stat-box">
+            <span id="profile-fav-label" class="spec-label">Sevimli ónimler</span>
+            <strong id="profile-fav-val" class="tabular-num">0</strong>
+          </div>
+          <div class="profile-stat-box">
+            <span id="profile-cart-label" class="spec-label">Sebettegi ónimler</span>
+            <strong id="profile-cart-val" class="tabular-num">0</strong>
+          </div>
+        </div>
+
+        <div class="profile-actions-col">
+          <button type="button" id="profile-open-cart" class="pill-cta pill-cta-primary pill-cta-full">Sebetti ashıw</button>
+          <a
+            id="profile-book-tg"
+            class="pill-cta pill-cta-secondary pill-cta-full"
+            href="https://t.me/jaxa_barber"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Telegram arqalı jazılıw
+          </a>
+          <button type="button" id="btn-logout" class="pill-cta pill-cta-ghost pill-cta-full">Shıǵıw</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Refined Interactive Master Profile Modal -->
+  <div id="master-modal-backdrop" class="overlay-backdrop" hidden></div>
+  <div id="master-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="master-modal-name" hidden>
+    <div class="modal-card master-modal-card">
+      <div class="modal-header">
+        <div class="modal-header-badges">
+          <span id="master-modal-badge" class="ustaz-badge">Ustaz</span>
+          <span id="master-modal-rating" class="rating-pill tabular-num">★ 4.9</span>
+        </div>
+        <button type="button" id="master-modal-close" class="icon-circle-btn icon-circle-sm" aria-label="Jabıw">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <div class="master-modal-body">
+        <!-- Top Identity & Working Hours Band -->
+        <div class="master-profile-top">
+          <div id="master-modal-ava" class="master-modal-ava">
+            <img id="master-modal-img" src="./assets/masters/jaxa.webp" alt="" width="112" height="112" />
+          </div>
+          <div class="master-profile-meta">
+            <h2 id="master-modal-name" class="master-modal-name"></h2>
+            <p id="master-modal-role" class="master-modal-role"></p>
+            <div class="master-hours-chip">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15 14" />
+              </svg>
+              <span id="master-modal-hours-label">Jumıs waqtı:</span>
+              <strong id="master-modal-hours-val" class="tabular-num">09:00–21:00</strong>
+            </div>
+            <div id="master-modal-specs" class="master-specs-row"></div>
+          </div>
+        </div>
+
+        <p id="master-modal-bio" class="master-modal-bio"></p>
+
+        <!-- Services Catalog -->
+        <div class="master-section-block">
+          <h3 id="master-modal-services-heading" class="master-subhead">Xızmetler hám bahalar</h3>
+          <div id="master-modal-services" class="master-modal-services"></div>
+        </div>
+
+        <!-- Master's Works Strip -->
+        <div class="master-section-block">
+          <h3 id="master-modal-works-heading" class="master-subhead">Ustanıń isleri</h3>
+          <div id="master-modal-works" class="master-works-strip"></div>
+        </div>
+      </div>
+
+      <div class="master-modal-footer">
+        <div class="master-selected-summary">
+          <span id="master-modal-sel-name" class="msel-name"></span>
+          <strong id="master-modal-sel-price" class="msel-price tabular-num"></strong>
+        </div>
+        <a
+          id="master-modal-book-btn"
+          class="pill-cta pill-cta-primary"
+          href="https://t.me/jaxa_barber"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Telegram arqalı jazılıw
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course Detail Modal (Opens when tapping any Course card -> Program, Mentor, Cart & Telegram Buy) -->
+  <div id="course-modal-backdrop" class="overlay-backdrop" hidden></div>
+  <div id="course-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="course-modal-title" hidden>
+    <div class="modal-card course-modal-card">
+      <div class="modal-header">
+        <div class="modal-header-badges">
+          <span id="course-modal-badge" class="sample-badge">ÚLGI</span>
+          <span id="course-modal-format" class="stock-pill">Onlayn video</span>
+        </div>
+        <button type="button" id="course-modal-close" class="icon-circle-btn icon-circle-sm" aria-label="Jabıw">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <div class="course-modal-body">
+        <div class="course-modal-hero">
+          <h2 id="course-modal-title" class="modal-product-title"></h2>
+          <p id="course-modal-desc" class="modal-product-desc"></p>
+
+          <div class="course-mentor-strip">
+            <img id="course-modal-mentor-img" src="./assets/masters/jaxa.webp" alt="Jaxa Barber" width="42" height="42" />
+            <div>
+              <strong id="course-modal-mentor-name">Jaxa Barber</strong>
+              <small id="course-modal-mentor-role">Bas usta · 10+ jıl tájiriybe</small>
+            </div>
+          </div>
+
+          <div class="course-meta-pills">
+            <span id="course-modal-lessons" class="course-meta-chip tabular-num">12 dars</span>
+            <span id="course-modal-duration" class="course-meta-chip">6 saat video</span>
+            <span id="course-modal-cert" class="course-meta-chip is-gold">Sertifikat beriledi</span>
+          </div>
+        </div>
+
+        <div class="modal-price-bar">
+          <strong id="course-modal-price" class="modal-price-main tabular-num"></strong>
+          <span id="course-modal-oldprice" class="modal-old-price tabular-num" hidden></span>
+        </div>
+
+        <div>
+          <h3 id="course-modal-program-heading" class="master-subhead">Kurs baǵdarlaması</h3>
+          <ol id="course-modal-modules" class="course-modules-list"></ol>
+        </div>
+
+        <div class="modal-actions-row">
+          <button type="button" id="course-modal-add-btn" class="pill-cta pill-cta-primary modal-add-btn">Sebetke qosıw</button>
+          <button type="button" id="course-modal-buy-btn" class="pill-cta pill-cta-secondary modal-order-btn">Telegram arqalı satıp alıw</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bundle Detail Modal (Opens when tapping any Bundle card -> Full Info + Add/Order) -->
+  <div id="bundle-modal-backdrop" class="overlay-backdrop" hidden></div>
+  <div id="bundle-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bundle-modal-title" hidden>
+    <div class="modal-card bundle-modal-card">
+      <div class="modal-header">
+        <div class="modal-header-badges">
+          <span id="bundle-modal-badge" class="sample-badge">ÚLGI</span>
+          <span id="bundle-modal-save" class="bundle-save-pill">−15%</span>
+        </div>
+        <button type="button" id="bundle-modal-close" class="icon-circle-btn icon-circle-sm" aria-label="Jabıw">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <div class="bundle-modal-body">
+        <h2 id="bundle-modal-title" class="modal-product-title"></h2>
+        <p id="bundle-modal-desc" class="modal-product-desc"></p>
+
+        <div class="bundle-modal-price-row">
+          <strong id="bundle-modal-price" class="modal-price-main tabular-num"></strong>
+          <span id="bundle-modal-oldprice" class="modal-old-price tabular-num"></span>
+        </div>
+
+        <div>
+          <h3 id="bundle-modal-includes-heading" class="master-subhead">Toplam quramı</h3>
+          <div id="bundle-modal-items" class="bundle-items-list"></div>
+        </div>
+
+        <div class="modal-actions-row">
+          <button type="button" id="bundle-modal-add-btn" class="pill-cta pill-cta-primary modal-add-btn">Sebetke qosıw</button>
+          <a
+            id="bundle-modal-order-btn"
+            class="pill-cta pill-cta-secondary modal-order-btn"
+            href="https://t.me/jaxa_barber"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Buyırtpa beriw
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portfolio Lightbox Zoom Modal -->
+  <div id="lightbox-backdrop" class="overlay-backdrop" hidden></div>
+  <div id="lightbox-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="modal-card lightbox-card">
+      <div class="modal-header">
+        <div class="modal-header-badges">
+          <span id="lightbox-badge" class="sample-badge">ÚLGI</span>
+          <span id="lightbox-master-pill" class="stock-pill"></span>
+        </div>
+        <button type="button" id="lightbox-close" class="icon-circle-btn icon-circle-sm" aria-label="Jabıw">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <div class="lightbox-body">
+        <div class="lightbox-stage">
+          <img id="lightbox-img" src="./assets/works/work-skin-fade.webp" alt="" />
+          <button type="button" id="lightbox-prev" class="lightbox-nav-btn lightbox-nav-prev" aria-label="Oldingi">‹</button>
+          <button type="button" id="lightbox-next" class="lightbox-nav-btn lightbox-nav-next" aria-label="Keyingi">›</button>
+        </div>
+
+        <div class="lightbox-info">
+          <h2 id="lightbox-title" class="lightbox-title"></h2>
+          <p id="lightbox-desc" class="lightbox-desc"></p>
+
+          <div id="lightbox-product-wrap" class="lightbox-product-card">
+            <img id="lightbox-prod-img" src="" alt="" width="48" height="48" />
+            <div class="lightbox-product-meta">
+              <small id="lightbox-prod-kicker">Qollanılǵan ónim</small>
+              <strong id="lightbox-prod-name"></strong>
+              <span id="lightbox-prod-price" class="tabular-num" style="font-size:12px;color:var(--accent-text)"></span>
+            </div>
+            <button type="button" id="lightbox-prod-add" class="toast-action">Sebetke qosıw</button>
+          </div>
+
+          <a
+            id="lightbox-book-btn"
+            class="pill-cta pill-cta-primary pill-cta-full"
+            href="https://t.me/jaxa_barber"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Usı stilge jazılıw
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2-Column True 3D Product Quick-View Modal (Front & Back 3D Inspection) -->
+  <div id="product-modal-backdrop" class="overlay-backdrop" hidden></div>
+  <div id="product-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" hidden>
+    <div class="modal-card product-modal-card">
+      <div class="modal-header">
+        <div class="modal-header-badges">
+          <span id="product-modal-badge" class="sample-badge">ÚLGI</span>
+          <span id="modal-stock-pill" class="stock-pill">• Satıwda bar</span>
+        </div>
+        <button type="button" id="product-modal-close" class="icon-circle-btn icon-circle-sm" aria-label="Jabıw">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <div class="modal-split-body">
+        <div class="modal-left-stage">
+          <div id="modal-stage" class="modal-stage" aria-label="3D Product View"></div>
+
+          <div class="modal-view-tabs" role="tablist" aria-label="3D view angle">
+            <button type="button" class="mview-tab is-active" data-modal-angle="front" id="tab-front">Aldı</button>
+            <button type="button" class="mview-tab" data-modal-angle="back" id="tab-back">Arqası</button>
+            <button type="button" class="mview-tab" data-modal-angle="auto" id="tab-spin">360°</button>
+          </div>
+          <p id="modal-tilt-hint" class="modal-tilt-hint">Barmaǵıńız benen aylantırıp aldı-arqasın kóriń</p>
+        </div>
+
+        <div class="modal-right-info">
+          <h2 id="product-modal-title" class="modal-product-title"></h2>
+          <p id="modal-product-desc" class="modal-product-desc"></p>
+
+          <div class="modal-price-bar">
+            <strong id="modal-product-price" class="modal-price-main tabular-num"></strong>
+            <span id="modal-product-oldprice" class="modal-old-price tabular-num" hidden></span>
+          </div>
+
+          <div class="modal-bento-specs">
+            <div class="spec-tile">
+              <span id="spec-vol-label" class="spec-label">Kólemi</span>
+              <strong id="modal-product-volume" class="tabular-num"></strong>
+            </div>
+            <div class="spec-tile">
+              <span id="spec-cat-label" class="spec-label">Bólim</span>
+              <strong id="modal-product-cat"></strong>
+            </div>
+            <div class="spec-tile">
+              <span id="spec-notes-label" class="spec-label">Quramı</span>
+              <strong id="modal-product-notes"></strong>
+            </div>
+            <div class="spec-tile">
+              <span id="spec-deliv-label" class="spec-label">Jetkiziw</span>
+              <strong id="modal-product-deliv">Nókis / Salon</strong>
+            </div>
+          </div>
+
+          <div class="modal-actions-row">
+            <button type="button" id="modal-fav-btn" class="icon-circle-btn modal-fav-btn" aria-label="Sevimlilarǵa qosıw">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 20.5s-7.5-4.8-9.2-9C1.6 8.3 3.8 5 7.2 5c2 0 3.6 1.1 4.8 2.7C13.2 6.1 14.8 5 16.8 5c3.4 0 5.6 3.3 4.4 6.5-1.7 4.2-9.2 9-9.2 9z" />
+              </svg>
+            </button>
+            <button type="button" id="modal-add-cart-btn" class="pill-cta pill-cta-primary modal-add-btn">Sebetke qosıw</button>
+            <a
+              id="modal-order-link"
+              class="pill-cta pill-cta-secondary modal-order-btn"
+              href="https://t.me/jaxa_barber"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Buyırtpa beriw
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="./vendor/gsap.min.js"></script>
+  <script src="./vendor/ScrollTrigger.min.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

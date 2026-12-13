@@ -1,0 +1,126 @@
+{
+ "_": "Portlash v7: 3 Non-360-degree Scroll-Harmonized 3D (X, Y, Z) Motion Modes. Never flips upside-down! All 20 parts stay in clean 3-tier 3D architectural alignment and open/close in strict 5-step sequential order (1->5 out, 5->1 back) with glowing 3D laser guides. Modes: 1) 'sway' = S-corridor weave opposite alternating cards + gentle +-32 deg 3D pendulum bank; 2) 'macro' = 3D cinema macro camera tour zooming & panning Blade -> Motor/PCB -> Battery/Grip -> Full; 3) 'cascade' = 1:1 vertical scroll lift cascade stretching downward with scroll and stacking shut at the bottom.",
+ "stage": [1600, 900],
+ "focal": 1500,
+ "modes": {
+  "vertikal360": {
+   "label": "Vertikal 360° Pro (Macro + Kaskad)",
+   "milestones": [
+    {"at": 0.00, "title": "01 · Markazda vertikal yig'ilgan (O'rtacha masofa)"},
+    {"at": 0.14, "title": "02 · Chap/o'ng qobiqlar ochilishi + Macro fokus"},
+    {"at": 0.30, "title": "03 · 2 ta bolt, ichki detallar va Kaskad chiziqlari"},
+    {"at": 0.51, "title": "04 · 360° gologramma aylanish (180° haqiqiy orqa)"},
+    {"at": 0.80, "title": "05 · Lazer o'qi bo'ylab teskari ketma-ket yig'ilish"},
+    {"at": 0.98, "title": "06 · Markazda to'liq yig'ilgan mashinka"}
+   ]
+  },
+  "sway": {
+   "label": "1 · S-Yo'lak 3D Parallaks",
+   "milestones": [
+    {"at": 0.00, "title": "01 · Bosh sahifa — O'ngda 90° tik"},
+    {"at": 0.20, "title": "02 · Faktlar — Chap yo'lakka suzib ochilish"},
+    {"at": 0.40, "title": "03 · Ustalar — O'ng yo'lakda 3D qobiqlar ajralishi"},
+    {"at": 0.60, "title": "04 · Do'kon — Chap yo'lakda to'liq 3D lazer chizma"},
+    {"at": 0.80, "title": "05 · Qanday ishlaydi — O'ngga suzib teskari yig'ilish"},
+    {"at": 0.97, "title": "06 · Yakun — O'ngda 90° tik qulflangan"}
+   ]
+  },
+  "macro": {
+   "label": "Macro · Vertikal yon sochilish",
+   "milestones": [
+    {"at": 0.00, "title": "01 · Markazda vertikal yig'ilgan"},
+    {"at": 0.20, "title": "02 · Macro 1 — Tig', vintlar va richag yonlarga ochilishi"},
+    {"at": 0.45, "title": "03 · Macro 2 — Qobiqlar, motor va plata yonlarga sochilishi"},
+    {"at": 0.68, "title": "04 · Macro 3 — Batareya, g'ilza va qopqoq (yonlarda)"},
+    {"at": 0.85, "title": "05 · Yonlardan teskari ketma-ket yig'ilish"},
+    {"at": 0.98, "title": "06 · Markazda vertikal to'liq yig'ilgan"}
+   ]
+  },
+  "cascade": {
+   "label": "3 · Vertikal Lift Kaskad",
+   "milestones": [
+    {"at": 0.00, "title": "01 · Bosh sahifa — Yuqorida 90° tik"},
+    {"at": 0.20, "title": "02 · Pastga oqim — Pastki qopqoq va vintlar tushishi"},
+    {"at": 0.42, "title": "03 · Vertikal lift — 3D qatlamlar bo'yicha cho'zilish"},
+    {"at": 0.58, "title": "04 · To'liq vertikal ustun — Yuqoridan pastga 20 ta detal"},
+    {"at": 0.80, "title": "05 · Pastga taxlanish — Yadro ustiga qobiqlar tushishi"},
+    {"at": 0.97, "title": "06 · Yakun — Pastki bekatda 90° jips yig'ilgan"}
+   ]
+  }
+ },
+ "rings": [
+  {"rx": 1120, "ry": 420, "rz": 400, "phaseZ": 35,  "rotZ": 0, "color": "103,198,248"},
+  {"rx": 740,  "ry": 460, "rz": 440, "phaseZ": 125, "rotZ": 0, "color": "229,36,59"}
+ ],
+ "spineLine": [-1060, 1040],
+ "parts3d": {
+  "vint1":       {"step": 0, "p3": [-1110, -160, 110],  "anchor": [-568, -108, 0], "spinZ": -360, "tiltX": 12,  "tiltY": -14, "vol": 0.66, "s": 1.04},
+  "vint2":       {"step": 0, "p3": [-1110, 160,  110],  "anchor": [-568, 52,   0], "spinZ": 360,  "tiltX": -12, "tiltY": 14,  "vol": 0.66, "s": 1.04},
+  "vint3":       {"step": 0, "p3": [1095,  -145, 95],   "anchor": [569,  -88,  0], "spinZ": 360,  "tiltX": 12,  "tiltY": 14,  "vol": 0.66, "s": 1.04},
+  "vint4":       {"step": 0, "p3": [1095,  145,  95],   "anchor": [569,  32,   0], "spinZ": -360, "tiltX": -12, "tiltY": -14, "vol": 0.66, "s": 1.04},
+  "qopqoq":      {"step": 0, "p3": [955,   0,    70],   "anchor": [569,  0,    0], "spinZ": 0,    "tiltX": -10, "tiltY": 16,  "vol": 0.66, "s": 1.02},
+
+  "tig":         {"step": 1, "p3": [-945,  0,    85],   "anchor": [-568, 0,    0], "spinZ": 0,    "tiltX": -10, "tiltY": 16,  "vol": 0.64, "s": 0.98},
+  "taroq":       {"step": 1, "p3": [-945,  0,    85],   "anchor": [-568, 0,    0], "spinZ": 0,    "tiltX": -10, "tiltY": 16,  "vol": 0.64, "s": 0.98},
+  "richag_vint": {"step": 1, "p3": [-810,  330,  220],  "anchor": [-403, 120,  0], "spinZ": -360, "tiltX": 14,  "tiltY": -14, "vol": 0.66, "s": 1.04},
+  "shayba1":     {"step": 1, "p3": [-732,  330,  210],  "anchor": [-403, 120,  0], "spinZ": 180,  "tiltX": -16, "tiltY": 16,  "vol": 0.62, "s": 1.04},
+  "shayba2":     {"step": 1, "p3": [-676,  330,  205],  "anchor": [-403, 120,  0], "spinZ": -180, "tiltX": 16,  "tiltY": -16, "vol": 0.62, "s": 1.04},
+  "richag":      {"step": 1, "p3": [-485,  330,  195],  "anchor": [-303, 120,  0], "spinZ": 12,   "tiltX": 12,  "tiltY": 14,  "vol": 0.70, "s": 0.98},
+
+  "korpus":      {"step": 2, "p3": [-360,  -335, 320],  "anchor": [-191, 0,    0], "spinZ": 0,    "tiltX": -14, "tiltY": 16,  "vol": 0.84, "s": 0.90},
+  "gilza":       {"step": 2, "p3": [460,   -335, 250],  "anchor": [255,  0,    0], "spinZ": 0,    "tiltX": -12, "tiltY": -14, "vol": 0.84, "s": 0.86},
+
+  "shassi":      {"step": 3, "p3": [260,   345,  -300], "anchor": [85,   0,    0], "spinZ": 0,    "tiltX": 14,  "tiltY": -16, "vol": 0.78, "s": 0.82},
+  "pichoq":      {"step": 3, "p3": [-750,  0,    45],   "anchor": [-455, 0,    0], "spinZ": 0,    "tiltX": 10,  "tiltY": -12, "vol": 0.64, "s": 0.96},
+  "karetka":     {"step": 3, "p3": [-585,  0,    25],   "anchor": [-400, 0,    0], "spinZ": 0,    "tiltX": -10, "tiltY": 12,  "vol": 0.66, "s": 0.96},
+  "prujina":     {"step": 3, "p3": [-420,  0,    10],   "anchor": [-340, 0,    0], "spinZ": 0,    "tiltX": 10,  "tiltY": 12,  "vol": 0.66, "s": 0.96},
+
+  "batareya":    {"step": 4, "p3": [610,   0,    -20],  "anchor": [290,  0,    0], "spinZ": 0,    "tiltX": 10,  "tiltY": -12, "vol": 0.82, "s": 0.96},
+  "plata":       {"step": 4, "p3": [185,   0,    0],    "anchor": [85,   0,    0], "spinZ": 0,    "tiltX": -10, "tiltY": 14,  "vol": 0.66, "s": 0.92},
+  "motor":       {"step": 4, "p3": [-180,  0,    0],    "anchor": [-180, 0,    0], "spinZ": 0,    "tiltX": 10,  "tiltY": -12, "vol": 0.84, "s": 1.00}
+ },
+ "macroSpineLine": [-720, 720],
+ "macroRings": [
+  {"rx": 740, "ry": 720, "rz": 420, "phaseZ": 35,  "rotZ": 0, "color": "103,198,248"},
+  {"rx": 540, "ry": 590, "rz": 380, "phaseZ": 125, "rotZ": 0, "color": "229,36,59"}
+ ],
+ "macroParts3d": {
+  "vint1":       {"step": 0, "p3": [-525,  430,  110],  "anchor": [-568,  0,   0], "spinZ": -360, "tiltX": 10,  "tiltY": -12, "vol": 0.72, "s": 1.05},
+  "vint2":       {"step": 0, "p3": [-525, -430,  110],  "anchor": [-568,  0,   0], "spinZ": 360,  "tiltX": -10, "tiltY": 12,  "vol": 0.72, "s": 1.05},
+  "vint3":       {"step": 0, "p3": [555,   405,  95],   "anchor": [569,   0,   0], "spinZ": 360,  "tiltX": 10,  "tiltY": 12,  "vol": 0.72, "s": 1.05},
+  "vint4":       {"step": 0, "p3": [555,  -405,  95],   "anchor": [569,   0,   0], "spinZ": -360, "tiltX": -10, "tiltY": -12, "vol": 0.72, "s": 1.05},
+  "qopqoq":      {"step": 0, "p3": [575,  -215,  75],   "anchor": [569,   0,   0], "spinZ": 0,    "tiltX": -8,  "tiltY": 14,  "vol": 0.74, "s": 1.00},
+
+  "tig":         {"step": 1, "p3": [-545, -240,  85],   "anchor": [-568,  0,   0], "spinZ": 0,    "tiltX": -8,  "tiltY": 14,  "vol": 0.72, "s": 0.96},
+  "taroq":       {"step": 1, "p3": [-545, -240,  85],   "anchor": [-568,  0,   0], "spinZ": 0,    "tiltX": -8,  "tiltY": 14,  "vol": 0.72, "s": 0.96},
+  "richag":      {"step": 1, "p3": [-395,  480,  170],  "anchor": [-303,  0,   0], "spinZ": 8,    "tiltX": 10,  "tiltY": 12,  "vol": 0.74, "s": 0.96},
+  "shayba2":     {"step": 1, "p3": [-420,  595,  195],  "anchor": [-350,  0,   0], "spinZ": -180, "tiltX": 12,  "tiltY": -12, "vol": 0.68, "s": 1.04},
+  "shayba1":     {"step": 1, "p3": [-455,  655,  205],  "anchor": [-380,  0,   0], "spinZ": 180,  "tiltX": -12, "tiltY": 12,  "vol": 0.68, "s": 1.04},
+  "richag_vint": {"step": 1, "p3": [-495,  725,  215],  "anchor": [-403,  0,   0], "spinZ": -360, "tiltX": 12,  "tiltY": -12, "vol": 0.70, "s": 1.04},
+
+  "korpus":      {"step": 2, "p3": [-265, -585,  235],  "anchor": [-191,  0,   0], "spinZ": 0,    "tiltX": -10, "tiltY": 14,  "vol": 0.86, "s": 0.88},
+  "gilza":       {"step": 2, "p3": [330,  -585,  205],  "anchor": [255,   0,   0], "spinZ": 0,    "tiltX": -10, "tiltY": -12, "vol": 0.86, "s": 0.84},
+
+  "shassi":      {"step": 3, "p3": [195,   595, -200],  "anchor": [85,    0,   0], "spinZ": 0,    "tiltX": 10,  "tiltY": -14, "vol": 0.82, "s": 0.84},
+  "pichoq":      {"step": 3, "p3": [-515,  245,  55],   "anchor": [-465,  0,   0], "spinZ": 0,    "tiltX": 8,   "tiltY": -10, "vol": 0.70, "s": 0.94},
+  "karetka":     {"step": 3, "p3": [-375, -255,  35],   "anchor": [-395,  0,   0], "spinZ": 0,    "tiltX": -8,  "tiltY": 10,  "vol": 0.72, "s": 0.94},
+  "prujina":     {"step": 3, "p3": [-355,  235,  25],   "anchor": [-325,  0,   0], "spinZ": 0,    "tiltX": 8,   "tiltY": 10,  "vol": 0.72, "s": 0.94},
+
+  "motor":       {"step": 4, "p3": [-115,  225,  30],   "anchor": [-155,  0,   0], "spinZ": 0,    "tiltX": 8,   "tiltY": -10, "vol": 0.86, "s": 0.98},
+  "plata":       {"step": 4, "p3": [85,   -250,  20],   "anchor": [85,    0,   0], "spinZ": 0,    "tiltX": -8,  "tiltY": 12,  "vol": 0.72, "s": 0.94},
+  "batareya":    {"step": 4, "p3": [345,   245, -15],   "anchor": [305,   0,   0], "spinZ": 0,    "tiltX": 8,   "tiltY": -10, "vol": 0.84, "s": 0.96}
+ },
+ "stepWindows": [
+  [0.00, 0.16],
+  [0.08, 0.25],
+  [0.16, 0.34],
+  [0.25, 0.42],
+  [0.33, 0.49]
+ ],
+ "video": {
+  "holdStart": 0.45,
+  "flightDuration": 12.8,
+  "holdEnd": 0.65,
+  "fps": 60
+ }
+}

@@ -1,0 +1,268 @@
+{
+ "source": "web/portlash/manba (Nano Banana, 2026-12-12)",
+ "unit": "px of yigilgan.jpg",
+ "length": 1200,
+ "height": 372,
+ "parts": [
+  {
+   "id": "shassi",
+   "w": 755,
+   "h": 239,
+   "home": [
+    85.0,
+    -31.0
+   ],
+   "z": 0,
+   "order": 0.4,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "batareya",
+   "w": 344,
+   "h": 120,
+   "home": [
+    290.0,
+    -33.0
+   ],
+   "z": 1,
+   "order": 0.6,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "plata",
+   "w": 391,
+   "h": 169,
+   "home": [
+    85.0,
+    -33.0
+   ],
+   "z": 2,
+   "order": 0.66,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "motor",
+   "w": 286,
+   "h": 175,
+   "home": [
+    -205.0,
+    -31.0
+   ],
+   "z": 3,
+   "order": 0.7,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "prujina",
+   "w": 162,
+   "h": 250,
+   "home": [
+    -340.0,
+    -33.0
+   ],
+   "z": 4,
+   "order": 0.56,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "karetka",
+   "w": 124,
+   "h": 211,
+   "home": [
+    -400.0,
+    -33.0
+   ],
+   "z": 5,
+   "order": 0.52,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "pichoq",
+   "w": 144,
+   "h": 236,
+   "home": [
+    -455.0,
+    -33.0
+   ],
+   "z": 6,
+   "order": 0.48,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "taroq",
+   "w": 219,
+   "h": 283,
+   "home": [
+    -568.0,
+    -33.0
+   ],
+   "z": 7,
+   "order": 0.15,
+   "kind": "inner",
+   "flip": "face"
+  },
+  {
+   "id": "vint1",
+   "w": 75,
+   "h": 55,
+   "home": [
+    -510.0,
+    -108.0
+   ],
+   "z": 8,
+   "order": 0.0,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "vint2",
+   "w": 76,
+   "h": 56,
+   "home": [
+    -510.0,
+    52.0
+   ],
+   "z": 9,
+   "order": 0.0,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "richag_vint",
+   "w": 68,
+   "h": 98,
+   "home": [
+    -403.0,
+    92.0
+   ],
+   "z": 10,
+   "order": 0.18,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "shayba1",
+   "w": 70,
+   "h": 37,
+   "home": [
+    -403.0,
+    92.0
+   ],
+   "z": 11,
+   "order": 0.2,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "shayba2",
+   "w": 79,
+   "h": 39,
+   "home": [
+    -403.0,
+    92.0
+   ],
+   "z": 12,
+   "order": 0.2,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "vint3",
+   "w": 57,
+   "h": 41,
+   "home": [
+    530.0,
+    -88.0
+   ],
+   "z": 13,
+   "order": 0.0,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "vint4",
+   "w": 57,
+   "h": 39,
+   "home": [
+    530.0,
+    32.0
+   ],
+   "z": 14,
+   "order": 0.0,
+   "kind": "inner",
+   "flip": null
+  },
+  {
+   "id": "gilza",
+   "w": 607,
+   "h": 266,
+   "home": [
+    255.5,
+    -34.0
+   ],
+   "z": 15,
+   "order": 0.18,
+   "kind": "outer",
+   "flip": null
+  },
+  {
+   "id": "qopqoq",
+   "w": 68,
+   "h": 261,
+   "home": [
+    569.0,
+    -34.5
+   ],
+   "z": 16,
+   "order": 0.05,
+   "kind": "outer",
+   "flip": null
+  },
+  {
+   "id": "korpus",
+   "w": 700,
+   "h": 321,
+   "home": [
+    -191.0,
+    -27.5
+   ],
+   "z": 17,
+   "order": 0.16,
+   "kind": "outer",
+   "flip": null
+  },
+  {
+   "id": "richag",
+   "w": 302,
+   "h": 87,
+   "home": [
+    -303.0,
+    146.5
+   ],
+   "z": 18,
+   "order": 0.12,
+   "kind": "outer",
+   "flip": null
+  },
+  {
+   "id": "tig",
+   "w": 71,
+   "h": 302,
+   "home": [
+    -567.5,
+    -34.0
+   ],
+   "z": 19,
+   "order": 0.15,
+   "kind": "outer",
+   "flip": "edge"
+  }
+ ]
+}

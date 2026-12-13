@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <title>Vertikal 360° 3D Capture Stage</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #090c12; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <script type="module">
+    import { createVertikal3DEngine } from './vertikal3d.js';
+    const canvas = document.getElementById('stage');
+    const engine = createVertikal3DEngine(canvas);
+    engine.setTheme('obsidian');
+    engine.setSize(window.innerWidth, window.innerHeight, 1);
+    engine.renderAt(0, true);
+
+    window.__setProgress = (p) => {
+      engine.renderAt(p, true);
+    };
+    window.__setSize = (w, h) => {
+      engine.setSize(w, h, 1);
+      engine.renderAt(0, true);
+    };
+    window.__ready3D = true;
+  </script>
+</body>
+</html>
