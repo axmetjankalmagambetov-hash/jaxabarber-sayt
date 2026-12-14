@@ -65,6 +65,14 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   (db id `c10928b5-2dd8-444b-977f-ce696866b0ce`); host user `app` cannot CREATE ROLE, so `jaxa_readonly` is skipped
   there (AI read-only login later via Livops). DB tests: GitHub Actions on `test-*` (push needs his "ha" each time).
   Stage 9 must use a non-superuser owner role. API run: `.venv\Scripts\python -m uvicorn jaxa_api.main:app --app-dir server --port 8040`.
-- Next: stage 2 (API on Livops + site reads it), `promptlar/bosqichlar/02-sayt-apiga-ulanadi.md`, after his "ha".
+- Stage 2 code DONE locally (branch `bosqich/02-sayt-apiga-ulanadi`, VERSION still 0.3.0, no tag): site reads
+  `/api/catalog` -> localStorage copy -> `data/catalog.snapshot.json` (`js/data-source.js`); `safeUrl()`/`safe_url()`;
+  CSP + security headers (vercel.json = `server/jaxa_api/security.py`, a test keeps them equal); `SERVE_STATIC=1`;
+  rate limiter (migration 0003, not applied on Livops yet). Site tests run against the API app with `/api/catalog`
+  stubbed from the snapshot. **Snapshot rule:** after any catalog change run
+  `.venv\Scripts\python server\scripts\make_snapshot.py` (`--from-catalog-js` without a DB) until stage 7's admin.
+- Left for stage 2: open the Livops API server (~29 000 so'm/month) **on/after 2026-12-16** (owner: wait for Pro's
+  300 credits so the nawbet bot is paid), apply 0003 there, pick how the site reaches `/api` (Vercel rewrite or whole
+  site on Livops), push after his "ha", verify live, then VERSION 0.4.0 + tag.
 - Owner's admin look reference for stage 7: `promptlar/ilhom/admin-geosales-dashboard.md` (remind him when stage 7 starts).
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.

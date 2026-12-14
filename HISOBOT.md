@@ -571,3 +571,21 @@ Egasi telefonda topdi va variantlardan tanladi:
   Livops'ning "read-only login" i orqali ochiladi (egasining tanlovi).
 - Hali qilinmagan: API'ni Livops'da ishga tushirish va sayt `/api` ga ulanishi — 2-bosqich (server uchun yana
   ~29 000 so'm/oy, o'shanda alohida so'raladi).
+
+## 2026-12-14 — 0.4.0 (kod qismi, hali chiqarilmadi) — 2-bosqich: sayt serverdan o'qiydi
+- **Sayt endi ma'lumotni serverdan oladi** (`/api/catalog`). Server javob bermasa: shu brauzerda oxirgi saqlangan
+  nusxa; u ham bo'lmasa — sayt bilan birga keladigan zaxira fayl (`data/catalog.snapshot.json`). Sayt bo'sh qolmaydi.
+- **Ko'rinish o'zgarmadi:** 360/390/412 px, qoraqalpoqcha va o'zbekcha, hero/ustalar/ishlar/do'kon/kurslar
+  eski sayt bilan piksel-piksel bir xil chiqdi.
+- **Himoya:**
+  - Bazadan kelgan har bir havola va rasm manzili tekshiriladi: `javascript:`, begona sayt va shunga o'xshash
+    xavfli manzillar tashlab yuboriladi. Bu tekshiruv serverda ham, saytda ham bor.
+  - Bazadagi matn sahifaga faqat oddiy matn bo'lib tushadi: tovar nomiga yozilgan "skript" ishlamaydi (test bilan).
+  - Begona skriptni taqiqlovchi qoidalar (CSP) va boshqa himoya sarlavhalari Vercel'da ham, serverda ham bir xil.
+- **Keyingi bosqichlar uchun:** server bitta odamdan keladigan so'rovlar sonini cheklay oladi (buyurtma formasi uchun).
+  IP manzil bazaga ochiq holda yozilmaydi.
+- **Testlar:** kompyuterda 69 ta yashil (+ 15 ta baza testi faqat GitHub'da ishlaydi). Yangi testlar: havola
+  tekshiruvi (24), himoya sarlavhalari, 3 xil manba, buzg'unchi matn, sahifaga tekshiruvsiz ma'lumot tushmasligi.
+- **Hali qilinmagan:** API serverini Livops'da ochish (~29 000 so'm/oy). Egasi bilan kelishuv: **16-dekabrda**,
+  Pro tarifning 300 krediti tushgandan keyin. Undan keyin: sayt `/api` ga ulanadi (Vercel orqali yoki butun sayt
+  Livops'ga — o'shanda tanlanadi), push (sizning "ha"ingiz bilan), jonli saytda tekshiruv. Shundan keyin 0.4.0 belgisi.

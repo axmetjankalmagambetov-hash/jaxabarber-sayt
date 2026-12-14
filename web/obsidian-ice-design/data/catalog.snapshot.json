@@ -1,0 +1,1068 @@
+{
+  "salon": {
+    "slug": "jaxabarber",
+    "name": "Jaxa Barber",
+    "address": {
+      "qq": "Nókis qalası",
+      "uz": "Nukus şahri",
+      "ru": "г. Нукус",
+      "en": "Nukus city"
+    },
+    "hours": "09:00–21:00",
+    "bookingUrl": "https://t.me/jaxa_barber",
+    "botHandle": "",
+    "freeDeliveryThreshold": 200000,
+    "mediaHost": null
+  },
+  "highlights": [
+    {
+      "id": "exp",
+      "target": "#masters",
+      "countTo": 10,
+      "suffix": "+",
+      "tint": "mint",
+      "unit": {
+        "qq": "jıl",
+        "uz": "yil",
+        "ru": "лет",
+        "en": "yrs"
+      },
+      "label": {
+        "qq": "Jaxa Barber tájiriybesi",
+        "uz": "Jaxa Barber tajribasi",
+        "ru": "Опыт главного мастера",
+        "en": "Master barber experience"
+      }
+    },
+    {
+      "id": "visits",
+      "target": "#works",
+      "countTo": 1240,
+      "suffix": "+",
+      "tint": "sky",
+      "unit": {
+        "qq": "klient",
+        "uz": "mijoz",
+        "ru": "визитов",
+        "en": "visits"
+      },
+      "label": {
+        "qq": "Qaytıp keletuǵın klientler",
+        "uz": "Doimiy va mamnun mijozlar",
+        "ru": "Постоянных клиентов в Нукусе",
+        "en": "Returning clients in Nukus"
+      }
+    },
+    {
+      "id": "masters",
+      "target": "#masters",
+      "countTo": 3,
+      "suffix": "",
+      "tint": "amber",
+      "unit": {
+        "qq": "usta",
+        "uz": "usta",
+        "ru": "мастера",
+        "en": "barbers"
+      },
+      "label": {
+        "qq": "Jeke portfel hám ashıq baha",
+        "uz": "Alohida portfel va oçiq narx",
+        "ru": "Личное портфолио и прайс",
+        "en": "Individual portfolios & rates"
+      }
+    },
+    {
+      "id": "shop",
+      "target": "#shop",
+      "countTo": 6,
+      "suffix": "",
+      "tint": "coral",
+      "unit": {
+        "qq": "ónim",
+        "uz": "tovar",
+        "ru": "позиций",
+        "en": "items"
+      },
+      "label": {
+        "qq": "Sınalǵan parvarish hám toplamlar",
+        "uz": "Sinalgan parvariş va töplamlar",
+        "ru": "Проверенный уход и наборы",
+        "en": "Curated grooming & kits"
+      }
+    }
+  ],
+  "masters": [
+    {
+      "id": "jaxa",
+      "name": "Jaxa Barber",
+      "sample": false,
+      "badgeType": "ustaz",
+      "experienceYears": 10,
+      "startingPrice": 60000,
+      "rating": "4.9",
+      "bookingUrl": "https://t.me/jaxa_barber",
+      "monogram": "JB",
+      "avatar": "./assets/masters/jaxa.webp",
+      "tint": "mint",
+      "schedule": "09:00–21:00",
+      "workIds": [
+        "work-skin-fade",
+        "work-mid-drop",
+        "work-kids-taper"
+      ],
+      "specialties": {
+        "qq": [
+          "Skin Fade",
+          "Saqal konturı",
+          "Qayshı kesim",
+          "Balalar stili"
+        ],
+        "uz": [
+          "Skin Fade",
+          "Soqol konturi",
+          "Qayçi kesim",
+          "Bolalar uslubi"
+        ],
+        "ru": [
+          "Skin Fade",
+          "Контур бороды",
+          "Ножницы",
+          "Детские стрижки"
+        ],
+        "en": [
+          "Skin Fade",
+          "Beard Contour",
+          "Scissor Work",
+          "Kids Taper"
+        ]
+      },
+      "role": {
+        "qq": "Bas usta · Salon iyesi · 10+ jıl",
+        "uz": "Boş usta · Salon egasi · 10+ yil",
+        "ru": "Главный мастер · Владелец · 10+ лет",
+        "en": "Master Barber · Owner · 10+ yrs"
+      },
+      "bio": {
+        "qq": "10 jıldan artıq tájiriybe. Jaxa Barber salonınıń iyesi. Hár bir klientke ayrıqsha itibar.",
+        "uz": "10 yildan ortiq tajriba. Jaxa Barber salonining egasi. Har bir mijozga alohida yondaşuv.",
+        "ru": "Более 10 лет опыта. Владелец салона Jaxa Barber. Индивидуальный подход к каждому клиенту.",
+        "en": "Over 10 years of craft. Founder of Jaxa Barber in Nukus with precision fade and beard work."
+      },
+      "services": [
+        {
+          "id": 1,
+          "name": {
+            "qq": "Shash alıw",
+            "uz": "Soç oliş",
+            "ru": "Стрижка",
+            "en": "Haircut"
+          },
+          "minutes": 45,
+          "price": 60000
+        },
+        {
+          "id": 2,
+          "name": {
+            "qq": "Saqal alıw",
+            "uz": "Soqol oliş",
+            "ru": "Борода",
+            "en": "Beard Trim"
+          },
+          "minutes": 30,
+          "price": 30000
+        },
+        {
+          "id": 3,
+          "name": {
+            "qq": "Shash + saqal",
+            "uz": "Soç + soqol",
+            "ru": "Стрижка + борода",
+            "en": "Cut + Beard"
+          },
+          "minutes": 70,
+          "price": 80000
+        },
+        {
+          "id": 4,
+          "name": {
+            "qq": "Balalar kesimi",
+            "uz": "Bolalar soçi",
+            "ru": "Детская",
+            "en": "Kids Cut"
+          },
+          "minutes": 30,
+          "price": 40000
+        }
+      ]
+    },
+    {
+      "id": "dawlet",
+      "name": "Dawlet",
+      "sample": true,
+      "badgeType": "sample",
+      "experienceYears": 5,
+      "startingPrice": 50000,
+      "rating": "4.8",
+      "bookingUrl": "https://t.me/jaxa_barber",
+      "monogram": "DW",
+      "avatar": "./assets/masters/dawlet.webp",
+      "tint": "sky",
+      "schedule": "10:00–21:00",
+      "workIds": [
+        "work-beard-taper",
+        "work-full-beard"
+      ],
+      "specialties": {
+        "qq": [
+          "Skin Fade",
+          "Low Taper",
+          "Saqal forması"
+        ],
+        "uz": [
+          "Skin Fade",
+          "Low Taper",
+          "Soqol formasi"
+        ],
+        "ru": [
+          "Skin Fade",
+          "Low Taper",
+          "Оформление бороды"
+        ],
+        "en": [
+          "Skin Fade",
+          "Low Taper",
+          "Beard Sculpting"
+        ]
+      },
+      "role": {
+        "qq": "Fade hám saqal stilisti · 5 jıl",
+        "uz": "Fade va soqol stilisti · 5 yil",
+        "ru": "Мастер фейда и бороды · 5 лет",
+        "en": "Fade & Beard Stylist · 5 yrs"
+      },
+      "bio": {
+        "qq": "Skin fade, teksturalı shash kesim hám klassik saqal forması.",
+        "uz": "Skin fade, teksturali soç kesimi va klassik soqol formasi.",
+        "ru": "Плавный skin fade, текстурные стрижки и чёткий контур бороды.",
+        "en": "Clean skin fades, textured crops, and sharp razor beard contouring."
+      },
+      "services": [
+        {
+          "id": 101,
+          "name": {
+            "qq": "Skin Fade",
+            "uz": "Skin Fade",
+            "ru": "Скин-фейд",
+            "en": "Skin Fade"
+          },
+          "minutes": 45,
+          "price": 50000
+        },
+        {
+          "id": 102,
+          "name": {
+            "qq": "Saqal forması",
+            "uz": "Soqol formasi",
+            "ru": "Борода",
+            "en": "Beard"
+          },
+          "minutes": 30,
+          "price": 30000
+        },
+        {
+          "id": 103,
+          "name": {
+            "qq": "Fade + saqal",
+            "uz": "Fade + soqol",
+            "ru": "Фейд + борода",
+            "en": "Fade + Beard"
+          },
+          "minutes": 65,
+          "price": 70000
+        }
+      ]
+    },
+    {
+      "id": "azamat",
+      "name": "Azamat",
+      "sample": true,
+      "badgeType": "sample",
+      "experienceYears": 4,
+      "startingPrice": 45000,
+      "rating": "4.8",
+      "bookingUrl": "https://t.me/jaxa_barber",
+      "monogram": "AZ",
+      "avatar": "./assets/masters/azamat.webp",
+      "tint": "amber",
+      "schedule": "09:00–20:00",
+      "workIds": [
+        "work-classic-cut",
+        "work-mid-drop"
+      ],
+      "specialties": {
+        "qq": [
+          "Klassik qayshı",
+          "Biznes stil",
+          "Ukladka"
+        ],
+        "uz": [
+          "Klassik qayçi",
+          "Biznes uslub",
+          "Ukladka"
+        ],
+        "ru": [
+          "Классика ножницами",
+          "Деловой стиль",
+          "Укладка"
+        ],
+        "en": [
+          "Classic Scissor",
+          "Executive Cut",
+          "Natural Styling"
+        ]
+      },
+      "role": {
+        "qq": "Klassik kesim ustası · 4 jıl",
+        "uz": "Klassik kesim ustasi · 4 yil",
+        "ru": "Мастер классических стрижек · 4 года",
+        "en": "Classic Scissor Barber · 4 yrs"
+      },
+      "bio": {
+        "qq": "Qayshı menen jumıs, biznes stil hám kúndelikli taza úles.",
+        "uz": "Qayçi bilan işlaş, biznes uslub va kundalik toza kesim.",
+        "ru": "Техника ножницами, деловой стиль и аккуратная укладка.",
+        "en": "Precision scissor cuts, executive styling, and effortless daily finishes."
+      },
+      "services": [
+        {
+          "id": 201,
+          "name": {
+            "qq": "Klassik kesim",
+            "uz": "Klassik kesim",
+            "ru": "Классика",
+            "en": "Classic Cut"
+          },
+          "minutes": 40,
+          "price": 45000
+        },
+        {
+          "id": 202,
+          "name": {
+            "qq": "Ukladka",
+            "uz": "Ukladka",
+            "ru": "Укладка",
+            "en": "Styling"
+          },
+          "minutes": 20,
+          "price": 25000
+        },
+        {
+          "id": 203,
+          "name": {
+            "qq": "Kombo",
+            "uz": "Kombo",
+            "ru": "Комбо",
+            "en": "Combo"
+          },
+          "minutes": 55,
+          "price": 65000
+        }
+      ]
+    }
+  ],
+  "workCategories": [
+    "all",
+    "fade",
+    "classic",
+    "beard",
+    "kids"
+  ],
+  "works": [
+    {
+      "id": "work-skin-fade",
+      "category": "fade",
+      "masterId": "jaxa",
+      "productId": "matte-clay-pomade",
+      "sample": true,
+      "image": "./assets/works/work-skin-fade.webp",
+      "durationMin": 45,
+      "title": {
+        "qq": "Taza Skin Fade + Crop",
+        "uz": "Toza Skin Fade + Crop",
+        "ru": "Чистый Skin Fade + Crop",
+        "en": "Crisp Skin Fade + Crop"
+      },
+      "desc": {
+        "qq": "Nólden bir tegis ótiw hám matovıy teksturalı tóbe ukladka.",
+        "uz": "Noldan bir tekis ötiş va jilosiz teksturali tepa ukladka.",
+        "ru": "Плавный переход с нуля и сухая текстурная укладка на макушке.",
+        "en": "Seamless zero-skin blend paired with matte textured crop top."
+      }
+    },
+    {
+      "id": "work-beard-taper",
+      "category": "beard",
+      "masterId": "dawlet",
+      "productId": "atelier-beard-oil",
+      "sample": true,
+      "image": "./assets/works/work-beard-taper.webp",
+      "durationMin": 35,
+      "title": {
+        "qq": "Saqal konturı + Low Taper",
+        "uz": "Soqol konturi + Low Taper",
+        "ru": "Контур бороды + Low Taper",
+        "en": "Sculpted Beard + Low Taper"
+      },
+      "desc": {
+        "qq": "Anıq ustara sızıǵı, tabiiy ótiw hám kedr mayı menen jumsaqlıq.",
+        "uz": "Aniq ustara çiziği, tabiiy ötiş va kedr yoği bilan yumşoqlik.",
+        "ru": "Чёткая линия бритвой, плавный висок и уход кедровым маслом.",
+        "en": "Sharp razor cheek line, low temple taper, finished with cedar oil."
+      }
+    },
+    {
+      "id": "work-classic-cut",
+      "category": "classic",
+      "masterId": "azamat",
+      "productId": "carbon-shampoo",
+      "sample": true,
+      "image": "./assets/works/work-classic-cut.webp",
+      "durationMin": 40,
+      "title": {
+        "qq": "Biznes klassik qayshı kesim",
+        "uz": "Biznes klassik qayçi kesim",
+        "ru": "Деловая классика ножницами",
+        "en": "Executive Scissor Side-Part"
+      },
+      "desc": {
+        "qq": "Qayshı menen tábiyiy kólem hám kúni boyı buzılmaytuǵın forma.",
+        "uz": "Qayçi bilan tabiiy hajm va kun böyi buzilmaydigan şakl.",
+        "ru": "Естественный объём ножницами и аккуратная форма на каждый день.",
+        "en": "Natural scissor volume crafted for an effortless executive look."
+      }
+    },
+    {
+      "id": "work-mid-drop",
+      "category": "fade",
+      "masterId": "jaxa",
+      "productId": "matte-clay-pomade",
+      "sample": true,
+      "image": "./assets/works/work-mid-drop.webp",
+      "durationMin": 50,
+      "title": {
+        "qq": "Mid-Drop Fade + Pompadour",
+        "uz": "Mid-Drop Fade + Pompadour",
+        "ru": "Mid-Drop Fade + Помпадур",
+        "en": "Mid-Drop Fade + Pompadour"
+      },
+      "desc": {
+        "qq": "Qulaq artınan tómenge túsiwshi taza fade hám jeńil kólem.",
+        "uz": "Quloq ortidan pastga tuşuvçi toza fade va yengil hajm.",
+        "ru": "Анатомический drop-фейд и подвижный текстурный объём сверху.",
+        "en": "Anatomical drop fade balanced with light matte top volume."
+      }
+    },
+    {
+      "id": "work-full-beard",
+      "category": "beard",
+      "masterId": "dawlet",
+      "productId": "atelier-beard-oil",
+      "sample": true,
+      "image": "./assets/works/work-full-beard.webp",
+      "durationMin": 40,
+      "title": {
+        "qq": "Tolıq saqal geometriyasí",
+        "uz": "Töliq soqol geometriyasi",
+        "ru": "Геометрия полной бороды",
+        "en": "Full Sculpted Beard & Taper"
+      },
+      "desc": {
+        "qq": "Moyın hám jaq sızıqların simmetriyalı shıǵarıw hám terini tınıshlandırıw.",
+        "uz": "Böyin va yonoq çiziqlarini simmetrik çiqariş va terini parvarişlaş.",
+        "ru": "Симметричные линии щёк и шеи с питательным эликсиром для бороды.",
+        "en": "Balanced cheek and neckline symmetry finished with jojoba elixir."
+      }
+    },
+    {
+      "id": "work-kids-taper",
+      "category": "kids",
+      "masterId": "jaxa",
+      "productId": "carbon-shampoo",
+      "sample": true,
+      "image": "./assets/works/work-kids-taper.webp",
+      "durationMin": 30,
+      "title": {
+        "qq": "Balalar ushın taza Taper",
+        "uz": "Bolalar uçun toza Taper",
+        "ru": "Аккуратный детский Taper",
+        "en": "Clean Modern Kids Taper"
+      },
+      "desc": {
+        "qq": "Tez, tınısh hám mektepke qolaylı zamonaviy balalar kesimi.",
+        "uz": "Tez, sokin va maktabga qulay zamonaviy bolalar soç turmagi.",
+        "ru": "Быстрая, аккуратная и удобная в носке современная детская стрижка.",
+        "en": "Calm, quick, school-ready modern side taper with textured top."
+      }
+    }
+  ],
+  "bundles": [
+    {
+      "id": "bundle-fade-styling",
+      "sample": true,
+      "discountPct": 15,
+      "productIds": [
+        "carbon-shampoo",
+        "matte-clay-pomade"
+      ],
+      "originalPrice": 180000,
+      "price": 153000,
+      "tint": "mint",
+      "title": {
+        "qq": "Fade & Styling Toplamı",
+        "uz": "Fade & Styling Töplami",
+        "ru": "Набор Fade & Styling",
+        "en": "Fade & Styling Kit"
+      },
+      "subtitle": {
+        "qq": "Carbon Shampun + Matte Clay · Kúndelikli taza tekstura",
+        "uz": "Carbon Şampun + Matte Clay · Kundalik toza tekstura",
+        "ru": "Шампунь Carbon + Глина Matte Clay · Чистая текстура каждый день",
+        "en": "Carbon Shampoo + Matte Clay · Daily zero-shine texture"
+      }
+    },
+    {
+      "id": "bundle-beard-care",
+      "sample": true,
+      "discountPct": 15,
+      "productIds": [
+        "atelier-beard-oil",
+        "carbon-shampoo"
+      ],
+      "originalPrice": 210000,
+      "price": 178000,
+      "tint": "amber",
+      "title": {
+        "qq": "Saqal Parvarish Toplamı",
+        "uz": "Soqol Parvariş Töplami",
+        "ru": "Набор «Уход за бородой»",
+        "en": "Beard Sculptor Kit"
+      },
+      "subtitle": {
+        "qq": "Atelier Saqal Eliksiri + Carbon Shampun · Jumsaq hám tazalıq",
+        "uz": "Atelier Soqol Eliksiri + Carbon Şampun · Yumşoqlik va tozalik",
+        "ru": "Эликсир Atelier + Шампунь Carbon · Мягкость и свежесть",
+        "en": "Atelier Beard Elixir + Carbon Shampoo · Softness & cleanse"
+      }
+    },
+    {
+      "id": "bundle-gentleman-full",
+      "sample": true,
+      "discountPct": 15,
+      "productIds": [
+        "carbon-shampoo",
+        "matte-clay-pomade",
+        "noir-oud-parfyum"
+      ],
+      "originalPrice": 435000,
+      "price": 369000,
+      "tint": "sky",
+      "title": {
+        "qq": "Tolıq Gentleman Toplamı",
+        "uz": "Töliq Gentleman Töplami",
+        "ru": "Полный набор Gentleman",
+        "en": "Complete Gentleman Kit"
+      },
+      "subtitle": {
+        "qq": "Shampun + Matte Clay + Noir Bergamot EDP · Biypul jetkiziw",
+        "uz": "Şampun + Matte Clay + Noir Bergamot EDP · Bepul yetkaziş",
+        "ru": "Шампунь + Глина + Парфюм Noir Bergamot · Бесплатная доставка",
+        "en": "Shampoo + Matte Clay + Noir Bergamot EDP · Free delivery"
+      }
+    }
+  ],
+  "hairTypes": [
+    "all",
+    "thick",
+    "fine",
+    "dry",
+    "beard"
+  ],
+  "shopCategories": [
+    {
+      "id": "all",
+      "tint": "mint"
+    },
+    {
+      "id": "shampun",
+      "tint": "sky"
+    },
+    {
+      "id": "parfyum",
+      "tint": "amber"
+    },
+    {
+      "id": "styling",
+      "tint": "coral"
+    },
+    {
+      "id": "saqal",
+      "tint": "mint"
+    }
+  ],
+  "shopCollections": [
+    "all",
+    "featured",
+    "sale",
+    "new"
+  ],
+  "products": [
+    {
+      "id": "carbon-shampoo",
+      "category": "shampun",
+      "collection": [
+        "featured"
+      ],
+      "hairTypes": [
+        "thick",
+        "fine",
+        "dry"
+      ],
+      "sample": true,
+      "inStock": true,
+      "stockCount": 14,
+      "price": 95000,
+      "oldPrice": null,
+      "discountPct": null,
+      "volume": "250 ml",
+      "tint": "mint",
+      "image": "./assets/products/shampoo.webp",
+      "name": {
+        "qq": "Carbon Cedar Shampun",
+        "uz": "Carbon Cedar Şampun",
+        "ru": "Шампунь Carbon Cedar",
+        "en": "Carbon Cedar Shampoo"
+      },
+      "description": {
+        "qq": "Kómir hám kedr ekstraktlı kúndelikli tazalawshı shampun.",
+        "uz": "Kömür va kedr ekstraktli kundalik tozalovçi şampun.",
+        "ru": "Ежедневный очищающий шампунь с древесным углём и атласским кедром.",
+        "en": "Daily purifying shampoo formulated with activated charcoal and atlas cedar."
+      },
+      "notes": {
+        "qq": "Aktiv kómir · Atlas kedri · B5",
+        "uz": "Faol kömür · Atlas kedri · B5",
+        "ru": "Древесный уголь · Кедр · B5",
+        "en": "Charcoal · Atlas Cedar · B5"
+      }
+    },
+    {
+      "id": "noir-oud-parfyum",
+      "category": "parfyum",
+      "collection": [
+        "featured",
+        "sale"
+      ],
+      "hairTypes": [
+        "thick",
+        "fine",
+        "beard"
+      ],
+      "sample": true,
+      "inStock": true,
+      "stockCount": 8,
+      "price": 255000,
+      "oldPrice": 290000,
+      "discountPct": 12,
+      "volume": "50 ml",
+      "tint": "sky",
+      "image": "./assets/products/parfum.webp",
+      "name": {
+        "qq": "Noir Bergamot EDP",
+        "uz": "Noir Bergamot EDP",
+        "ru": "Парфюм Noir Bergamot",
+        "en": "Noir Bergamot EDP"
+      },
+      "description": {
+        "qq": "Qara burısh, bergamot hám qurǵaq amberli keshki er adamlar atırı.",
+        "uz": "Qora murç, bergamot va quruq amberli erkaklar atiri.",
+        "ru": "Стойкий мужской парфюм с нотами бергамота, чёрного перца и амбры.",
+        "en": "Long-wearing Eau de Parfum with bergamot, black pepper, and dry amber."
+      },
+      "notes": {
+        "qq": "Bergamot · Qara burısh · Amber",
+        "uz": "Bergamot · Qora murç · Amber",
+        "ru": "Бергамот · Перец · Амбра",
+        "en": "Bergamot · Pepper · Dry Amber"
+      }
+    },
+    {
+      "id": "matte-clay-pomade",
+      "category": "styling",
+      "collection": [
+        "featured",
+        "new"
+      ],
+      "hairTypes": [
+        "thick",
+        "fine"
+      ],
+      "sample": true,
+      "inStock": true,
+      "stockCount": 19,
+      "price": 85000,
+      "oldPrice": null,
+      "discountPct": null,
+      "volume": "100 g",
+      "tint": "amber",
+      "image": "./assets/products/clay.webp",
+      "name": {
+        "qq": "Matte Clay Pomada",
+        "uz": "Matte Clay Pomada",
+        "ru": "Матовая глина Matte Clay",
+        "en": "Matte Clay Pomade"
+      },
+      "description": {
+        "qq": "Jıltırawsız tábiyiy tekstura hám kúni boyı bekkem uslaw.",
+        "uz": "Yaltiroqsiz tabiiy tekstura va kun böyi mustahkam saqlaş.",
+        "ru": "Сухая матовая текстура и подвижная фиксация на весь день.",
+        "en": "Zero-shine natural texture with pliable all-day hold."
+      },
+      "notes": {
+        "qq": "Kaolin balshıǵı · Ariw balawızı",
+        "uz": "Kaolin loyi · Asalari mumi",
+        "ru": "Белая глина · Пчелиный воск",
+        "en": "Kaolin Clay · Beeswax"
+      }
+    },
+    {
+      "id": "atelier-beard-oil",
+      "category": "saqal",
+      "collection": [
+        "new"
+      ],
+      "hairTypes": [
+        "dry",
+        "beard"
+      ],
+      "sample": true,
+      "inStock": true,
+      "stockCount": 11,
+      "price": 115000,
+      "oldPrice": null,
+      "discountPct": null,
+      "volume": "30 ml",
+      "tint": "coral",
+      "image": "./assets/products/oil.webp",
+      "name": {
+        "qq": "Atelier Saqal Eliksiri",
+        "uz": "Atelier Soqol Eliksiri",
+        "ru": "Эликсир для бороды Atelier",
+        "en": "Atelier Beard Elixir"
+      },
+      "description": {
+        "qq": "Jojoba, shalfey hám kedr mayları menen saqaldı jumsartıwshı eliksir.",
+        "uz": "Jojoba, şalfey va kedr yoğlari bilan soqolni yumşatuvçi eliksir.",
+        "ru": "Питательный эликсир с жожоба, шалфеем и кедром для мягкости бороды.",
+        "en": "Cold-pressed jojoba, sage, and cedarwood oil for conditioned beard care."
+      },
+      "notes": {
+        "qq": "Jojoba · Shalfey · Atlas kedri",
+        "uz": "Jojoba · Şalfey · Atlas kedri",
+        "ru": "Жожоба · Шалфей · Кедр",
+        "en": "Jojoba · Sage · Cedarwood"
+      }
+    },
+    {
+      "id": "velvet-oud-extrait",
+      "category": "parfyum",
+      "collection": [
+        "new",
+        "sale"
+      ],
+      "hairTypes": [
+        "thick",
+        "beard"
+      ],
+      "sample": true,
+      "inStock": true,
+      "stockCount": 5,
+      "price": 310000,
+      "oldPrice": 360000,
+      "discountPct": 14,
+      "volume": "75 ml",
+      "tint": "mint",
+      "image": "./assets/products/parfum.webp",
+      "name": {
+        "qq": "Velvet Oud Extrait",
+        "uz": "Velvet Oud Extrait",
+        "ru": "Парфюм Velvet Oud Extrait",
+        "en": "Velvet Oud Extrait"
+      },
+      "description": {
+        "qq": "Keshki ud aǵashı, kardamon hám jıllı sandallı koncentrat parfyum.",
+        "uz": "Keçki ud yoğoçi, kardamon va iliq sandalli konsentrat parfyum.",
+        "ru": "Концентрированный экстракт с удом, кардамоном и тёплым сандалом.",
+        "en": "Concentrated evening extrait of oud wood, cardamom, and warm sandalwood."
+      },
+      "notes": {
+        "qq": "Ud aǵashı · Kardamon · Sandal",
+        "uz": "Ud yoğoçi · Kardamon · Sandal",
+        "ru": "Уд · Кардамон · Сандал",
+        "en": "Oud Wood · Cardamom · Sandalwood"
+      }
+    },
+    {
+      "id": "mint-scalp-wash",
+      "category": "shampun",
+      "collection": [
+        "sale"
+      ],
+      "hairTypes": [
+        "fine",
+        "dry"
+      ],
+      "sample": true,
+      "inStock": false,
+      "stockCount": 0,
+      "price": 79000,
+      "oldPrice": 90000,
+      "discountPct": 12,
+      "volume": "300 ml",
+      "tint": "sky",
+      "image": "./assets/products/shampoo.webp",
+      "name": {
+        "qq": "Cool Mint Detox Wash",
+        "uz": "Cool Mint Detox Şampun",
+        "ru": "Освежающий шампунь Cool Mint",
+        "en": "Cool Mint Detox Wash"
+      },
+      "description": {
+        "qq": "Nana hám mentol menen bas terisin salqınlatıwshı kúndelikli shampun.",
+        "uz": "Yalpiz va mentol bilan boş terisini salqinlatuvçi kundalik şampun.",
+        "ru": "Охлаждающий шампунь с мятой и ментолом для свежести кожи головы.",
+        "en": "Cooling scalp wash with peppermint oil and balancing botanicals."
+      },
+      "notes": {
+        "qq": "Nana mayı · Mentol · Evkalipt",
+        "uz": "Yalpiz yoği · Mentol · Evkalipt",
+        "ru": "Мята · Ментол · Эвкалипт",
+        "en": "Peppermint · Menthol · Eucalyptus"
+      }
+    }
+  ],
+  "courses": [
+    {
+      "id": "course-soch-olish-asoslari",
+      "sample": false,
+      "mentorId": "jaxa",
+      "price": 2500000,
+      "oldPrice": null,
+      "lessonsCount": 24,
+      "duration": {
+        "qq": "4 hápte",
+        "uz": "4 hafta",
+        "ru": "4 недели",
+        "en": "4 weeks"
+      },
+      "format": {
+        "qq": "Salon + Video",
+        "uz": "Salon + Video",
+        "ru": "Салон + Видео",
+        "en": "Studio + Video"
+      },
+      "level": {
+        "qq": "Nólden baslawshılar",
+        "uz": "Noldan boşlovçilar",
+        "ru": "С нуля до профи",
+        "en": "Beginner to Pro"
+      },
+      "certificate": true,
+      "cover": "./assets/masters/jaxa.webp",
+      "title": {
+        "qq": "Shash alıw tiykarları",
+        "uz": "Soç oliş asoslari",
+        "ru": "Основы стрижки",
+        "en": "Haircut Fundamentals"
+      },
+      "desc": {
+        "qq": "Jaxa Barberdiń 10+ jıllıq tájiriybesi tiykarında nólden kásibiy shash alıw tiykarları: ásbaplar, klassik hám zamanagóy kesimler, ámeliyat hám sertifikat.",
+        "uz": "Jaxa Barberning 10+ yillik tajribasi asosida noldan kasbiy soç oliş asoslari: asboblar, klassik va zamonaviy kesimlar, amaliyot va sertifikat.",
+        "ru": "Базовый курс мужской стрижки с нуля от Jaxa Barber (10+ лет опыта): инструменты, классические и современные техники, практика и сертификат.",
+        "en": "Foundational barbering course from scratch by Jaxa Barber (10+ yrs): tools, classic & modern cuts, live practice, and certification."
+      },
+      "modules": {
+        "qq": [
+          "1. Ásbaplardı tańlaw, sazlaw, sterillik hám qol qoyılıwı",
+          "2. Bas anatomiyası, bólimlerge bóliw hám qayshı texnikası",
+          "3. Mashinka menen islesiw hám klassik er adamlar kesimleri",
+          "4. Fade hám taper ótiwleriniń tiykarları",
+          "5. Saqal konturı, ukladka hám klient penen islesiw",
+          "6. Real modellerde Jaxa Barber qadaǵalawında ámeliyat hám sertifikat"
+        ],
+        "uz": [
+          "1. Asboblarni tanlaş, sozlaş, sterillik va qöl qöyilişi",
+          "2. Boş anatomiyasi, qismlarga böliş va qayçi texnikasi",
+          "3. Maşinka bilan işlaş va klassik erkaklar soç kesimlari",
+          "4. Fade va taper ötişlarining asoslari",
+          "5. Soqol konturi, ukladka va mijoz bilan işlaş",
+          "6. Real modellarda Jaxa Barber nazoratida amaliyot va sertifikat"
+        ],
+        "ru": [
+          "1. Выбор и настройка инструментов, стерильность и постановка руки",
+          "2. Анатомия головы, разделение на зоны и техника ножницами",
+          "3. Работа машинкой и базовые классические мужские стрижки",
+          "4. Основы переходов fade и taper",
+          "5. Контур бороды, укладка и сервис работы с клиентом",
+          "6. Практика на моделях под руководством Jaxa Barber и сертификат"
+        ],
+        "en": [
+          "1. Tool selection, calibration, hygiene & hand posture",
+          "2. Head anatomy, sectioning & scissor fundamentals",
+          "3. Clipper control & classic men’s haircut foundations",
+          "4. Core fade and taper blending techniques",
+          "5. Beard outlining, styling & client consultation",
+          "6. Live model practice supervised by Jaxa Barber & certificate"
+        ]
+      }
+    },
+    {
+      "id": "course-skin-fade-pro",
+      "sample": true,
+      "mentorId": "jaxa",
+      "price": 390000,
+      "oldPrice": 490000,
+      "lessonsCount": 12,
+      "duration": {
+        "qq": "6 saat video",
+        "uz": "6 soat video",
+        "ru": "6 часов видео",
+        "en": "6 hrs video"
+      },
+      "format": {
+        "qq": "Onlayn video",
+        "uz": "Onlayn video",
+        "ru": "Онлайн-видео",
+        "en": "Online video"
+      },
+      "level": {
+        "qq": "Barlıq dárejeler",
+        "uz": "Barça darajalar",
+        "ru": "Все уровни",
+        "en": "All levels"
+      },
+      "certificate": true,
+      "cover": "./assets/works/work-skin-fade.webp",
+      "title": {
+        "qq": "Skin Fade & Geometriya PRO",
+        "uz": "Skin Fade & Geometriya PRO",
+        "ru": "Skin Fade и геометрия PRO",
+        "en": "Skin Fade & Geometry PRO"
+      },
+      "desc": {
+        "qq": "Nólden taza ótiw, bas formasına sáykes fade shıǵarıw hám mashinka-qayshı balansın úyreniw.",
+        "uz": "Noldan toza ötiş, boş şakliga mos fade çiqariş va maşinka-qayçi muvozanatini örganiş.",
+        "ru": "Чистый переход с нуля, подбор геометрии под форму головы и точная работа машинкой и ножницами.",
+        "en": "Master seamless zero fades, head-shape geometry, and precision clipper-to-scissor blending."
+      },
+      "modules": {
+        "qq": [
+          "1. Ásbaplardı sazlaw, lezviya hám qol qoyılıwı",
+          "2. Low, Mid hám High Fade sızıqların anıq salıw",
+          "3. Nólden bir tegis ótiw (zero-gap texnikası)",
+          "4. Tóbe bólimdi qayshı menen teksturalaw hám ukladka",
+          "5. Kóp ushırasatuǵın qáteler hám olardı dúzetiw"
+        ],
+        "uz": [
+          "1. Asboblarni sozlaş, lezviya va qöl qöyilişi",
+          "2. Low, Mid va High Fade çiziqlarini aniq çiqariş",
+          "3. Noldan bir tekis ötiş (zero-gap texnikasi)",
+          "4. Tepa qismni qayçi bilan teksturalaş va ukladka",
+          "5. Köp uçraydigan xatolar va ularni tuzatiş"
+        ],
+        "ru": [
+          "1. Настройка инструментов, ножей и постановка руки",
+          "2. Чёткое построение линий Low, Mid и High Fade",
+          "3. Плавный переход с нуля (техника zero-gap)",
+          "4. Текстурирование макушки ножницами и укладка",
+          "5. Разбор частых ошибок и доведение формы до идеала"
+        ],
+        "en": [
+          "1. Clipper calibration, blade setup & hand posture",
+          "2. Mapping clean Low, Mid & High Fade guidelines",
+          "3. Seamless zero-gap blending without hard lines",
+          "4. Scissor texturizing on top & matte styling finish",
+          "5. Fixing common blend errors & chair speed workflow"
+        ]
+      }
+    },
+    {
+      "id": "course-beard-scissor",
+      "sample": true,
+      "mentorId": "jaxa",
+      "price": 260000,
+      "oldPrice": 320000,
+      "lessonsCount": 8,
+      "duration": {
+        "qq": "4 saat video",
+        "uz": "4 soat video",
+        "ru": "4 часа видео",
+        "en": "4 hrs video"
+      },
+      "format": {
+        "qq": "Onlayn video",
+        "uz": "Onlayn video",
+        "ru": "Онлайн-видео",
+        "en": "Online video"
+      },
+      "level": {
+        "qq": "Ustalar ushın",
+        "uz": "Ustalar uçun",
+        "ru": "Для мастеров",
+        "en": "For barbers"
+      },
+      "certificate": true,
+      "cover": "./assets/works/work-beard-taper.webp",
+      "title": {
+        "qq": "Saqal Geometriyası & Ustara",
+        "uz": "Soqol Geometriyasi & Ustara",
+        "ru": "Геометрия бороды и бритва",
+        "en": "Beard Geometry & Razor Craft"
+      },
+      "desc": {
+        "qq": "Júz formasına qaray saqal simmetriyasın shıǵarıw, anıq jaq-moyın sızıqları hám kútım kosmetikasın tańlaw.",
+        "uz": "Yuz şakliga qarab soqol simmetriyasini çiqariş, aniq yonoq-böyin çiziqlari va parvariş vositalarini tanlaş.",
+        "ru": "Симметрия бороды под форму лица, чистые линии бритвой и подбор уходовой косметики.",
+        "en": "Face-shape beard symmetry, razor-sharp cheek & necklines, and conditioning oil rituals."
+      },
+      "modules": {
+        "qq": [
+          "1. Júz formalarına sáykes saqal proporsiyaları",
+          "2. Trimmer hám ustara menen simmetriyalı kontur",
+          "3. Saqaldan shashqa jumsaq taper ótiwi",
+          "4. Íssı súlgi, maylar hám terini tınıshlandırıw"
+        ],
+        "uz": [
+          "1. Yuz şakllariga mos soqol proporsiyalari",
+          "2. Trimmer va ustara bilan simmetrik kontur",
+          "3. Soqoldan soçga yumşoq taper ötişi",
+          "4. Issiq soçiq, yoğlar va terini parvarişlaş"
+        ],
+        "ru": [
+          "1. Пропорции бороды под разные формы лица",
+          "2. Симметричный контур триммером и бритвой",
+          "3. Плавный переход taper от виска к бороде",
+          "4. Горячее полотенце, масла и уход за кожей"
+        ],
+        "en": [
+          "1. Beard proportions tailored to every face shape",
+          "2. Symmetrical trimmer & straight-razor outlining",
+          "3. Smooth temple-to-beard taper blending",
+          "4. Hot towel prep, oils & skin soothing finish"
+        ]
+      }
+    }
+  ],
+  "version": "19ebe4bb79d2e65f",
+  "generatedAt": "2026-12-14T17:59:13Z"
+}

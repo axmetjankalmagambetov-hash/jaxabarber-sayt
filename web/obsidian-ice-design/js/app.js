@@ -10,19 +10,10 @@
  *  - Creative 3-Step Delivery Timeline + Structured Footer + Subtle Cursor Glow
  */
 import { LANGS, HTML_LANG, STRINGS } from '../data/i18n.js';
-import {
-  SALON_INFO,
-  HIGHLIGHTS,
-  WHY_US,
-  MASTERS,
-  WORK_CATEGORIES,
-  PORTFOLIO_WORKS,
-  BUNDLES,
-  SHOP_CATEGORIES,
-  PRODUCTS,
-  COURSES,
-  formatPrice,
-} from '../data/catalog.js';
+import { WHY_US } from '../data/catalog.js';
+import { loadCatalog } from './data-source.js';
+import { formatPrice } from './format.js';
+import { safeUrl } from './safe.js';
 import { initMacroClipper } from './macro-clipper.js';
 // three.js (~670 KB) is loaded lazily: the hero chair after the page has loaded and gone idle, the product
 // viewer on the first product modal. The first screen on a phone no longer waits for it.
@@ -48,6 +39,40 @@ const DELIVERY_ICONS = [
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
 ];
 
+// Catalog data: filled by boot() from the API (or the cached / snapshot copy), see js/data-source.js.
+// The names are the old catalog.js constants, so the render functions read them as before.
+let SALON_INFO = {};
+let HIGHLIGHTS = [];
+let MASTERS = [];
+let WORK_CATEGORIES = [];
+let PORTFOLIO_WORKS = [];
+let BUNDLES = [];
+let SHOP_CATEGORIES = [];
+let PRODUCTS = [];
+let COURSES = [];
+let catalogReady = false;
+
+function applyCatalog(data) {
+  SALON_INFO = data.salon;
+  HIGHLIGHTS = data.highlights;
+  MASTERS = data.masters;
+  WORK_CATEGORIES = data.workCategories;
+  PORTFOLIO_WORKS = data.works;
+  BUNDLES = data.bundles;
+  SHOP_CATEGORIES = data.shopCategories;
+  PRODUCTS = data.products;
+  COURSES = data.courses;
+  state.selectedServices = Object.fromEntries(
+    MASTERS.filter((m) => m.services.length).map((m) => [m.id, m.services[0].id])
+  );
+  catalogReady = true;
+}
+
+// Every href/src that comes from data goes through here: a bad URL becomes '' (attribute left empty).
+function u(url) {
+  return safeUrl(url, { allowHosts: ['t.me', SALON_INFO.mediaHost] }) || '';
+}
+
 // The old fake cabinet kept accounts with plaintext passwords in these keys: wiped on every boot (stage 0).
 const OLD_ACCOUNT_KEYS = ['jaxa_barber_users_v1', 'jaxa_barber_session_v1'];
 
@@ -65,7 +90,7 @@ const state = {
   masterModalId: null,
   lightboxWorkId: null,
   reducedMotion: Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
-  selectedServices: Object.fromEntries(MASTERS.map((m) => [m.id, m.services[0].id])),
+  selectedServices: {}, // master id -> chosen service id (set when the catalog arrives)
   // Portfolio filters
   workCategory: 'all',
   workMaster: 'all',
@@ -448,7 +473,7 @@ function renderAccountModal() {
   els.accountSoonTitle.textContent = s.account.soonTitle;
   els.accountSoonText.textContent = s.account.soonText;
   els.accountBookTg.textContent = s.account.bookQuickBtn;
-  els.accountBookTg.href = SALON_INFO.bookingUrl;
+  els.accountBookTg.href = u(SALON_INFO.bookingUrl);
 }
 
 function openAccountModal() {
@@ -544,7 +569,7 @@ function renderWhyUs() {
 
   els.whyGrid.innerHTML = WHY_US.map(
     (item) => `
-    <article class="why-card glow-card tint-${item.tint}">
+    <article class="why-card glow-card tint-${escapeHtml(item.tint)}">
       <span class="why-icon-badge">${WHY_ICONS[item.icon] || WHY_ICONS.spark}</span>
       <div class="why-card-body">
         <h3 class="why-card-title">${escapeHtml(item.title[state.lang])}</h3>
@@ -553,9 +578,13 @@ function renderWhyUs() {
     </article>`
   ).join('');
 
+}
+
+function renderHighlights() {
+  const s = t();
   els.highlightsGrid.innerHTML = HIGHLIGHTS.map(
     (h) => `
-    <a href="${h.target}" class="highlight-card tint-${h.tint}">
+    <a href="${escapeHtml(u(h.target))}" class="highlight-card tint-${escapeHtml(h.tint)}">
       <span class="highlight-num tabular-num">${escapeHtml(String(h.countTo))}${escapeHtml(h.suffix)} <small>${escapeHtml(h.unit[state.lang])}</small></span>
       <span class="highlight-label">${escapeHtml(h.label[state.lang])}</span>
     </a>`
@@ -575,9 +604,9 @@ function renderMasters() {
     const cardCls = m.badgeType === 'ustaz' ? 'master-card glow-card is-ustaz' : 'master-card glow-card';
 
     return `
-    <article class="${cardCls}" data-open-master="${m.id}" tabindex="0" role="button" aria-label="${escapeHtml(m.name)} — ${escapeHtml(s.masters.profileBtn)}">
+    <article class="${cardCls}" data-open-master="${escapeHtml(m.id)}" tabindex="0" role="button" aria-label="${escapeHtml(m.name)} — ${escapeHtml(s.masters.profileBtn)}">
       <div class="${avaCls}">
-        <img src="${m.avatar}" alt="${escapeHtml(m.name)}" width="136" height="136" loading="lazy" />
+        <img src="${escapeHtml(u(m.avatar))}" alt="${escapeHtml(m.name)}" width="136" height="136" loading="lazy" />
       </div>
       <div class="master-badges-row">
         <span class="${badgeCls}">${escapeHtml(badgeText)}</span>
@@ -586,12 +615,12 @@ function renderMasters() {
       <h3 class="master-name">${escapeHtml(m.name)}</h3>
 
       <div class="master-card-actions">
-        <button type="button" class="master-profile-trigger" data-open-master-btn="${m.id}">
+        <button type="button" class="master-profile-trigger" data-open-master-btn="${escapeHtml(m.id)}">
           <span>${escapeHtml(s.masters.profileBtn)}</span>
         </button>
         <a
           class="pill-cta pill-cta-primary master-book-btn"
-          href="${m.bookingUrl}"
+          href="${escapeHtml(u(m.bookingUrl))}"
           target="_blank"
           rel="noopener noreferrer"
           data-stop-card
@@ -611,16 +640,16 @@ function renderCourses() {
 
   els.coursesGrid.innerHTML = COURSES.map(
     (c) => `
-    <button type="button" class="course-card glow-card" data-open-course="${c.id}">
+    <button type="button" class="course-card glow-card" data-open-course="${escapeHtml(c.id)}">
       <div class="course-card-thumb">
-        <img src="${c.cover}" alt="${escapeHtml(c.title[state.lang])}" width="320" height="180" loading="lazy" />
+        <img src="${escapeHtml(u(c.cover))}" alt="${escapeHtml(c.title[state.lang])}" width="320" height="180" loading="lazy" />
         ${c.sample ? `<span class="course-thumb-tag">${escapeHtml(s.meta.sampleBadge)}</span>` : ''}
       </div>
       <div class="course-card-info">
         <div class="course-card-meta">
           <span>${escapeHtml(c.format[state.lang])}</span>
           <span aria-hidden="true">·</span>
-          <span class="tabular-num">${c.lessonsCount} ${escapeHtml(s.courses.lessonsSuffix)}</span>
+          <span class="tabular-num">${escapeHtml(c.lessonsCount)} ${escapeHtml(s.courses.lessonsSuffix)}</span>
         </div>
         <h3 class="course-card-title">${escapeHtml(c.title[state.lang])}</h3>
         <div class="course-card-foot">
@@ -661,9 +690,9 @@ function renderWorks() {
     <button
       type="button"
       class="col-pill${state.workCategory === cid ? ' is-active' : ''}"
-      data-work-cat="${cid}"
+      data-work-cat="${escapeHtml(cid)}"
       aria-pressed="${state.workCategory === cid ? 'true' : 'false'}"
-    >${escapeHtml(catLabels[cid])}</button>`
+    >${escapeHtml(catLabels[cid] || cid)}</button>`
   ).join('');
 
   els.worksMasterBar.innerHTML = [
@@ -673,7 +702,7 @@ function renderWorks() {
       <button
         type="button"
         class="col-pill${state.workMaster === m.id ? ' is-active' : ''}"
-        data-work-master="${m.id}"
+        data-work-master="${escapeHtml(m.id)}"
         aria-pressed="${state.workMaster === m.id ? 'true' : 'false'}"
       >${escapeHtml(m.name)}</button>`
     ),
@@ -689,8 +718,8 @@ function renderWorks() {
       const master = MASTERS.find((m) => m.id === w.masterId);
       return `
       <article class="work-card">
-        <button type="button" class="work-media-btn" data-open-lightbox="${w.id}" aria-label="${escapeHtml(w.title[state.lang])} — ${escapeHtml(s.works.zoomAria)}">
-          <img src="${w.image}" alt="${escapeHtml(w.title[state.lang])}" width="400" height="432" loading="lazy" />
+        <button type="button" class="work-media-btn" data-open-lightbox="${escapeHtml(w.id)}" aria-label="${escapeHtml(w.title[state.lang])} — ${escapeHtml(s.works.zoomAria)}">
+          <img src="${escapeHtml(u(w.image))}" alt="${escapeHtml(w.title[state.lang])}" width="400" height="432" loading="lazy" />
           <span class="work-top-bar">
             <span class="work-master-chip">${escapeHtml(master ? master.name : '')}</span>
           </span>
@@ -714,12 +743,12 @@ function renderBundles() {
       .filter(Boolean)
       .map(
         (p) =>
-          `<img class="bundle-thumb" src="${p.image}" alt="${escapeHtml(p.name[state.lang])}" width="42" height="42" loading="lazy" />`
+          `<img class="bundle-thumb" src="${escapeHtml(u(p.image))}" alt="${escapeHtml(p.name[state.lang])}" width="42" height="42" loading="lazy" />`
       )
       .join('');
 
     return `
-    <button type="button" class="bundle-card glow-card" data-open-bundle="${b.id}">
+    <button type="button" class="bundle-card glow-card" data-open-bundle="${escapeHtml(b.id)}">
       <div class="bundle-thumbs-stack">${thumbs}</div>
       <div class="bundle-card-info">
         <div class="bundle-title-row">
@@ -762,11 +791,11 @@ function renderShopFilters() {
     <button
       type="button"
       class="cat-pill${state.category === c.id ? ' is-active' : ''}"
-      data-category="${c.id}"
+      data-category="${escapeHtml(c.id)}"
       aria-pressed="${state.category === c.id ? 'true' : 'false'}"
     >
-      <span>${escapeHtml(catNames[c.id])}</span>
-      <span class="cat-count tabular-num">${count}</span>
+      <span>${escapeHtml(catNames[c.id] || c.id)}</span>
+      <span class="cat-count tabular-num">${escapeHtml(count)}</span>
     </button>`;
   }).join('');
 
@@ -805,19 +834,19 @@ function renderShopGrid() {
     .map((p) => {
       const isFav = state.favorites.has(p.id);
       return `
-      <article class="product-card glow-card${p.inStock ? '' : ' is-oos'}" data-open-product="${p.id}" tabindex="0" role="button" aria-label="${escapeHtml(p.name[state.lang])}">
+      <article class="product-card glow-card${p.inStock ? '' : ' is-oos'}" data-open-product="${escapeHtml(p.id)}" tabindex="0" role="button" aria-label="${escapeHtml(p.name[state.lang])}">
         <div class="product-media-wrap">
           <div class="product-open-btn">
-            <img src="${p.image}" alt="${escapeHtml(p.name[state.lang])}" width="300" height="300" loading="lazy" />
+            <img src="${escapeHtml(u(p.image))}" alt="${escapeHtml(p.name[state.lang])}" width="300" height="300" loading="lazy" />
           </div>
           <div class="product-top-badges">
             <span class="badge-3d-tag">${escapeHtml(s.shop.badge3d)}</span>
-            ${p.discountPct ? `<span class="discount-badge">−${p.discountPct}%</span>` : ''}
+            ${p.discountPct ? `<span class="discount-badge">−${escapeHtml(p.discountPct)}%</span>` : ''}
           </div>
           <button
             type="button"
             class="fav-heart-btn${isFav ? ' is-fav' : ''}"
-            data-toggle-fav="${p.id}"
+            data-toggle-fav="${escapeHtml(p.id)}"
             data-stop-card
             aria-label="${escapeHtml(s.shop.favAria)}"
             aria-pressed="${isFav ? 'true' : 'false'}"
@@ -895,16 +924,16 @@ function renderCart() {
       if (!info) return '';
       return `
       <div class="cart-row">
-        <img class="cart-row-img" src="${info.image}" alt="${escapeHtml(info.title)}" width="48" height="48" />
+        <img class="cart-row-img" src="${escapeHtml(u(info.image))}" alt="${escapeHtml(info.title)}" width="48" height="48" />
         <div class="cart-row-info">
           <strong>${escapeHtml(info.title)}</strong>
           <small>${escapeHtml(info.meta)}</small>
           <span class="tabular-num">${escapeHtml(formatPrice(info.price * entry.qty, s.meta.currency))}</span>
         </div>
         <div class="cart-row-qty">
-          <button type="button" class="qty-mini-btn" data-cart-dec="${entry.key}" aria-label="−">−</button>
-          <span class="tabular-num">${entry.qty}</span>
-          <button type="button" class="qty-mini-btn" data-cart-inc="${entry.key}" aria-label="+">+</button>
+          <button type="button" class="qty-mini-btn" data-cart-dec="${escapeHtml(entry.key)}" aria-label="−">−</button>
+          <span class="tabular-num">${escapeHtml(entry.qty)}</span>
+          <button type="button" class="qty-mini-btn" data-cart-inc="${escapeHtml(entry.key)}" aria-label="+">+</button>
         </div>
       </div>`;
     })
@@ -934,7 +963,7 @@ function renderFavoritesUI() {
         (p) => `
       <div class="drawer-fav-row">
         <span>${escapeHtml(p.name[state.lang])}</span>
-        <button type="button" class="toast-action" data-quick-add-prod="${p.id}">+ ${escapeHtml(s.nav.cart)}</button>
+        <button type="button" class="toast-action" data-quick-add-prod="${escapeHtml(p.id)}">+ ${escapeHtml(s.nav.cart)}</button>
       </div>`
       )
       .join('');
@@ -970,7 +999,7 @@ function renderMasterModal() {
   els.masterModalBadge.className = m.badgeType === 'ustaz' ? 'ustaz-badge' : 'sample-badge';
   els.masterModalRating.textContent = `★ ${m.rating}`;
   els.masterModalAva.className = m.badgeType === 'ustaz' ? 'master-modal-ava is-ustaz' : 'master-modal-ava';
-  els.masterModalImg.src = m.avatar;
+  els.masterModalImg.src = u(m.avatar);
   els.masterModalImg.alt = m.name;
   els.masterModalName.textContent = m.name;
   els.masterModalRole.textContent = m.role[state.lang];
@@ -984,7 +1013,7 @@ function renderMasterModal() {
   els.masterModalServicesHeading.textContent = s.masters.modalServices;
   els.masterModalWorksHeading.textContent = s.masters.modalWorks;
   els.masterModalBookBtn.textContent = s.masters.modalBookCta;
-  els.masterModalBookBtn.href = m.bookingUrl;
+  els.masterModalBookBtn.href = u(m.bookingUrl);
 
   const selId = state.selectedServices[m.id] || m.services[0].id;
   const selSvc = m.services.find((sv) => sv.id === selId) || m.services[0];
@@ -994,10 +1023,10 @@ function renderMasterModal() {
   els.masterModalServices.innerHTML = m.services
     .map(
       (sv) => `
-    <button type="button" class="mserv-btn${sv.id === selSvc.id ? ' is-active' : ''}" data-modal-master-svc="${m.id}:${sv.id}">
+    <button type="button" class="mserv-btn${sv.id === selSvc.id ? ' is-active' : ''}" data-modal-master-svc="${escapeHtml(m.id + ':' + sv.id)}">
       <span>
         <span class="mserv-name">${escapeHtml(sv.name[state.lang])}</span>
-        <span class="mserv-min tabular-num">${sv.minutes} ${escapeHtml(s.meta.minutesShort)}</span>
+        <span class="mserv-min tabular-num">${escapeHtml(sv.minutes)} ${escapeHtml(s.meta.minutesShort)}</span>
       </span>
       <strong class="mserv-price tabular-num">${escapeHtml(formatPrice(sv.price, s.meta.currency))}</strong>
     </button>`
@@ -1011,8 +1040,8 @@ function renderMasterModal() {
   els.masterModalWorks.innerHTML = works
     .map(
       (w) => `
-    <button type="button" class="master-work-thumb" data-open-lightbox="${w.id}" aria-label="${escapeHtml(w.title[state.lang])}">
-      <img src="${w.image}" alt="${escapeHtml(w.title[state.lang])}" loading="lazy" />
+    <button type="button" class="master-work-thumb" data-open-lightbox="${escapeHtml(w.id)}" aria-label="${escapeHtml(w.title[state.lang])}">
+      <img src="${escapeHtml(u(w.image))}" alt="${escapeHtml(w.title[state.lang])}" loading="lazy" />
     </button>`
     )
     .join('');
@@ -1049,7 +1078,7 @@ function renderCourseModal() {
   els.courseModalTitle.textContent = c.title[state.lang];
   els.courseModalDesc.textContent = c.desc[state.lang];
 
-  els.courseModalMentorImg.src = mentor.avatar;
+  els.courseModalMentorImg.src = u(mentor.avatar);
   els.courseModalMentorName.textContent = mentor.name;
   els.courseModalMentorRole.textContent = s.courses.mentorRole;
 
@@ -1108,14 +1137,14 @@ function renderBundleModal() {
   els.bundleModalIncludesHeading.textContent = s.shop.bundleIncludes;
   els.bundleModalAddBtn.textContent = s.shop.addBtn;
   els.bundleModalOrderBtn.textContent = s.shop.orderBtn;
-  els.bundleModalOrderBtn.href = SALON_INFO.bookingUrl;
+  els.bundleModalOrderBtn.href = u(SALON_INFO.bookingUrl);
 
   const items = b.productIds.map((pid) => PRODUCTS.find((p) => p.id === pid)).filter(Boolean);
   els.bundleModalItems.innerHTML = items
     .map(
       (p) => `
     <div class="bundle-item-row">
-      <img src="${p.image}" alt="${escapeHtml(p.name[state.lang])}" width="44" height="44" />
+      <img src="${escapeHtml(u(p.image))}" alt="${escapeHtml(p.name[state.lang])}" width="44" height="44" />
       <div class="bundle-item-meta">
         <strong>${escapeHtml(p.name[state.lang])}</strong>
         <small>${escapeHtml(p.volume)} · ${escapeHtml(p.notes[state.lang])}</small>
@@ -1163,16 +1192,16 @@ function renderLightbox() {
   els.lightboxBadge.textContent = s.meta.sampleBadge;
   els.lightboxBadge.hidden = !w.sample;
   els.lightboxMasterPill.textContent = master ? master.name : '';
-  els.lightboxImg.src = w.image;
+  els.lightboxImg.src = u(w.image);
   els.lightboxImg.alt = w.title[state.lang];
   els.lightboxTitle.textContent = w.title[state.lang];
   els.lightboxDesc.textContent = w.desc[state.lang];
   els.lightboxBookBtn.textContent = s.works.bookThisStyle;
-  els.lightboxBookBtn.href = master ? master.bookingUrl : SALON_INFO.bookingUrl;
+  els.lightboxBookBtn.href = u(master ? master.bookingUrl : SALON_INFO.bookingUrl);
 
   if (prod) {
     els.lightboxProductWrap.hidden = false;
-    els.lightboxProdImg.src = prod.image;
+    els.lightboxProdImg.src = u(prod.image);
     els.lightboxProdImg.alt = prod.name[state.lang];
     els.lightboxProdKicker.textContent = s.works.usedProduct;
     els.lightboxProdName.textContent = prod.name[state.lang];
@@ -1236,7 +1265,7 @@ function renderProductModal() {
   if (product3dViewer) {
     product3dViewer.showProduct(p, state.lang);
   } else {
-    els.modalStage.innerHTML = `<img src="${p.image}" alt="${escapeHtml(p.name[state.lang])}" style="width:100%;height:100%;object-fit:contain;padding:16px" />`;
+    els.modalStage.innerHTML = `<img src="${escapeHtml(u(p.image))}" alt="${escapeHtml(p.name[state.lang])}" style="width:100%;height:100%;object-fit:contain;padding:16px" />`;
   }
 
   els.productModalTitle.textContent = p.name[state.lang];
@@ -1261,7 +1290,7 @@ function renderProductModal() {
   els.modalAddCartBtn.textContent = s.shop.addBtn;
   els.modalAddCartBtn.disabled = !p.inStock;
   els.modalOrderLink.textContent = s.shop.orderBtn;
-  els.modalOrderLink.href = SALON_INFO.bookingUrl;
+  els.modalOrderLink.href = u(SALON_INFO.bookingUrl);
   els.modalFavBtn.classList.toggle('is-fav', state.favorites.has(p.id));
 }
 
@@ -1323,7 +1352,7 @@ function handleTelegramCheckout() {
     navigator.clipboard.writeText(orderText).catch(() => {});
   }
   showToast(s.cart.orderCopied);
-  window.open(SALON_INFO.bookingUrl, '_blank', 'noopener,noreferrer');
+  window.open(u(SALON_INFO.bookingUrl) || './', '_blank', 'noopener,noreferrer');
 }
 
 /* ---------- Full Language Sync ---------- */
@@ -1431,13 +1460,21 @@ function applyLanguage() {
   els.cartCheckoutNote.textContent = s.cart.checkoutNote;
 
   renderWhyUs();
+  renderDelivery();
+  renderCatalogSections();
+}
+
+// Everything drawn from catalog data. Before the catalog arrives these sections stay as they are in the HTML
+// (no empty-state flash); boot() calls this again once it has the data.
+function renderCatalogSections() {
+  if (!catalogReady) return;
+  renderHighlights();
   renderMasters();
   renderCourses();
   renderWorks();
   renderBundles();
   renderShopFilters();
   renderShopGrid();
-  renderDelivery();
   renderCart();
   renderFavoritesUI();
   if (state.accountOpen) renderAccountModal();
@@ -1561,7 +1598,7 @@ function wireEvents() {
         navigator.clipboard.writeText(msg).catch(() => {});
       }
       showToast(s.cart.orderCopied);
-      window.open(SALON_INFO.bookingUrl, '_blank', 'noopener,noreferrer');
+      window.open(u(SALON_INFO.bookingUrl) || './', '_blank', 'noopener,noreferrer');
     });
   }
 
@@ -1797,7 +1834,7 @@ function wireEvents() {
 }
 
 /* ---------- Boot ---------- */
-function boot() {
+async function boot() {
   const params = new URLSearchParams(window.location.search);
   const rawLang = params.get('lang');
   if (rawLang && LANGS.includes(rawLang)) state.lang = rawLang;
@@ -1807,6 +1844,7 @@ function boot() {
   if (state.reducedMotion) els.html.classList.add('is-reduced-motion');
 
   wipeOldAccounts();
+  const catalogLoad = loadCatalog(); // starts now; the static parts of the page render meanwhile
   wireEvents();
   applyLanguage();
 
@@ -1827,6 +1865,15 @@ function boot() {
   if (clipperController) {
     clipperController.setReducedMotion(state.reducedMotion);
     clipperController.setTelemetryVisible(state.fpsVisible);
+  }
+
+  try {
+    const { data, source } = await catalogLoad;
+    applyCatalog(data);
+    els.html.dataset.catalogSource = source; // 'api' | 'cache' | 'snapshot' (tests and debugging)
+    renderCatalogSections();
+  } catch (err) {
+    console.error('Catalog unavailable:', err);
   }
 }
 

@@ -42,15 +42,15 @@ def media_host(public_base_url: str) -> Optional[str]:
 
 
 def content_security_policy(media: Optional[str] = None) -> str:
-    img = "img-src 'self' data: blob:" + (f" https://{media}" if media else "")
+    img = "img-src 'self'" + (f" https://{media}" if media else "")
     return "; ".join([
         "default-src 'self'",
         "script-src 'self'",
-        "style-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline'",  # style="" attributes in the markup; no <style> tags are added
         "font-src 'self'",
         img,
         "connect-src 'self'",
-        "worker-src 'self' blob:",
+        "worker-src 'self'",
         "frame-ancestors 'none'",
         "base-uri 'self'",
         "form-action 'self' https://t.me",

@@ -101,3 +101,19 @@ async def test_order_number_comes_from_sequence(session):
     await session.flush()
     await session.refresh(o)
     assert o.number.startswith("JB-") and len(o.number) == 8 and o.payment_method == "cash"
+
+
+@pytest.mark.db
+async def test_snapshot_matches_api(client):
+    """The committed snapshot (the site's offline copy) must be what the API serves; else rerun make_snapshot.py."""
+    import json
+    from pathlib import Path
+
+    snap_file = Path(__file__).resolve().parents[2] / "web" / "obsidian-ice-design" / "data" / "catalog.snapshot.json"
+    snap = json.loads(snap_file.read_text(encoding="utf-8"))
+    body = (await client.get("/api/catalog")).json()
+    for key in CATALOG_KEYS:
+        got, want = body[key], snap[key]
+        if key == "masters":
+            got, want = _without_service_ids(got), _without_service_ids(want)
+        assert got == want, key
