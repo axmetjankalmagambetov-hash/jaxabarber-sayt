@@ -470,3 +470,10 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
 - **5-rasm (Kreativ Hero):** Barber chiziqli `NÓKIS · BARBER ATELIER` belgisi, ixcham kuchli sarlavha (`Qayshı. Anıqlıq. Taza stil.` / `Qayçi. Aniqlik. Toza uslub.`), va pastda `★ 4.9 · 10+ jıl · 09:00–21:00` qatori qo'yildi.
 - **Kichik detal ranglari & Mishka effekti:** Kichik ikonlar, chegirma (`-15%`, `-12%`) va holat belgilariga zumrad-yashil (`#2DD47E`), barber-qizil (`#E84855`) va iliq amber (`#F5A642`) urg'ulari berildi; mishka siljigandagi nurli harakat animatsiyasi (`#cursor-glow`, `initPointerGlow`) butunlay olib tashlandi.
 - **Vercel Production Deploy (egasi ruxsati bilan):** `web/obsidian-ice-design/` loyihasi **`jaxabarber`** Vercel proyektiga production sifatida chiqarildi (`dpl_BCgioMu1qkdhAhqBHcDYZvGEcg8f`, status: `READY`).
+
+## 2026-12-14 — Obsidian Ice saytga chiqdi (Claude Code)
+- `web/obsidian-ice-design/` qayta deploy qilindi va **jaxabarber.vercel.app** shu versiyaga o'tkazildi (`vercel promote`, `dpl_9a7qNk2z56zN1cRi4zpJw7nPRLMd`). Oldingi deploy tayyor bo'lgan, lekin asosiy manzil hali 14-noyabrdagi eski saytni ko'rsatayotgan edi.
+- Tekshirildi: sahifa, CSS, JS, rasmlar va macro-clipper fayllari 200 bilan ochilyapti.
+- Eslatma: yangi sayt statik — eski yashirin muharrir (tahrir) endi jonli saytda yo'q.
+- Tekshiruv (2026-12-14): kompyuterda xato yo'q, barcha 70 fayl ochiladi. Telefonda (360-400 px) tepadagi panel ekrandan chiqib, "Kabinet" tugmasi qirqilardi -> kichik ekranda "JaxaBarber" so'zi yashirildi (logo qoladi). Lokal tuzatildi, deploy kutilmoqda.
+- GitHub orqali avto-deploylar repo ildizidan eski `build.py` ni ishga tushirib xato beryapti (Vercel'da Root Directory `web/obsidian-ice-design` qilib qo'yilishi kerak).
