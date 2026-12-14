@@ -66,9 +66,14 @@ _SMALL_TARGETS_JS = """
   const out = [];
   document.querySelectorAll(sel).forEach((root) => {
     root.querySelectorAll('button, a').forEach((el) => {
-      const r = el.getBoundingClientRect();
+      const r0 = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
-      if (!r.width || !r.height || cs.visibility === 'hidden' || el.closest('[hidden]')) return;
+      // the hit area includes an invisible ::after tap zone (0.2.1), if there is one
+      const af = getComputedStyle(el, '::after');
+      const zone = af.content !== 'none' && af.position === 'absolute';
+      const r = { width: Math.max(r0.width, zone ? parseFloat(af.width) || 0 : 0),
+                  height: Math.max(r0.height, zone ? parseFloat(af.height) || 0 : 0) };
+      if (!r0.width || !r0.height || cs.visibility === 'hidden' || el.closest('[hidden]')) return;
       if (el.closest('p')) return;  // inline text links inside paragraphs
       if (r.width < 44 || r.height < 44) {
         out.push((el.id || el.className || el.tagName) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
@@ -84,9 +89,6 @@ def _small(page, sel):
     return [s for s in page.evaluate(_SMALL_TARGETS_JS, sel) if s.split(" ")[0] not in TAP_EXCEPTIONS]
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Known gap found in stage 0: 20 controls are 34-40 px (header icons, modal close, qty, tabs). Making them "
-    "44 px is a visual change: needs the owner's pick of variants first (0.2.x fix)."))
 def test_tap_targets_min_44px(page_at):
     p = page_at(390)
     page = p.page
@@ -162,3 +164,28 @@ def test_no_password_storage(page_at):
     assert not [k for k in store if "users" in k or "session" in k]
     assert not [v for v in store.values() if "password" in v.lower() or "parol" in v.lower()]
     assert page.locator("#account-modal input[type=password]").count() == 0
+
+
+@pytest.mark.parametrize("width", PHONES)
+def test_product_prices_stay_inside_cards(page_at, width):
+    p = page_at(width)
+    out = p.page.evaluate(
+        "[...document.querySelectorAll('.product-card')].filter(c => c.offsetParent).flatMap(c => {"
+        "  const cr = c.getBoundingClientRect();"
+        "  return [...c.querySelectorAll('.product-price, .product-old-price')]"
+        "    .filter(e => e.getBoundingClientRect().right > cr.right + 0.5).map(e => e.textContent); })"
+    )
+    assert out == []
+
+
+def test_toast_does_not_cover_cart_total(page_at):
+    p = page_at(390)
+    page = p.page
+    page.locator("#shop [data-open-product]").first.click()
+    page.click("#modal-add-cart-btn")
+    page.keyboard.press("Escape")
+    page.click("#cart-btn")
+    toast = page.locator("#toast-stack .toast-item").first.bounding_box()
+    checkout = page.locator("#cart-checkout-btn").bounding_box()
+    assert toast and checkout
+    assert toast["y"] + toast["height"] <= checkout["y"]

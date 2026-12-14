@@ -532,3 +532,14 @@ Mustaqil tekshiruv saytga 5.8 ball qo'ydi (`.jury/jaxabarber.vercel.app/scorecar
 - Ma'lum kamchilik: 20 ta tugma 44 px dan kichik (tepadagi ikonkalar, oyna yopish ×, savatdagi − / +, yorliqlar).
   Kattalashtirish ko'rinishni o'zgartiradi, shuning uchun avval variantlar ko'rsatiladi (0.2.1 tuzatish).
 - Hali saytga chiqarilmadi (push yo'q).
+
+## 2026-12-14 — 0.2.1 — Narx, "Sebetke qosıldı" xabari va kichik tugmalar
+Egasi telefonda topdi va variantlardan tanladi:
+- Narx (A): chegirmali tovarda eski (chizilgan) narx endi yangi narx tagida turadi, kartadan chiqib ketmaydi
+  (360/390/412 px da 3 ta kartada chiqib ketardi).
+- Xabar (B): "Sebetke qosıldı" endi ekran tepasida, menyu tagida chiqadi; savatdagi "Jámi summa" va
+  "Telegram arqalı jiberiw" tugmasini yopmaydi.
+- Tugmalar (B): ko'rinish o'zgarmadi, lekin barmoq tegadigan joy hamma kichik tugmada kamida 44 px
+  (tepadagi ikonkalar, ×, savatdagi − / +, yetkazish tanlovi, 3D yorliqlari).
+- Testlar: 22 ta, hammasi yashil (narx kartada qoladi, xabar savat summasini yopmaydi, 44 px — yangi tekshiruvlar).
+- Hali saytga chiqarilmadi (push yo'q).

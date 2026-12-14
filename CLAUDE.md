@@ -56,8 +56,8 @@ installed Microsoft Edge (`--browser-channel msedge` in `pytest.ini`): no Chromi
 PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only after the owner's "ha".
 
 ## Current state
-- Live site: 0.1.1 (`d63e21a`). Stage 0 DONE = 0.2.0 (tag `v0.2.0`, local, not pushed yet: push only after his "ha").
+- Live site: 0.1.1 (`d63e21a`). Stage 0 DONE = 0.2.0 (tag `v0.2.0`). Not pushed yet: push only after his "ha".
 - Stage 0: old Python editor deleted, lazy three.js, 18 site tests (MS Edge), cabinet = "coming soon" (his variant B).
-- Known gap: 20 controls < 44 px (`test_tap_targets_min_44px` is xfail): fix as 0.2.1 after he picks variants.
+- 0.2.1 (tag `v0.2.1`, local): his picks - old price on its own line, toast at the top, invisible 44 px tap zones (::after).
 - Next: stage 1 (server base), `promptlar/bosqichlar/01-server-asosi.md`, after his "ha".
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.
