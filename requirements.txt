@@ -1,4 +1,3 @@
-Jinja2==3.1.6
-pillow==13.0.0          # tools/video_to_frames.py (AVIF + WebP)
-imageio-ffmpeg==0.8.1   # tools/video_to_frames.py (ffmpeg binary)
+pillow==13.0.0          # tools/render_*.py (macro animation renders)
+imageio-ffmpeg==0.8.1   # tools/render_*.py (ffmpeg binary)
 pytest==9.2.0
