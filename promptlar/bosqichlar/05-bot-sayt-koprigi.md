@@ -131,7 +131,7 @@ Text variant picks; "ha" to push; a generated secret typed into Livops (`SITE_SH
 `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
 
 ## Definition of done
-All bridge tests green; deployed with his "ha"; with the secret unset the bridge is off and harmless; contract written in
+Site `VERSION` unchanged (bot-repo work; the bot keeps its own history); All bridge tests green; deployed with his "ha"; with the secret unset the bridge is off and harmless; contract written in
 `docs/11-SITE-BRIDGE.md` §2 exactly as above.
 
 ## Final message to the owner

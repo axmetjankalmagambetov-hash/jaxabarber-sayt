@@ -166,6 +166,7 @@ inside Telegram's in-app browser on his phone (login from there must work).
 - **Site look:** Obsidian Ice; no `backdrop-filter`; no CSS uppercase (`CAPS()`); qq default; 4 languages; 2026 Uzbek alphabet.
 - **One session per folder;** never edit the bot repo here — a bot problem goes to a bot-repo session.
 - **Git:** branch `bosqich/06-kirish-kabinet-sharhlar`; fast-forward locally; push only after "ha".
+- **Version:** this stage releases site version **1.5.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `1.5.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 1.5.0 — ...`), and tag the final commit `git tag -a v1.5.0 -m "..."`. A later small fix to this stage is `1.5.1`, `1.5.2`... Tags stay local; push only after the owner's "ha".
 
 ## What the owner must provide
 Variant picks (login, cabinet, reviews, sample-master buttons, hero button); `BOT_SHARED_SECRET`, `SESSION_SECRET`,
@@ -173,7 +174,7 @@ Variant picks (login, cabinet, reviews, sample-master buttons, hero button); `BO
 a real-phone test of the login.
 
 ## Definition of done
-Login works on phone and desktop (both ways), IDOR and token tests green, notifications reach his Telegram, booking buttons
+`VERSION` = `1.5.0` and tag `v1.5.0` on the final commit; Login works on phone and desktop (both ways), IDOR and token tests green, notifications reach his Telegram, booking buttons
 open the right master/service, reviews only from eligible customers, events counted without personal data, all tests green,
 phone checks passed; commit; `HISOBOT.md` `## 2026-MM-DD — 6-bosqich: kirish, kabinet, yozilish` (also record bot stages
 4–5 there in 2 lines); `CLAUDE.md` status; stages 4, 5, 6 ✅ in the overview.

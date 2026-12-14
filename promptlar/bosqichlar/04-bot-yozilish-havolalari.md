@@ -98,7 +98,7 @@ by the site stage-6 session — mention that in your report.
 Jaxa and each real master connecting themselves in the bot; his approval in `/panel`; the export choice (A/B); "ha" to push.
 
 ## Definition of done
-Link tests green; export works for Jaxa's slug and returns only active services; every real master has an approved business
+Site `VERSION` unchanged (bot-repo work; the bot keeps its own history); Link tests green; export works for Jaxa's slug and returns only active services; every real master has an approved business
 and a recorded slug; the owner opened each link on his phone and it went to the right place; deployed with his "ha".
 
 ## Final message to the owner

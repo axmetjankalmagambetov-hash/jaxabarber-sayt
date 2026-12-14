@@ -133,13 +133,14 @@ first paint not slower than stage 0's number on the throttled phone profile.
 - **Personal-data law:** Vercel/Supabase = sample/test data only.
 - **Site look:** Obsidian Ice; no `backdrop-filter`; no CSS uppercase (`CAPS()`); qq default; 4 languages; 2026 Uzbek alphabet.
 - **One session per folder;** **Git:** branch `bosqich/02-sayt-apiga-ulanadi`, fast-forward `v2-dizayn` locally; push only after "ha".
+- **Version:** this stage releases site version **1.3.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `1.3.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 1.3.0 — ...`), and tag the final commit `git tag -a v1.3.0 -m "..."`. A later small fix to this stage is `1.3.1`, `1.3.2`... Tags stay local; push only after the owner's "ha".
 
 ## What the owner must provide
 Vercel env values (`DATABASE_URL`, `APP_ENV=test`, `SESSION_SECRET`) typed by him in the Vercel dashboard (you give the
 names and where to click); "ha" to push.
 
 ## Definition of done
-The live site reads from the API (proved by a price change in the test DB showing up after ≤ 60 s), survives an API outage
+`VERSION` = `1.3.0` and tag `v1.3.0` on the final commit; The live site reads from the API (proved by a price change in the test DB showing up after ≤ 60 s), survives an API outage
 (cache/snapshot), has enforced CSP with zero violations, passes the XSS and URL tests, looks the same; all tests green;
 commit; `HISOBOT.md` `## 2026-MM-DD — 2-bosqich: sayt serverdan o'qiydi`; `CLAUDE.md` status; stage 2 ✅ in the overview.
 

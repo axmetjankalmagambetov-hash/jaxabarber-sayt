@@ -142,13 +142,14 @@ On the real domain: 360, 390, 412 px in qq and uz; Telegram in-app browser; logi
 - **Security:** as above.
 - **One session per folder;** bot changes only in a bot-repo session.
 - **Git:** branch `bosqich/09-livops`; merge per his decision; push only after "ha".
+- **Version:** this stage releases site version **2.0.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `2.0.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 2.0.0 — ...`), and tag the final commit `git tag -a v2.0.0 -m "..."`. A later small fix to this stage is `2.0.1`, `2.0.2`... Tags stay local; push only after the owner's "ha".
 
 ## What the owner must provide
 "ha" for each paid service and the deploy; the domain (bought by him) and DNS changes at his registrar; the new secrets
 typed into Livops and the bot env; the real test order on his phone; decisions on Vercel and Supabase.
 
 ## Definition of done
-The site works at `https://<domain>` from Livops; a real order goes into the Livops DB and to Telegram; login, booking,
+`VERSION` = `2.0.0` and tag `v2.0.0` on the final commit; The site works at `https://<domain>` from Livops; a real order goes into the Livops DB and to Telegram; login, booking,
 admin and roles work in production; only catalog/settings/staff were copied (counts in `HISOBOT.md`); backups and alerts
 on; Vercel redirects (or is a noindex demo); all tests green; commit; `HISOBOT.md` `## 2026-MM-DD — 9-bosqich: Livops'da
 ishga tushdi`; `CLAUDE.md` rewritten "Live" section (Livops project, domain, deploy = push to the chosen branch, only with
