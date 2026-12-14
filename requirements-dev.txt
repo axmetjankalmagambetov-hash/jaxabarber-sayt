@@ -1,0 +1,1 @@
+pytest-playwright==0.10.0   # site tests in tests/site (run in the installed MS Edge, no Chromium download)

@@ -24,8 +24,8 @@ import {
   formatPrice,
 } from '../data/catalog.js';
 import { initMacroClipper } from './macro-clipper.js';
-import { initHeroChair3D } from './chair-3d.js';
-import { createProduct3DViewer } from './product-3d.js';
+// three.js (~670 KB) is loaded lazily: the hero chair after the page has loaded and gone idle, the product
+// viewer on the first product modal. The first screen on a phone no longer waits for it.
 
 const WHY_ICONS = {
   scissors:
@@ -88,6 +88,35 @@ const state = {
 let clipperController = null;
 let chair3dController = null;
 let product3dViewer = null;
+let product3dLoading = null; // Promise of the product-3d.js module while it loads
+
+function loadProduct3DViewer() {
+  if (!product3dLoading) {
+    product3dLoading = import('./product-3d.js').catch((err) => {
+      product3dLoading = null; // a later modal open may retry; the photo stays meanwhile
+      console.warn('3D product viewer unavailable:', err);
+      return null;
+    });
+  }
+  return product3dLoading;
+}
+
+function loadHeroChair() {
+  const start = () => {
+    import('./chair-3d.js')
+      .then(({ initHeroChair3D }) => {
+        chair3dController = initHeroChair3D(els.heroChairStage);
+        if (chair3dController) chair3dController.setReducedMotion(state.reducedMotion);
+      })
+      .catch((err) => console.warn('3D chair unavailable:', err)); // the hero stays usable without it
+  };
+  const whenIdle = () => {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 1500 });
+    else window.setTimeout(start, 1500);
+  };
+  if (document.readyState === 'complete') whenIdle();
+  else window.addEventListener('load', whenIdle, { once: true });
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -1291,13 +1320,20 @@ function openProductModal(productId) {
   els.productModal.hidden = false;
   syncBodyLock();
 
-  if (!product3dViewer) {
-    product3dViewer = createProduct3DViewer(els.modalStage);
-  }
   els.modalAngleTabs.forEach((tab) => {
     tab.classList.toggle('is-active', tab.getAttribute('data-modal-angle') === 'front');
   });
-  renderProductModal();
+  renderProductModal(); // shows the product photo until the 3D viewer is ready
+
+  if (!product3dViewer) {
+    loadProduct3DViewer().then((mod) => {
+      if (!mod || product3dViewer || !state.productModalId) return;
+      product3dViewer = mod.createProduct3DViewer(els.modalStage);
+      renderProductModal();
+      const activeTab = els.modalAngleTabs.find((x) => x.classList.contains('is-active'));
+      if (product3dViewer && activeTab) product3dViewer.setAngle(activeTab.getAttribute('data-modal-angle'));
+    });
+  }
 }
 
 function closeProductModal() {
@@ -1971,11 +2007,8 @@ function boot() {
   wireEvents();
   applyLanguage();
 
-  // Initialize Interactive 3D Barber Chair on Hero Right Side
-  chair3dController = initHeroChair3D(els.heroChairStage);
-  if (chair3dController) {
-    chair3dController.setReducedMotion(state.reducedMotion);
-  }
+  // Interactive 3D Barber Chair on the hero's right side: loaded after the first screen (lazy three.js)
+  loadHeroChair();
 
   // Initialize Section-2 Strictly-Vertical Macro 60 FPS background (hidden on Hero!)
   clipperController = initMacroClipper(els.bgCanvas, {
