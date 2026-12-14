@@ -799,9 +799,12 @@ export function initHeroChair3D(container) {
   const AUTO_SPEED = 0.32; // rad/s
   let yaw = 0.56;
   let yawSpeed = AUTO_SPEED;
-  let pitch = 0.05;
+  const REST_PITCH = 0.05;
+  let pitch = REST_PITCH;
+  let pitchTarget = REST_PITCH;
   let dragging = false;
   let lastX = 0;
+  let lastY = 0;
   let lastMoveTime = 0;
   let reducedMotion = Boolean(
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -837,14 +840,24 @@ export function initHeroChair3D(container) {
   container.addEventListener('pointerdown', (e) => {
     dragging = true;
     lastX = e.clientX;
+    lastY = e.clientY;
     lastMoveTime = performance.now();
     container.classList.add('is-dragging');
+    try {
+      container.setPointerCapture(e.pointerId);
+    } catch {
+      /* noop */
+    }
   });
 
   container.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     const now = performance.now();
     const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastY = e.clientY;
+    // Pulling down tips the chair towards you, pulling up tips it back (limited, springs back on release)
+    pitchTarget = THREE.MathUtils.clamp(pitchTarget + dy * 0.006, -0.3, 0.55);
     const dt = Math.max(8, now - lastMoveTime) / 1000;
     lastX = e.clientX;
     lastMoveTime = now;
@@ -858,6 +871,7 @@ export function initHeroChair3D(container) {
     if (!dragging) return;
     dragging = false;
     container.classList.remove('is-dragging');
+    pitchTarget = REST_PITCH;
     // A tap or a held finger leaves no speed: just continue the slow spin
     if (performance.now() - lastMoveTime > 120) yawSpeed = AUTO_SPEED;
   }
@@ -880,6 +894,8 @@ export function initHeroChair3D(container) {
       yaw += yawSpeed * dt;
     }
 
+    // Soft follow while dragging, gentle spring back to rest after release
+    pitch += (pitchTarget - pitch) * (1 - Math.exp((dragging ? -14 : -4) * dt));
     pivot.rotation.y = yaw;
     pivot.rotation.x = pitch;
     if (!reducedMotion) {

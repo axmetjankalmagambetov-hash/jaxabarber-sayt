@@ -482,4 +482,5 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
 - Yorug'lik: haqiqiy 3D studiya (qorong'i xona + yorqin softbokslar) aks sifatida; xrom endi haqiqiy oyna kabi aks ettiradi.
 - Haqiqiy yumshoq soya: kreslo o'ziga va polga soya tushiradi. Teri: 512 px, mayin donador tekstura, rang dog'lari; plastik yaltiroqlik kamaytirildi. Rang ACES o'rniga Neutral (yashil sarg'aymaydi).
 - Aylanish: doim sekin aylanadi, barmoq bilan erkin buriladi, qo'yib yuborilganda sekin aylanishga silliq qaytadi; taymer kutmaydi, to'xtab qolmaydi. Telefonda piksel 1.5x (tezlik uchun).
-- Lokal tekshirildi (390 px, 61 fps kompyuterda). Deploy egasining "ha"sini kutmoqda.
+- Egasi so'rovi bilan: pastga/tepaga tortilganda kreslo egiladi va qo'yib yuborilganda joyiga qaytadi. Shuning uchun kreslo ustidan sahifa aylantirilmaydi (touch-action: none) - sahifa kreslodan tashqaridan suriladi.
+- Lokal tekshirildi (390 px, 61 fps kompyuterda), egasining "ha"si bilan GitHub orqali saytga chiqarildi.
