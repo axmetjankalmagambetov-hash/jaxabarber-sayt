@@ -56,8 +56,10 @@ plain Uzbek (Latin).
 
 ## Owner rules (keep them)
 - Show 2-3 variants before any visual change; never remove content he has seen without asking (sample data stays, tagged).
-- Palette A: black #0a0a0b, red #e5243b / #ff5a6a, white. NO brass / brown / beige, no hazy or dimmed background,
-  no national ornaments. (The review "sample" tag still uses the old brass #c8a26a - change only with his OK.)
+- Palette (owner-approved Obsidian Ice, 2026-12-13; source of truth: `web/obsidian-ice-design/DESIGN_HANDOFF.md`):
+  night graphite #090C12 / #080B10, glass cards #121824 / #101621, ice blue #67C6F8, muted champagne #DEC08F; small
+  accents only (badges, discounts, status): emerald #2DD47E, barber red #E84855, amber #F5A642. No hazy or dimmed
+  background, no national ornaments. The old Fade "Palette A" (black + red, no brass/beige) is history, see below.
 - No logo work (made separately). No Higgsfield spending (no subscription); no purchases or trials without his yes.
 - No invented phone numbers. Last spec: `promptlar/JAXABARBER-FINAL-PROMPT.md` (implemented; its file paths are the OLD
   bot paths, see History). The two earlier specs are in git history.
@@ -79,6 +81,8 @@ profile, facts/rules from data, prices per language, text coverage, frame budget
   text beats), then runs them back and forth behind the content (drift, spring, idle rocking, pointer lean). 12 parts: nav
   + QQ/UZ/RU switch, hero, facts, about bento, services, how booking works, works + lightbox, reviews, rules, hours + Yandex
   map, final call, footer. The first palette (graphite + cream + brass) was REJECTED -> palette A (black + clipper red).
+- Old Fade-site rule (NOT valid for Obsidian Ice since 2026-12-13): "Palette A: black #0a0a0b, red #e5243b / #ff5a6a,
+  white. NO brass / brown / beige ... (The review "sample" tag still uses the old brass #c8a26a - change only with his OK.)"
 - Frames are cut from a REAL 940 px video (the owner's one free Higgsfield "Genjutsu Lite" generation; source = our drawn
   draft + photos of the barber's red-and-gold clipper) by `tools/video_to_frames.py` (dev-only `imageio-ffmpeg`): nlmeans
   denoise -> Lanczos -> CAS sharpen -> s/m/d = 480/1080/1440 px, AVIF + WebP. `tools/render_clipper_frames.py` is the old
