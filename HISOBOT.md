@@ -498,3 +498,15 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
 - Har bosqich o'z raqamini oladi: 0 → 0.2.0 … 8 → 0.8.0, Livops'da haqiqiy mijozlar uchun ochilish → **1.0.0**,
   Click/Payme → 1.1.0. Bot bosqichlari (4, 5) sayt versiyasini o'zgartirmaydi. Jadval: `promptlar/JAXABARBER-BOSQICHLAR.md`.
 - Bundan keyin har bo'lim sarlavhasida versiya yoziladi. Saytning o'zida hech narsa o'zgarmadi.
+
+## 2026-12-14 — 0.1.1 — Tekshiruv (jury) xatolari tuzatildi
+Mustaqil tekshiruv saytga 5.8 ball qo'ydi (`.jury/jaxabarber.vercel.app/scorecard.md`). Tuzatildi:
+- Telefonda mashinka animatsiyasi yengillashdi: kamroq piksel chiziladi, tinch turganda kamroq ishlaydi.
+- Shriftlar saytning o'zidan (woff2): 1,4 MB o'rniga 288 KB, Google'ga so'rov yo'q.
+- Tepa va pastki menyu to'liq to'q; matn menyuga yetmasdan so'nadi.
+- Qizil yorliqlar to'qroq (#C42F3C): oq yozuv aniq o'qiladi.
+- Sarlavhalar orqasida yumshoq soya — mashinka endi sarlavhani yopmaydi (egasi A variantni tanladi).
+- O'z 404 sahifamiz; ulashish kartochkasi (og rasm), Google uchun robots.txt, sitemap, JSON-LD.
+- Ranglar: egasi hozirgisini qoldirdi (ko'k + shampan tugmalar).
+- Qolgan: namuna ma'lumotlar o'rniga Jaxaning haqiqiy ma'lumotlari (8-bosqich).
+

@@ -39,6 +39,7 @@
   --emerald-border: rgba(45, 212, 126, 0.30);
 
   --crimson: #E84855;
+  --crimson-fill: #C42F3C; /* white text on it: 5.4:1 (#E84855 was 3.8:1) */
   --crimson-soft: rgba(232, 72, 85, 0.14);
   --crimson-border: rgba(232, 72, 85, 0.32);
 
@@ -71,7 +72,8 @@
     radial-gradient(48% 46% at 88% 72%, rgba(222, 192, 143, 0.07), transparent 66%);
 
   /* High-opacity smoked obsidian surfaces (60 FPS safe, zero blur lag) */
-  --glass-strong: rgba(13, 18, 28, 0.95);
+  --glass-strong: #0D121C; /* solid: content no longer shows through the header and the tab bar */
+  --chrome-fade: linear-gradient(180deg, #080B10 0%, rgba(8, 11, 16, 0.92) 55%, rgba(8, 11, 16, 0) 100%);
   --glass-card: rgba(15, 21, 32, 0.90);
   --glass-soft: rgba(13, 18, 28, 0.78);
   --glass-border: rgba(148, 163, 184, 0.14);
@@ -114,4 +116,26 @@
   --tint-bg: rgba(232, 72, 85, 0.14);
   --tint-ink: #F46E79;
   --tint-border: rgba(232, 72, 85, 0.30);
+}
+
+/* =========================================================
+   Section headings over the clipper (owner's pick A, 2026-12-14): a soft dark halo keeps
+   the heading readable while the clipper keeps its full brightness elsewhere.
+   ========================================================= */
+.section-head-clean {
+  position: relative;
+  isolation: isolate;
+}
+.section-head-clean::before {
+  content: "";
+  position: absolute;
+  inset: -28px -24px -24px -24px;
+  z-index: -1;
+  border-radius: 40px;
+  background: radial-gradient(ellipse at 30% 50%, rgba(8, 11, 16, 0.94) 0%, rgba(8, 11, 16, 0.78) 45%, rgba(8, 11, 16, 0) 78%);
+  pointer-events: none;
+}
+.section-title,
+.section-subtitle {
+  text-shadow: 0 1px 2px rgba(8, 11, 16, 0.9), 0 0 18px rgba(8, 11, 16, 0.85);
 }

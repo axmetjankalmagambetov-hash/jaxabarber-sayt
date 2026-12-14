@@ -777,7 +777,7 @@
 .bundle-save-pill {
   padding: 2px 7px;
   border-radius: 999px;
-  background-color: var(--crimson);
+  background-color: var(--crimson-fill);
   color: #ffffff;
   font-size: 10.5px;
   font-weight: 800;
@@ -1170,8 +1170,8 @@
 
 .fav-heart-btn.is-fav,
 .modal-fav-btn.is-fav {
-  background-color: var(--danger);
-  border-color: var(--danger);
+  background-color: var(--crimson-fill);
+  border-color: var(--crimson-fill);
   color: #ffffff;
 }
 

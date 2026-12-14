@@ -89,6 +89,8 @@ export function initMacroClipper(canvas, { triggerSelector = '#macro-sections', 
   if (!ctx) return null;
 
   const isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  // 'high' smoothing is a costly filter per drawImage on phone GPUs; 'medium' looks the same at phone sizes.
+  const SMOOTHING = isTouch ? 'medium' : 'high';
   let reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   let W = 1, H = 1, dpr = 1, portrait = false;
@@ -102,6 +104,7 @@ export function initMacroClipper(canvas, { triggerSelector = '#macro-sections', 
   let lastP = 0;
   let scrollVel = 0;
   let dirty = true;
+  let idleSkip = false;
   let rafId = 0;
   let lastTickT = performance.now();
   const bootT = lastTickT;
@@ -117,7 +120,8 @@ export function initMacroClipper(canvas, { triggerSelector = '#macro-sections', 
 
   function resize() {
     const rawDpr = window.devicePixelRatio || 1;
-    dpr = Math.min(2.25, Math.max(rawDpr, isTouch ? 1.5 : 1.75));
+    // Phones: never upscale past the screen, cap at 1.5 (a 2.25x full-screen canvas cost ~4x the pixels per frame).
+    dpr = isTouch ? Math.min(rawDpr, 1.5) : Math.min(2.25, Math.max(rawDpr, 1.75));
     const cw = window.innerWidth || 360;
     const ch = window.innerHeight || 640;
     portrait = ch > cw * 1.05;
@@ -128,7 +132,7 @@ export function initMacroClipper(canvas, { triggerSelector = '#macro-sections', 
       canvas.height = H;
     }
     ctx.imageSmoothingEnabled = true;
-    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = SMOOTHING;
     dirty = true;
   }
 
@@ -374,7 +378,7 @@ export function initMacroClipper(canvas, { triggerSelector = '#macro-sections', 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.imageSmoothingEnabled = true;
-    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = SMOOTHING;
 
     const stageW = portrait ? 960 : 1600;
     const stageH = portrait ? 1520 : 900;
@@ -512,7 +516,10 @@ export function initMacroClipper(canvas, { triggerSelector = '#macro-sections', 
       if (Math.abs(scrollVel) < 0.001) scrollVel = 0;
 
       const isExploded = playhead.p > 0.012 && playhead.p < 0.988 && !reducedMotion;
-      if (dirty || isExploded || Math.abs(scrollVel) > 0.002) {
+      const scrolling = Math.abs(scrollVel) > 0.002;
+      // While the finger rests, the idle sway on phones runs at ~30 fps: it is slow motion, and it frees the CPU.
+      idleSkip = isTouch && isExploded && !scrolling && !dirty ? !idleSkip : false;
+      if ((dirty || isExploded || scrolling) && !idleSkip) {
         dirty = false;
         const t0 = performance.now();
         drawPose(poseForProgress(playhead.p, (nowT - bootT) * 0.001, scrollVel));
