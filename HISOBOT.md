@@ -543,3 +543,8 @@ Egasi telefonda topdi va variantlardan tanladi:
   (tepadagi ikonkalar, ×, savatdagi − / +, yetkazish tanlovi, 3D yorliqlari).
 - Testlar: 22 ta, hammasi yashil (narx kartada qoladi, xabar savat summasini yopmaydi, 44 px — yangi tekshiruvlar).
 - Hali saytga chiqarilmadi (push yo'q).
+
+## 2026-12-14 — 0.2.2 — Xabar ochiq savat ustida qolmaydi
+- Egasi topdi: tepadagi "Sebetke qosıldı" xabari ochiq savatning ustiga chiqib qolardi.
+- Endi savat ochilishi bilan xabar yopiladi (tovar savatda ko'rinib turibdi). Savat yopiq paytda xabar hozirgidek tepada.
+- Testlar: 22 ta, hammasi yashil. Hali saytga chiqarilmadi.

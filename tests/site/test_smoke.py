@@ -178,14 +178,12 @@ def test_product_prices_stay_inside_cards(page_at, width):
     assert out == []
 
 
-def test_toast_does_not_cover_cart_total(page_at):
+def test_toast_does_not_cover_open_cart(page_at):
     p = page_at(390)
     page = p.page
     page.locator("#shop [data-open-product]").first.click()
     page.click("#modal-add-cart-btn")
     page.keyboard.press("Escape")
+    assert page.locator("#toast-stack .toast-item").count() == 1  # the toast still shows outside the cart
     page.click("#cart-btn")
-    toast = page.locator("#toast-stack .toast-item").first.bounding_box()
-    checkout = page.locator("#cart-checkout-btn").bounding_box()
-    assert toast and checkout
-    assert toast["y"] + toast["height"] <= checkout["y"]
+    assert page.locator("#toast-stack .toast-item").count() == 0

@@ -1285,6 +1285,8 @@ function closeDrawer() {
 
 function openCart() {
   setLangDropdown(false);
+  // the open cart shows the item itself: drop "added to cart" toasts so they never sit over the drawer (0.2.2)
+  if (els.toastStack) els.toastStack.replaceChildren();
   state.cartOpen = true;
   els.cartBackdrop.hidden = false;
   els.cartDrawer.hidden = false;

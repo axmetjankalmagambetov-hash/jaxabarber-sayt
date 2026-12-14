@@ -58,7 +58,7 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
 ## Current state
 - Live site: 0.1.1 (`d63e21a`). Stage 0 DONE = 0.2.0 (tag `v0.2.0`). Not pushed yet: push only after his "ha".
 - Stage 0: old Python editor deleted, lazy three.js, 18 site tests (MS Edge), cabinet = "coming soon" (his variant B).
-- 0.2.1 (tag `v0.2.1`, local): his picks - old price on its own line, toast at the top, invisible 44 px tap zones (::after).
+- 0.2.1 (tag `v0.2.1`, local): his picks - old price on its own line, toast at the top, invisible 44 px tap zones (::after). 0.2.2: toasts close when the cart opens.
 - Next: stage 1 (server base), `promptlar/bosqichlar/01-server-asosi.md`, after his "ha".
 - Owner's admin look reference for stage 7: `promptlar/ilhom/admin-geosales-dashboard.md` (remind him when stage 7 starts).
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.
