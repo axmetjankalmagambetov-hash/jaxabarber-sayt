@@ -1,0 +1,91 @@
+import pytest
+from sqlalchemy import update
+from sqlalchemy.exc import IntegrityError
+
+from jaxa_api import models as m
+from jaxa_api.serializers import CATALOG_KEYS, bundle_prices, discount_pct
+
+KEY_MAP = {
+    "salon": "SALON_INFO", "highlights": "HIGHLIGHTS", "masters": "MASTERS", "workCategories": "WORK_CATEGORIES",
+    "works": "PORTFOLIO_WORKS", "bundles": "BUNDLES", "hairTypes": "HAIR_TYPES", "shopCategories": "SHOP_CATEGORIES",
+    "shopCollections": "SHOP_COLLECTIONS", "products": "PRODUCTS", "courses": "COURSES",
+}
+
+
+def _without_service_ids(masters):
+    """The only documented difference: service ids are database ids (the site only uses them as keys)."""
+    return [{**ms, "services": [{k: v for k, v in s.items() if k != "id"} for s in ms["services"]]} for ms in masters]
+
+
+def test_bundle_price_rule():
+    # price = originalPrice x (100 - discount) / 100, rounded DOWN to whole 1 000 so'm
+    assert bundle_prices([(95000, 1), (85000, 1)], 15) == (180000, 153000)
+    assert bundle_prices([(115000, 1), (95000, 1)], 15) == (210000, 178000)  # 178 500 -> 178 000
+    assert bundle_prices([(95000, 1), (85000, 1), (255000, 1)], 15) == (435000, 369000)  # 369 750 -> 369 000
+    assert bundle_prices([(50000, 2)], 0) == (100000, 100000)
+
+
+def test_discount_pct_rule():
+    assert discount_pct(255000, 290000) == 12
+    assert discount_pct(310000, 360000) == 14
+    assert discount_pct(79000, 90000) == 12
+    assert discount_pct(95000, None) is None and discount_pct(100, 90) is None
+
+
+@pytest.mark.db
+async def test_catalog_matches_catalog_js(client, catalog_js):
+    r = await client.get("/api/catalog")
+    assert r.status_code == 200
+    body = r.json()
+    assert set(body) == {*CATALOG_KEYS, "version", "generatedAt"}
+    for key, js_key in KEY_MAP.items():
+        got, want = body[key], catalog_js[js_key]
+        if key == "masters":
+            got, want = _without_service_ids(got), _without_service_ids(want)
+            for ms in body["masters"]:
+                ids = [s["id"] for s in ms["services"]]
+                assert len(ids) == len(set(ids))
+        assert got == want, key
+
+
+@pytest.mark.db
+async def test_inactive_rows_hidden(client, session):
+    await session.execute(update(m.Product).where(m.Product.slug == "carbon-shampoo").values(active=False))
+    await session.execute(update(m.Master).where(m.Master.slug == "azamat").values(active=False))
+    await session.flush()
+    body = (await client.get("/api/catalog")).json()
+    assert "carbon-shampoo" not in [p["id"] for p in body["products"]]
+    assert "azamat" not in [x["id"] for x in body["masters"]]
+    # every bundle with the hidden product is hidden too; a work that pointed to it loses only the tag
+    assert all("carbon-shampoo" not in b["productIds"] for b in body["bundles"])
+    assert [b["id"] for b in body["bundles"]] == []
+    assert next(w for w in body["works"] if w["id"] == "work-classic-cut")["productId"] is None
+
+
+@pytest.mark.db
+async def test_etag_304(client):
+    first = await client.get("/api/catalog")
+    etag = first.headers["etag"]
+    assert first.headers["cache-control"] == "public, max-age=0, s-maxage=60, stale-while-revalidate=300"
+    again = await client.get("/api/catalog", headers={"If-None-Match": etag})
+    assert again.status_code == 304 and again.content == b""
+
+
+@pytest.mark.db
+async def test_mxik_code_check_rejects_16_digits(session):
+    await session.execute(update(m.Product).where(m.Product.slug == "carbon-shampoo").values(mxik_code="1" * 17))
+    await session.flush()
+    with pytest.raises(IntegrityError):
+        async with session.begin_nested():
+            await session.execute(
+                update(m.Product).where(m.Product.slug == "carbon-shampoo").values(mxik_code="1" * 16)
+            )
+
+
+@pytest.mark.db
+async def test_order_number_comes_from_sequence(session):
+    o = m.Order(delivery_method="pickup", subtotal=0, total=0)
+    session.add(o)
+    await session.flush()
+    await session.refresh(o)
+    assert o.number.startswith("JB-") and len(o.number) == 8 and o.payment_method == "cash"

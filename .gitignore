@@ -4,8 +4,11 @@ __pycache__/
 # build output (python build.py <slug>); dist/<slug>/.vercel/ keeps the Vercel project link
 dist/
 
-# local secrets and the hidden editor's local data (preview.py)
-.env.local
+# local secrets (values only in .env, typed by the owner; .env.example holds the NAMES)
+.env
+.env.*
+!.env.example
+# the hidden editor's local data (preview.py)
 ustalar/*/overrides.local.json
 ustalar/*/overrides.local.tmp
 # screenshots of design variants for the owner (not part of the site)

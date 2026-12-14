@@ -1,0 +1,38 @@
+name: server-tests
+
+# Runs the API tests, including the database ones, on GitHub's free runners (a throwaway postgres:16):
+# no Docker needed on the owner's computer. It never deploys anything. A push to a test-* branch runs it
+# without a site deploy (vercel.json turns Vercel off for test-*).
+on:
+  push:
+    branches: [v2-dizayn, master, "test-*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: jaxa
+          POSTGRES_PASSWORD: jaxa
+          POSTGRES_DB: jaxa_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U jaxa" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://jaxa:jaxa@localhost:5432/jaxa_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"  # same as the Livops python preset
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"  # reads web/obsidian-ice-design/data/catalog.js for the seed and the golden test
+      - run: pip install -r server/requirements-dev.txt
+      - run: python -m pytest -q
+        working-directory: server

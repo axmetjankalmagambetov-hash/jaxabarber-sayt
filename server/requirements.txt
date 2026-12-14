@@ -1,0 +1,10 @@
+# API runtime (Livops python preset = Python 3.11). Exact versions: every build installs the same, tested packages.
+fastapi==0.168.0
+uvicorn[standard]==0.57.0
+SQLAlchemy[asyncio]==2.0.57
+asyncpg==0.32.0
+alembic==1.20.1
+pydantic-settings==2.16.2
+boto3==1.43.127   # stage 7 (images in the S3 bucket)
+pillow==13.0.0    # stage 7 (WebP resize)
+httpx==0.29.0     # stage 6 (bot bridge)
