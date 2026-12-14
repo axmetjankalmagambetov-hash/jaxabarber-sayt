@@ -1,0 +1,71 @@
+# Jaxa Barber: ishga tushirishgacha bosqichlar (2026-12-14)
+
+Mijoz loyihani **tasdiqladi**. Bu fayl hozirdan Livops'da (Toshkent) o'z domenida ishga tushishgacha bo'lgan ish tartibini
+beradi. Asos: `JAXABARBER-ISHGA-TUSHIRISH-REJA.md` (qarorlar, arxitektura, narxlar). AI yordamchi alohida loyiha
+(`JAXABARBER-AI-YORDAMCHI.md`) va bu bosqichlarga kirmaydi: bu yerda faqat `/api/health` va o'qish huquqli baza foydalanuvchisi
+qilinadi (1-bosqich).
+
+**Qanday ishlatiladi:** har bosqich uchun yangi Claude Code sessiyasi ochiladi va unga `promptlar/bosqichlar/` dagi
+tegishli fayl beriladi ("shu faylni o'qib, bajar"). Bir vaqtda bitta bosqich. Har bosqich sizning "ha"ingiz bilan boshlanadi.
+Bosqich oxirida: testlar yashil, commit, `HISOBOT.md` da o'zbekcha bo'lim, `CLAUDE.md` da qisqa holat, sizga qisqa xabar.
+Push (saytga chiqarish), xarid va akkaunt ochish faqat sizning aniq "ha"ingiz bilan.
+
+## Rejadan nima o'zgardi (va nega)
+
+| O'zgarish | Sababi |
+|---|---|
+| Rejaning 1-bosqichi ikkiga bo'lindi: **1** (baza + API, ko'zga o'zgarish yo'q) va **2** (sayt API'dan o'qiydi + xavfsizlik) | Birinchi marta Vercel'ga server qo'shish xavfli. Avval server alohida ishlasin, keyin sayt unga ulanadi |
+| **Admin panel 2-bosqichdan 7-bosqichga ko'chdi** | Xodimlar bot orqali kiradi. Bot ko'prigi (5) va kirish (6) tayyor bo'lmasa, admin uchun vaqtinchalik parol qilish kerak bo'lardi: keyin tashlanadigan ish va qo'shimcha xavf |
+| Sharh **qoldirish** 6-bosqichda, sharhni **boshqarish** (javob, yashirish) 7-bosqichda (admin bilan) | Sharhni faqat kirgan mijoz qoldiradi (6); boshqarish admin panelda (7) |
+| Rejaning 7-bosqichi (statistika) 7-bosqichning B qismi bo'ldi | Statistika — admin panelning bir sahifasi |
+| Saytdagi "Yozilish" tugmalarini bot havolalariga ulash 6-bosqichda | Bot tomoni (4) tayyor bo'lgach, saytdagi tugmalar kirish bilan bir sessiyada ulanadi |
+| Buyurtma xabarlari 3-bosqichda **navbatga** yoziladi, 6-bosqichda bot orqali **yuboriladi** | Bot ko'prigi 5-bosqichda paydo bo'ladi; buyurtmalar undan oldin ham bazaga yoziladi |
+| Click/Payme uchun tayyorgarlik (`payments` jadvali, `payment_status`, tovarlarda `mxik_code`) 1-bosqichda | To'lov tizimlari keyin qo'shilganda bazani buzmaslik uchun |
+| Livops'ga faqat katalog ko'chadi, sinov mijozlari ko'chmaydi (9) | Shaxsiy ma'lumotlar qonuni: haqiqiy mijoz ma'lumoti faqat Toshkentda |
+
+Bosqich raqamlari: 4–5 bot loyihasida, 9 — Livops, 10 — Click/Payme (keyin). Rejadagi 4-bo'limning raqamlari bilan
+mos kelmagani faqat 1/2 va admin (endi 7) uchun.
+
+## Bosqichlar jadvali
+
+| # | Bosqich | Maqsad | Qaysi bosqichdan keyin | Sizdan kerak | Tayyorlik belgisi | Prompt | Holat |
+|---|---|---|---|---|---|---|---|
+| 0 | Tayyorgarlik va tozalash | Git va eski fayllar tartibi, sayt uchun avtomatik testlar, 3D kechiktirib yuklanadi, soxta kabinet yashiriladi | — | Git tarmog'i va eski Python fayllari bo'yicha qaror; kabinet varianti tanlash | Testlar yashil, sayt avvalgidek, telefonda birinchi ekran tezroq | `bosqichlar/00-tayyorgarlik.md` | ⏳ |
+| 1 | Server asosi | Supabase Postgres, Python API (FastAPI), barcha jadvallar (to'lovga tayyor), `catalog.js` ma'lumoti bazaga, `/api/health`, o'qish huquqli foydalanuvchi | 0 | Supabase loyihasiga "ha"; kalitlarni `.env`ga o'zingiz yozasiz; DB testlari qayerda ishlashini tanlash | `/api/catalog` bazadan to'liq katalog beradi, sayt o'zgarmagan, testlar yashil | `bosqichlar/01-server-asosi.md` | ⏳ |
+| 2 | Sayt API'ga ulanadi + xavfsizlik | Sayt ma'lumotni API'dan oladi (server o'chsa — oxirgi nusxa), CSP va himoya sarlavhalari, havolalar tekshiruvi, so'rov chegarasi | 1 | Saytga chiqarishga "ha" | Sayt ko'zga o'zgarmagan, bazadagi narx o'zgarsa saytda o'zgaradi, server o'chsa sayt bo'sh qolmaydi | `bosqichlar/02-sayt-apiga-ulanadi.md` | ⏳ |
+| 3 | Do'kon va buyurtmalar | Savat saqlanadi, buyurtma formasi, narx serverda, qoldiq, "Rahmat" sahifasi, kurs arizasi, oferta va maxfiylik sahifalari | 2 | Forma va "Rahmat" ko'rinishini tanlash; oferta/maxfiylik matnini tasdiqlash | Sinov buyurtmasi bazaga tushadi, narxni soxtalab bo'lmaydi (test bilan) | `bosqichlar/03-dokon-buyurtmalar.md` | ⏳ |
+| 4 | (Bot) Yozilish havolalari | Botda Jaxa va haqiqiy ustalar ulanadi, sayt uchun havolalar (`s_<slug>_w`, `s_<slug>_v<id>_w`) tekshiriladi, ularni chiqaradigan skript | 0 (1–3 bilan parallel bo'lishi mumkin, boshqa papka) | Jaxa va ustalar botda "✂️ Ustaman, ulanaman" qiladi, siz `/panel`da tasdiqlaysiz; botga push uchun "ha" | Havola botda kerakli ustani va xizmatni darhol ochadi | `bosqichlar/04-bot-yozilish-havolalari.md` | ⏳ |
+| 5 | (Bot) Sayt ko'prigi | Bot `login_<kod>` ni tasdiqlaydi, 6 xonali kod beradi, saytdan kelgan buyurtma xabarlarini yetkazadi; hammasi imzo bilan | 4 | Botga push uchun "ha"; maxfiy kalitni botga o'zingiz yozasiz | Imzosiz yoki eski so'rov rad etiladi (test bilan), bot testlari yashil | `bosqichlar/05-bot-sayt-koprigi.md` | ⏳ |
+| 6 | Kirish, kabinet, yozilish, sharhlar | Bot orqali kirish (+ 6 xonali kod), haqiqiy kabinet, "Yozilish" tugmalari botga, buyurtma xabarlari Telegram'ga, sharh qoldirish | 3, 4, 5 | Kirish oynasi va kabinet ko'rinishini tanlash; maxfiy kalitni Vercel'ga yozish | Telefonda ham, kompyuterda ham kirish ishlaydi; begona buyurtma ko'rinmaydi (test bilan) | `bosqichlar/06-kirish-kabinet-sharhlar.md` | ⏳ |
+| 7 | Admin panel va statistika | `/admin`: egasi, menejer, usta rollari; tovar, usta, kurs, sozlama, buyurtma, ariza, sharh; rasm yuklash; tarix; statistika | 6 | Admin ko'rinishini tanlash; menejer va ustalar bir marta botdan kiradi | Telefondan tovar qo'shiladi va saytda chiqadi; usta boshqa ustani o'zgartira olmaydi (test bilan) | `bosqichlar/07-admin-panel-statistika.md` | ⏳ |
+| 8 | Sifat, haqiqiy ma'lumot, mijozga ko'rsatish | Jaxaning haqiqiy ma'lumoti, matnlar Tilmoch orqali, SEO, to'liq tekshiruv (telefon, tezlik, xavfsizlik), Jaxaga ko'rsatish | 7 | Jaxadan ma'lumot va rasmlar; qoraqalpoqcha matnni ko'radigan odam | Jaxa loyihani tasdiqlaydi | `bosqichlar/08-sifat-malumot-namoyish.md` | ⏳ |
+| 9 | Livops'ga ko'chish va ishga tushirish | Livops (Toshkent): server, baza, rasm ombori, domen, HTTPS, katalogni ko'chirish, bot manzili, zaxira nusxa | 8 + Jaxaning "ha"si | Har pullik narsaga "ha"; domen tanlash va xarid; DNS yozuvi; kalitlarni o'zingiz yozasiz | Sayt o'z domenida, haqiqiy buyurtma Livops bazasiga tushadi, Telegram'ga xabar keladi | `bosqichlar/09-livops-domen-ishga-tushirish.md` | ⏳ |
+| 10 | Click va Payme (keyin) | Onlayn to'lov: Payme Merchant API, Click SHOP API, cheklar (MXIK) | 9 + Jaxaning shartnomalari | Jaxaning YaTT/MChJ, bank hisobi, Click va Payme shartnomasi, har tovar uchun MXIK kodi | Sandbox testlari o'tadi, bir to'lov ikki marta hisoblanmaydi | `bosqichlar/10-click-payme-keyin.md` | ⏸ keyin |
+
+## Har bosqichda ishlatiladigan skillar (qisqa)
+
+| Bosqich | Skillar |
+|---|---|
+| Hammasi | `superpowers:writing-plans` (bosqich ichidagi reja), `superpowers:test-driven-development`, `superpowers:verification-before-completion` |
+| 0 | `sayt-dizayn` + `design-taste-frontend` (kabinet variantlari), `audit-suite:audit-as-perf-eng` |
+| 1 | `supabase-postgres-best-practices`, `api-and-interface-design`, `security-review` |
+| 2 | `api-and-interface-design`, `security-review` / `claude-security`, `audit-suite:audit-as-frontend-eng` |
+| 3 | `supabase-postgres-best-practices`, `api-and-interface-design`, `sayt-dizayn` + `design-taste-frontend`, `design:ux-copy`, `security-review` |
+| 4 | `api-and-interface-design` (bot loyihasida) |
+| 5 | `api-and-interface-design`, `security-review` / `claude-security`, botning `xavfsizlik-auditor` agenti |
+| 6 | `supabase-postgres-best-practices`, `api-and-interface-design`, `sayt-dizayn` + `design-taste-frontend`, `security-review` / `claude-security` |
+| 7 | `sayt-dizayn` + `design-taste-frontend`, `supabase-postgres-best-practices`, `api-and-interface-design`, `security-review` / `claude-security`, `audit-suite`, `dataviz` |
+| 8 | `audit-suite:full-audit`, `jury`, `searchfit-seo`, `security-review` / `claude-security`, `sayt-dizayn-auditor` agenti, Tilmoch konnektori |
+| 9 | LivOps konnektori, `supabase-postgres-best-practices` (ko'chirish), `oddiy-tushuntir` (DNS ni tushuntirish), `security-review` |
+| 10 | `api-and-interface-design`, `supabase-postgres-best-practices`, `security-review` / `claude-security`; faqat Click va Payme rasmiy hujjatlari |
+
+Prompt yozish uchun skill qidiruvi (2026-12-14, `npx skills find`): 1K+ o'rnatishli ikkitasi topildi
+(`github/awesome-copilot@arize-prompt-optimization`, `davila7/claude-code-templates@senior-prompt-engineer`), lekin ular
+`superpowers:writing-plans` dan ortiq narsa bermaydi. Hech narsa o'rnatilmadi.
+
+## Ochiq savollar (tegishli bosqichda so'raladi)
+- 0: `v2-dizayn` ni `master` ga birlashtiramizmi; eski Python fayllari o'chirilsinmi yoki `arxiv/` ga olinsinmi.
+- 1: DB testlari qayerda ishlaydi: GitHub Actions (botdagidek) yoki kompyuterga Postgres o'rnatish.
+- 6: namuna ustalarning (Dawlet, Azamat) "Yozilish" tugmasi nima qiladi; bosh sahifadagi umumiy "Yozilish" qaysi ustani ochadi.
+- 8: ingliz tili qoladimi (har til admin panelda ham to'ldiriladi).
+- 9: domen nomi va registrator; `jaxabarber.vercel.app` yo'naltiruvchi bo'ladimi yoki namuna bo'lib qoladimi.

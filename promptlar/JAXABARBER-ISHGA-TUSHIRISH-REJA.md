@@ -93,6 +93,10 @@ Xulosa: **Vercel + Supabase = faqat sinov va mijozga ko'rsatish uchun.** Real bu
 
 Har bosqich: **nima qilinadi → sizdan nima kerak → tayyorlik belgisi.** Bir vaqtda bitta bosqich.
 
+> **2026-12-14 yangilanish:** ish tartibi va har bosqich uchun tayyor promptlar endi `JAXABARBER-BOSQICHLAR.md` da
+> (`promptlar/bosqichlar/`). U yerda 1-bosqich ikkiga bo'lingan (1 server, 2 sayt API'ga ulanadi) va admin panel 7-bosqichga
+> ko'chgan (xodimlar bot orqali kiradi, shuning uchun bot ko'prigidan keyin). Pastdagi matn o'zgarmagan.
+
 ### 0-bosqich. Tayyorgarlik va tozalash
 - Git: `v2-dizayn` tarmog'ini `master`'ga birlashtirish (siz tanlaysiz), eski Python fayllarining taqdiri
   (`build.py`, `content.py`, `auth.py`, `sayt_app.py`, `templates`siz endi ishlamaydi) — o'chirish yoki `arxiv/`ga olish. **Sizdan so'raladi.**

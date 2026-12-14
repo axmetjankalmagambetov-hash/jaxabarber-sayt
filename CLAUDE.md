@@ -93,6 +93,8 @@ profile, facts/rules from data, prices per language, text coverage, frame budget
   - Sections & features: Hero (clean for future owner updates), `#why-us` («Nima uchun biz?», 6 concrete advantages, zero reception drinks), `#masters` (clickable master cards -> `#master-modal` with portrait, schedule, specialties, interactive services & clickable work photos), `#works` («Bizning ishlar», 6 Obsidian WebP sample works tagged `ÚLGI`, style/master filters, Shoppable product tag, `#lightbox-modal`), `#shop` (Tier-1 CRO ONLY: Curated Bundles `-15%`, 1-row Hair/Beard Picker, 3-tier filter, inline card stepper, Toast, Cart Free-Delivery Bar `200 000`, Pickup/Delivery toggle, Smart Telegram Checkout), `#delivery`, Footer.
   - NEXT: launch plan (backend, admin, shop, bot login, Livops move, Click/Payme later) in
     `promptlar/JAXABARBER-ISHGA-TUSHIRISH-REJA.md` (2026-12-14); one stage at a time, each after the owner's yes.
+  - Client APPROVED the project (2026-12-14). Stage order + one ready prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`
+    and `promptlar/bosqichlar/00..10-*.md` (4-5 run in the bot repo; 9 = Livops; 10 = Click/Payme later). Next: stage 0.
   - Master Prompts saved in `promptlar/OBSIDIAN-ICE-MASTER-PROMPTS.md`. Deploy only after explicit owner OK.
   - LIVE since 2026-12-14: Vercel project Root Directory = `web/obsidian-ice-design`; a push to GitHub branch `v2-dizayn`
     (repo jaxabarber-sayt) deploys and goes live by itself. CLI `vercel deploy` inside that folder now FAILS (root dir

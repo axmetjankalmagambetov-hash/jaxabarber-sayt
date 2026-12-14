@@ -484,3 +484,10 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
 - Aylanish: doim sekin aylanadi, barmoq bilan erkin buriladi, qo'yib yuborilganda sekin aylanishga silliq qaytadi; taymer kutmaydi, to'xtab qolmaydi. Telefonda piksel 1.5x (tezlik uchun).
 - Egasi so'rovi bilan: pastga/tepaga tortilganda kreslo egiladi va qo'yib yuborilganda joyiga qaytadi. Shuning uchun kreslo ustidan sahifa aylantirilmaydi (touch-action: none) - sahifa kreslodan tashqaridan suriladi.
 - Lokal tekshirildi (390 px, 61 fps kompyuterda), egasining "ha"si bilan GitHub orqali saytga chiqarildi.
+
+## 2026-12-14 — Ishga tushirishgacha bosqichlar va promptlar yozildi
+- Mijoz loyihani tasdiqladi. Ish tartibi: `promptlar/JAXABARBER-BOSQICHLAR.md` (jadval: bosqich, maqsad, sizdan nima kerak, tayyorlik belgisi).
+- Har bosqich uchun tayyor prompt: `promptlar/bosqichlar/00-...` dan `10-...` gacha (11 ta). Har biri alohida sessiyaga beriladi.
+- O'zgarishlar: 1-bosqich ikkiga bo'lindi (server / sayt serverga ulanadi); admin panel 7-bosqichga ko'chdi (xodimlar bot orqali kiradi);
+  4–5 bot papkasida; 9 — Livops va domen; 10 — Click/Payme (keyin).
+- Faqat hujjat. Kod yozilmadi, saytga hech narsa chiqmadi, hech narsa sotib olinmadi.
