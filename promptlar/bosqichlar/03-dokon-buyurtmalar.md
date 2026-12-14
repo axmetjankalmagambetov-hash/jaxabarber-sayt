@@ -135,14 +135,14 @@ inputs ≥ 16 px font (no iOS zoom), taps ≥ 44 px, `inputmode="tel"` and `auto
 - **Personal-data law:** test site shows the test notice; real customers only on Livops (stage 9).
 - **Site look:** Obsidian Ice; no `backdrop-filter`; no CSS uppercase (`CAPS()`); qq default; 4 languages; 2026 Uzbek alphabet.
 - **One session per folder;** **Git:** branch `bosqich/03-dokon-buyurtmalar`; fast-forward locally; push only after "ha".
-- **Version:** this stage releases site version **1.4.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `1.4.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 1.4.0 — ...`), and tag the final commit `git tag -a v1.4.0 -m "..."`. A later small fix to this stage is `1.4.1`, `1.4.2`... Tags stay local; push only after the owner's "ha".
+- **Version:** this stage releases site version **0.5.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `0.5.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 0.5.0 — ...`), and tag the final commit `git tag -a v0.5.0 -m "..."`. A later small fix to this stage is `0.5.1`, `0.5.2`... Tags stay local; push only after the owner's "ha".
 
 ## What the owner must provide
 Picks for the form/"Rahmat" variants and the test notice; the delivery fee (or "keyin"); real facts for the legal pages and
 approval of their text; "ha" to push.
 
 ## Definition of done
-`VERSION` = `1.4.0` and tag `v1.4.0` on the final commit; A test order on the test site lands in the DB with correct server totals, stock reserved, cash payment row and outbox row;
+`VERSION` = `0.5.0` and tag `v0.5.0` on the final commit; A test order on the test site lands in the DB with correct server totals, stock reserved, cash payment row and outbox row;
 the price-tampering, stock-race and idempotency tests pass; course leads stored; legal pages linked (noindex until approved);
 phone checks passed; all tests green; commit; `HISOBOT.md` `## 2026-MM-DD — 3-bosqich: do'kon va buyurtmalar`;
 `CLAUDE.md` status; stage 3 ✅ in the overview.

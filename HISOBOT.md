@@ -492,9 +492,9 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
   4–5 bot papkasida; 9 — Livops va domen; 10 — Click/Payme (keyin).
 - Faqat hujjat. Kod yozilmadi, saytga hech narsa chiqmadi, hech narsa sotib olinmadi.
 
-## 2026-12-14 — Versiya raqamlari (1.0.0)
-- Saytga versiya raqamlari kiritildi: **katta o'zgarish . yangi imkoniyat . kichik tuzatish** (masalan 1.0.1).
-- Hozirgi jonli sayt = **1.0.0** (`VERSION` fayli, git belgisi `v1.0.0`).
-- Har bosqich o'z raqamini oladi: 0 → 1.1.0 … 8 → 1.7.0, Livops'da ishga tushish → **2.0.0**, Click/Payme → 2.1.0.
-  Bot bosqichlari (4, 5) sayt versiyasini o'zgartirmaydi. Jadval: `promptlar/JAXABARBER-BOSQICHLAR.md`.
+## 2026-12-14 — Versiya raqamlari (0.1.0)
+- Saytga versiya raqamlari kiritildi: **katta o'zgarish . yangi imkoniyat . kichik tuzatish** (masalan 0.5.1).
+- 0.x.x = loyiha hali qurilmoqda. Hozirgi jonli sayt = **0.1.0** (`VERSION` fayli, git belgisi `v0.1.0`).
+- Har bosqich o'z raqamini oladi: 0 → 0.2.0 … 8 → 0.8.0, Livops'da haqiqiy mijozlar uchun ochilish → **1.0.0**,
+  Click/Payme → 1.1.0. Bot bosqichlari (4, 5) sayt versiyasini o'zgartirmaydi. Jadval: `promptlar/JAXABARBER-BOSQICHLAR.md`.
 - Bundan keyin har bo'lim sarlavhasida versiya yoziladi. Saytning o'zida hech narsa o'zgarmadi.

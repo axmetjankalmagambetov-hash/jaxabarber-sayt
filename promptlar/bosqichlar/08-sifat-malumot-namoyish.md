@@ -106,14 +106,14 @@ the 390 px set go to the owner.
 - **Personal-data law:** test data only until Livops.
 - **Site look:** Obsidian Ice; no `backdrop-filter`; no CSS uppercase (`CAPS()`); qq default; 4 languages; 2026 Uzbek alphabet.
 - **One session per folder;** **Git:** branch `bosqich/08-sifat-malumot-namoyish`; fast-forward locally; push only after "ha".
-- **Version:** this stage releases site version **1.7.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `1.7.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 1.7.0 — ...`), and tag the final commit `git tag -a v1.7.0 -m "..."`. A later small fix to this stage is `1.7.1`, `1.7.2`... Tags stay local; push only after the owner's "ha".
+- **Version:** this stage releases site version **0.8.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `0.8.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 0.8.0 — ...`), and tag the final commit `git tag -a v0.8.0 -m "..."`. A later small fix to this stage is `0.8.1`, `0.8.2`... Tags stay local; push only after the owner's "ha".
 
 ## What the owner must provide
 Jaxa's real data and photos (with consent), sample-content decisions, the Karakalpak reviewer, answers to the open
 questions (English stays? delivery fee?), "ha" for pushes, Jaxa's feedback after the demo.
 
 ## Definition of done
-`VERSION` = `1.7.0` and tag `v1.7.0` on the final commit; Real data in; texts proofread (Tilmoch report + native qq check noted); SEO tests green; audits done and confirmed findings
+`VERSION` = `0.8.0` and tag `v0.8.0` on the final commit; Real data in; texts proofread (Tilmoch report + native qq check noted); SEO tests green; audits done and confirmed findings
 fixed; Lighthouse targets met or the gap explained; launch checklist written; **Jaxa approved** (owner's words quoted in
 `HISOBOT.md`); commit; `HISOBOT.md` `## 2026-MM-DD — 8-bosqich: sifat va namoyish`; `CLAUDE.md` status; stage 8 ✅.
 

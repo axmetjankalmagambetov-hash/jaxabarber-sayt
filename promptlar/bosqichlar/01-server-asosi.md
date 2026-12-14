@@ -184,14 +184,14 @@ No visible change in this stage: run the stage-0 Playwright suite at 360/390/412
 - **Personal-data law:** Supabase/Vercel hold sample and test data only; real customers only on Livops (stage 9).
 - **One session per folder;** never edit the bot repo here.
 - **Git:** local branch `bosqich/01-server-asosi` from `v2-dizayn`; fast-forward locally at the end; no push without "ha".
-- **Version:** this stage releases site version **1.2.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `1.2.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 1.2.0 — ...`), and tag the final commit `git tag -a v1.2.0 -m "..."`. A later small fix to this stage is `1.2.1`, `1.2.2`... Tags stay local; push only after the owner's "ha".
+- **Version:** this stage releases site version **0.3.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `0.3.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 0.3.0 — ...`), and tag the final commit `git tag -a v0.3.0 -m "..."`. A later small fix to this stage is `0.3.1`, `0.3.2`... Tags stay local; push only after the owner's "ha".
 
 ## What the owner must provide
 "ha" for the Supabase project; the `.env` values (he copies them from the Supabase dashboard); his choice for DB tests and
 Vercel wiring; the read-only user's password (he sets it himself).
 
 ## Definition of done
-`VERSION` = `1.2.0` and tag `v1.2.0` on the final commit; Migrations apply and roll back; seed idempotent; `/api/health` and `/api/catalog` work locally and against Supabase;
+`VERSION` = `0.3.0` and tag `v0.3.0` on the final commit; Migrations apply and roll back; seed idempotent; `/api/health` and `/api/catalog` work locally and against Supabase;
 catalog golden test green; read-only role proven; all tests green (unit locally, DB tests where he chose); site unchanged;
 commit; `HISOBOT.md` section `## 2026-MM-DD — 1-bosqich: server asosi`; `CLAUDE.md` "Current state" + run commands;
 stage 1 ✅ in `JAXABARBER-BOSQICHLAR.md`.

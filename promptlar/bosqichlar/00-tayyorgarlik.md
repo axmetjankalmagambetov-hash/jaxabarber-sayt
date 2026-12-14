@@ -116,7 +116,7 @@ No secrets involved. Do not add any third-party script. Keep `escapeHtml()` usag
 - **One session per folder;** bot work only in the bot repo's own session.
 - **Git:** local branch `bosqich/00-tayyorgarlik` from `v2-dizayn`; at the end fast-forward `v2-dizayn` locally; no push
   without his "ha".
-- **Version:** this stage releases site version **1.1.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `1.1.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 1.1.0 — ...`), and tag the final commit `git tag -a v1.1.0 -m "..."`. A later small fix to this stage is `1.1.1`, `1.1.2`... Tags stay local; push only after the owner's "ha".
+- **Version:** this stage releases site version **0.2.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `0.2.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 0.2.0 — ...`), and tag the final commit `git tag -a v0.2.0 -m "..."`. A later small fix to this stage is `0.2.1`, `0.2.2`... Tags stay local; push only after the owner's "ha".
 
 ## Phone checks
 At 360, 390 and 412 px (Playwright + built-in browser pane): no horizontal overflow, 0 console errors, taps ≥ 44 px,
@@ -127,7 +127,7 @@ The two decisions of Task 1; the cabinet variant pick (Task 6); "ha" to download
 "ha" to push if he wants the cabinet change live now.
 
 ## Definition of done
-`VERSION` = `1.1.0` and tag `v1.1.0` on the final commit; - Old files handled as he chose; `CLAUDE.md` ≤ 80 lines; `docs/HISTORY-FADE.md` holds the moved notes.
+`VERSION` = `0.2.0` and tag `v0.2.0` on the final commit; - Old files handled as he chose; `CLAUDE.md` ≤ 80 lines; `docs/HISTORY-FADE.md` holds the moved notes.
 - `pytest -q` green including `tests/site/` (list the test count in the report).
 - three.js is not requested before the page `load` event; the before/after numbers are in `HISOBOT.md`.
 - No plaintext passwords anywhere in code or `localStorage`; cabinet shows the chosen variant.

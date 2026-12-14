@@ -105,14 +105,14 @@ only for the providers' official hosts).
 - **Security:** server-side amounts; URL checks; escaping; CSP; no personal data in logs; integer so'm (tiyin only at the
   Payme boundary); UTC.
 - **One session per folder;** **Git:** branch `bosqich/10-click-payme`; push only after "ha".
-- **Version:** this stage releases site version **2.1.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `2.1.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 2.1.0 — ...`), and tag the final commit `git tag -a v2.1.0 -m "..."`. A later small fix to this stage is `2.1.1`, `2.1.2`... Tags stay local; push only after the owner's "ha".
+- **Version:** this stage releases site version **1.1.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `1.1.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 1.1.0 — ...`), and tag the final commit `git tag -a v1.1.0 -m "..."`. A later small fix to this stage is `1.1.1`, `1.1.2`... Tags stay local; push only after the owner's "ha".
 
 ## What the owner must provide
 Jaxa's contracts, sandbox and production credentials (typed by him), MXIK/package/VAT data for every product, variant pick,
 "ha" for enabling payments.
 
 ## Definition of done
-`VERSION` = `2.1.0` and tag `v2.1.0` on the final commit; Both sandboxes passed; idempotency/amount/auth tests green; a small real payment and refund done by the owner after his
+`VERSION` = `1.1.0` and tag `v1.1.0` on the final commit; Both sandboxes passed; idempotency/amount/auth tests green; a small real payment and refund done by the owner after his
 "ha"; reconciliation matches the providers' cabinets for that day; commit; `HISOBOT.md`
 `## 2026-MM-DD — 10-bosqich: Click va Payme`; `CLAUDE.md` status; stage 10 ✅.
 

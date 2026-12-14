@@ -95,9 +95,10 @@ profile, facts/rules from data, prices per language, text coverage, frame budget
     `promptlar/JAXABARBER-ISHGA-TUSHIRISH-REJA.md` (2026-12-14); one stage at a time, each after the owner's yes.
   - Client APPROVED the project (2026-12-14). Stage order + one ready prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`
     and `promptlar/bosqichlar/00..10-*.md` (4-5 run in the bot repo; 9 = Livops; 10 = Click/Payme later). Next: stage 0.
-  - Versions (owner's choice, 2026-12-14): `VERSION` file + local annotated tags `vX.Y.Z` (MAJOR.MINOR.PATCH). Live site
-    = 1.0.0 (tag on `6bc60fd`); each site stage bumps MINOR (table in `promptlar/JAXABARBER-BOSQICHLAR.md`), bot stages none,
-    Livops launch = 2.0.0, fixes bump PATCH. Version goes into the `HISOBOT.md` heading.
+  - Versions (owner's choice, 2026-12-14): `VERSION` file + local annotated tags `vX.Y.Z` (MAJOR.MINOR.PATCH). 0.x = still
+    being built: live site = 0.1.0 (tag on `6bc60fd`); each site stage bumps MINOR (0.2.0 .. 0.8.0, table in
+    `promptlar/JAXABARBER-BOSQICHLAR.md`), bot stages none, Livops launch for real customers = 1.0.0, Click/Payme = 1.1.0,
+    fixes bump PATCH. Version goes into the `HISOBOT.md` heading.
   - Master Prompts saved in `promptlar/OBSIDIAN-ICE-MASTER-PROMPTS.md`. Deploy only after explicit owner OK.
   - LIVE since 2026-12-14: Vercel project Root Directory = `web/obsidian-ice-design`; a push to GitHub branch `v2-dizayn`
     (repo jaxabarber-sayt) deploys and goes live by itself. CLI `vercel deploy` inside that folder now FAILS (root dir
