@@ -1671,6 +1671,24 @@
   gap: 8px;
 }
 
+/* Cabinet "coming soon" note (until stage 6: sign in with Telegram) */
+.account-soon {
+  align-items: flex-start;
+  padding-top: 20px;
+}
+
+.account-soon-title {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.account-soon-text {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
 /* ---------- 9. Refined Master Profile Modal (#master-modal) ---------- */
 .master-modal-card {
   width: min(680px, 100%);

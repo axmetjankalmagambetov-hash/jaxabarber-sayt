@@ -715,7 +715,7 @@
     </div>
   </aside>
 
-  <!-- Account / Personal Cabinet Modal (Login, Registration, Profile View) -->
+  <!-- Account / Personal Cabinet Modal ("coming soon" until stage 6) -->
   <div id="account-modal-backdrop" class="overlay-backdrop" hidden></div>
   <div id="account-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" hidden>
     <div class="modal-card account-modal-card">
@@ -726,83 +726,18 @@
         </button>
       </div>
 
-      <!-- Auth View (when signed out) -->
-      <div id="account-auth-view" class="account-modal-body">
-        <div class="auth-tabs" role="tablist">
-          <button type="button" class="auth-tab is-active" data-auth-tab="login" id="auth-tab-login" role="tab" aria-selected="true">Kiriw</button>
-          <button type="button" class="auth-tab" data-auth-tab="register" id="auth-tab-register" role="tab" aria-selected="false">Registraciya</button>
-        </div>
-
-        <p id="auth-error-msg" class="auth-error-msg" hidden role="alert"></p>
-
-        <form id="auth-login-form" class="auth-form" novalidate>
-          <div class="auth-field">
-            <label for="login-identifier" id="lbl-login-id">Login yamasa telefon</label>
-            <input id="login-identifier" type="text" autocomplete="username" placeholder="username yamasa +998..." required />
-          </div>
-          <div class="auth-field">
-            <label for="login-password" id="lbl-login-pass">Parol</label>
-            <input id="login-password" type="password" autocomplete="current-password" placeholder="Keminde 4 belgiden" required />
-          </div>
-          <button type="submit" id="btn-login-submit" class="pill-cta pill-cta-primary pill-cta-full">Kabinetke kiriw</button>
-        </form>
-
-        <form id="auth-register-form" class="auth-form" hidden novalidate>
-          <div class="auth-field">
-            <label for="reg-name" id="lbl-reg-name">Atıńız</label>
-            <input id="reg-name" type="text" autocomplete="name" placeholder="Mısalı: Alisher" required />
-          </div>
-          <div class="auth-field">
-            <label for="reg-identifier" id="lbl-reg-id">Login yamasa telefon</label>
-            <input id="reg-identifier" type="text" autocomplete="username" placeholder="username yamasa +998..." required />
-          </div>
-          <div class="auth-field">
-            <label for="reg-password" id="lbl-reg-pass">Parol</label>
-            <input id="reg-password" type="password" autocomplete="new-password" placeholder="Keminde 4 belgiden" required />
-          </div>
-          <div class="auth-field">
-            <label for="reg-confirm" id="lbl-reg-confirm">Paroldi tastıyıqlań</label>
-            <input id="reg-confirm" type="password" autocomplete="new-password" placeholder="Paroldi qaytalań" required />
-          </div>
-          <button type="submit" id="btn-register-submit" class="pill-cta pill-cta-secondary pill-cta-full">Dizimnen ótiw</button>
-        </form>
-      </div>
-
-      <!-- Profile View (when signed in) -->
-      <div id="account-profile-view" class="account-modal-body" hidden>
-        <div class="profile-hero-row">
-          <div id="profile-avatar-circle" class="profile-avatar-circle">A</div>
-          <div>
-            <strong id="profile-user-name" class="profile-user-name">User</strong>
-            <span id="profile-user-login" class="profile-user-login">@user</span>
-            <small id="profile-user-sub" class="profile-user-sub">Jaxa Barber klient kabineti</small>
-          </div>
-        </div>
-
-        <div class="profile-stats-grid">
-          <div class="profile-stat-box">
-            <span id="profile-fav-label" class="spec-label">Sevimli ónimler</span>
-            <strong id="profile-fav-val" class="tabular-num">0</strong>
-          </div>
-          <div class="profile-stat-box">
-            <span id="profile-cart-label" class="spec-label">Sebettegi ónimler</span>
-            <strong id="profile-cart-val" class="tabular-num">0</strong>
-          </div>
-        </div>
-
-        <div class="profile-actions-col">
-          <button type="button" id="profile-open-cart" class="pill-cta pill-cta-primary pill-cta-full">Sebetti ashıw</button>
-          <a
-            id="profile-book-tg"
-            class="pill-cta pill-cta-secondary pill-cta-full"
-            href="https://t.me/jaxa_barber"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Telegram arqalı jazılıw
-          </a>
-          <button type="button" id="btn-logout" class="pill-cta pill-cta-ghost pill-cta-full">Shıǵıw</button>
-        </div>
+      <!-- Until stage 6 (sign in with Telegram): a "coming soon" note, no login form, nothing stored -->
+      <div id="account-soon-view" class="account-modal-body account-soon">
+        <span id="account-soon-badge" class="sample-badge">JAQÍNDA</span>
+        <strong id="account-soon-title" class="account-soon-title">Jaqında: Telegram arqalı kiriw</strong>
+        <p id="account-soon-text" class="account-soon-text">Kabinet tez arada iske túsedi. Házirshe jazılıw hám buyırtpa Telegram arqalı islenedi.</p>
+        <a
+          id="account-book-tg"
+          class="pill-cta pill-cta-primary pill-cta-full"
+          href="https://t.me/jaxa_barber"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Telegram arqalı jazılıw</a>
       </div>
     </div>
   </div>

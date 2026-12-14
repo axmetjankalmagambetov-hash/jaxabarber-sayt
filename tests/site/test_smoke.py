@@ -154,9 +154,10 @@ def test_no_password_storage(page_at):
         "localStorage.setItem('jaxa_barber_session_v1', '{\"name\":\"a\",\"login\":\"a\"}');"
     )
     page.reload(wait_until="load")
-    if page.locator("#header-account-btn").is_visible():
-        page.click("#header-account-btn")
-        page.keyboard.press("Escape")
+    page.click("#header-account-btn")  # owner's pick (variant B): the button stays, the modal says "coming soon"
+    assert page.locator("#account-soon-view").is_visible()
+    assert page.text_content("#account-soon-badge") == "JAQÍNDA"
+    page.keyboard.press("Escape")
     store = json.loads(page.evaluate("JSON.stringify(Object.assign({}, localStorage))"))
     assert not [k for k in store if "users" in k or "session" in k]
     assert not [v for v in store.values() if "password" in v.lower() or "parol" in v.lower()]

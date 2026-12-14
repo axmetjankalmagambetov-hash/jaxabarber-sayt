@@ -48,8 +48,8 @@ const DELIVERY_ICONS = [
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
 ];
 
-const STORAGE_USERS_KEY = 'jaxa_barber_users_v1';
-const STORAGE_SESSION_KEY = 'jaxa_barber_session_v1';
+// The old fake cabinet kept accounts with plaintext passwords in these keys: wiped on every boot (stage 0).
+const OLD_ACCOUNT_KEYS = ['jaxa_barber_users_v1', 'jaxa_barber_session_v1'];
 
 const state = {
   lang: 'qq',
@@ -58,8 +58,6 @@ const state = {
   drawerOpen: false,
   cartOpen: false,
   accountOpen: false,
-  authTab: 'login',
-  currentUser: null, // { name, login }
   filterDrawerOpen: false,
   productModalId: null,
   bundleModalId: null,
@@ -142,7 +140,6 @@ const els = {
   navCartLabel: $('nav-cart-label'),
   cartCountBadges: Array.from(document.querySelectorAll('[data-cart-count]')),
   headerAccountBtn: $('header-account-btn'),
-  accountBtnAvatar: $('account-btn-avatar'),
   navAccountLabel: $('nav-account-label'),
   allLangBtns: Array.from(document.querySelectorAll('[data-lang-btn]')),
   // Hero
@@ -270,39 +267,10 @@ const els = {
   accountModal: $('account-modal'),
   accountModalTitle: $('account-modal-title'),
   accountModalClose: $('account-modal-close'),
-  accountAuthView: $('account-auth-view'),
-  accountProfileView: $('account-profile-view'),
-  authTabs: Array.from(document.querySelectorAll('[data-auth-tab]')),
-  authTabLogin: $('auth-tab-login'),
-  authTabRegister: $('auth-tab-register'),
-  authErrorMsg: $('auth-error-msg'),
-  authLoginForm: $('auth-login-form'),
-  authRegisterForm: $('auth-register-form'),
-  lblLoginId: $('lbl-login-id'),
-  loginIdentifier: $('login-identifier'),
-  lblLoginPass: $('lbl-login-pass'),
-  loginPassword: $('login-password'),
-  btnLoginSubmit: $('btn-login-submit'),
-  lblRegName: $('lbl-reg-name'),
-  regName: $('reg-name'),
-  lblRegId: $('lbl-reg-id'),
-  regIdentifier: $('reg-identifier'),
-  lblRegPass: $('lbl-reg-pass'),
-  regPassword: $('reg-password'),
-  lblRegConfirm: $('lbl-reg-confirm'),
-  regConfirm: $('reg-confirm'),
-  btnRegisterSubmit: $('btn-register-submit'),
-  profileAvatarCircle: $('profile-avatar-circle'),
-  profileUserName: $('profile-user-name'),
-  profileUserLogin: $('profile-user-login'),
-  profileUserSub: $('profile-user-sub'),
-  profileFavLabel: $('profile-fav-label'),
-  profileFavVal: $('profile-fav-val'),
-  profileCartLabel: $('profile-cart-label'),
-  profileCartVal: $('profile-cart-val'),
-  profileOpenCart: $('profile-open-cart'),
-  profileBookTg: $('profile-book-tg'),
-  btnLogout: $('btn-logout'),
+  accountSoonBadge: $('account-soon-badge'),
+  accountSoonTitle: $('account-soon-title'),
+  accountSoonText: $('account-soon-text'),
+  accountBookTg: $('account-book-tg'),
   // Master Profile Modal
   masterModalBackdrop: $('master-modal-backdrop'),
   masterModal: $('master-modal'),
@@ -458,124 +426,29 @@ function setLangDropdown(open) {
   els.langDropdownMenu.hidden = !state.langDropdownOpen;
 }
 
-/* ---------- Local Account Auth (Login / Registration / Cabinet) ---------- */
-function loadUsers() {
+/* ---------- Cabinet: "coming soon" until stage 6 (sign in with Telegram) ---------- */
+function wipeOldAccounts() {
   try {
-    const raw = localStorage.getItem(STORAGE_USERS_KEY);
-    return raw ? JSON.parse(raw) : [];
+    OLD_ACCOUNT_KEYS.forEach((k) => localStorage.removeItem(k));
   } catch {
-    return [];
-  }
-}
-
-function saveUsers(users) {
-  try {
-    localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
-  } catch {
-    /* noop */
-  }
-}
-
-function loadSession() {
-  try {
-    const raw = localStorage.getItem(STORAGE_SESSION_KEY);
-    state.currentUser = raw ? JSON.parse(raw) : null;
-  } catch {
-    state.currentUser = null;
-  }
-}
-
-function saveSession(user) {
-  state.currentUser = user;
-  try {
-    if (user) localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(user));
-    else localStorage.removeItem(STORAGE_SESSION_KEY);
-  } catch {
-    /* noop */
+    /* storage unavailable: nothing was stored either */
   }
 }
 
 function renderAccountHeaderUI() {
   const s = t();
-  if (state.currentUser) {
-    const initial = (state.currentUser.name || state.currentUser.login || 'U').trim().charAt(0).toUpperCase();
-    els.headerAccountBtn.classList.add('is-logged-in');
-    els.accountBtnAvatar.textContent = initial;
-    els.navAccountLabel.textContent = state.currentUser.name || state.currentUser.login;
-    els.drawerAccountText.textContent = state.currentUser.name || s.drawer.accountBtn;
-  } else {
-    els.headerAccountBtn.classList.remove('is-logged-in');
-    els.accountBtnAvatar.innerHTML =
-      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
-    els.navAccountLabel.textContent = s.nav.account;
-    els.drawerAccountText.textContent = s.drawer.accountBtn;
-  }
-}
-
-function showAuthError(msg) {
-  if (!msg) {
-    els.authErrorMsg.hidden = true;
-    els.authErrorMsg.textContent = '';
-  } else {
-    els.authErrorMsg.hidden = false;
-    els.authErrorMsg.textContent = msg;
-  }
-}
-
-function setAuthTab(tab) {
-  state.authTab = tab;
-  showAuthError('');
-  els.authTabs.forEach((b) => {
-    const active = b.getAttribute('data-auth-tab') === tab;
-    b.classList.toggle('is-active', active);
-    b.setAttribute('aria-selected', active ? 'true' : 'false');
-  });
-  els.authLoginForm.hidden = tab !== 'login';
-  els.authRegisterForm.hidden = tab !== 'register';
+  els.navAccountLabel.textContent = s.nav.account;
+  els.drawerAccountText.textContent = s.drawer.accountBtn;
 }
 
 function renderAccountModal() {
   const s = t();
   els.accountModalTitle.textContent = s.account.title;
-  els.authTabLogin.textContent = s.account.tabLogin;
-  els.authTabRegister.textContent = s.account.tabRegister;
-  els.lblLoginId.textContent = s.account.loginLabel;
-  els.loginIdentifier.placeholder = s.account.loginPlaceholder;
-  els.lblLoginPass.textContent = s.account.passwordLabel;
-  els.loginPassword.placeholder = s.account.passwordPlaceholder;
-  els.btnLoginSubmit.textContent = s.account.loginSubmit;
-
-  els.lblRegName.textContent = s.account.nameLabel;
-  els.regName.placeholder = s.account.namePlaceholder;
-  els.lblRegId.textContent = s.account.loginLabel;
-  els.regIdentifier.placeholder = s.account.loginPlaceholder;
-  els.lblRegPass.textContent = s.account.passwordLabel;
-  els.regPassword.placeholder = s.account.passwordPlaceholder;
-  els.lblRegConfirm.textContent = s.account.confirmLabel;
-  els.regConfirm.placeholder = s.account.confirmPlaceholder;
-  els.btnRegisterSubmit.textContent = s.account.registerSubmit;
-
-  els.profileUserSub.textContent = s.account.loggedInSub;
-  els.profileFavLabel.textContent = s.account.savedCountLabel;
-  els.profileCartLabel.textContent = s.account.cartCountLabel;
-  els.profileOpenCart.textContent = s.account.openCartBtn;
-  els.profileBookTg.textContent = s.account.bookQuickBtn;
-  els.btnLogout.textContent = s.account.logoutBtn;
-
-  if (state.currentUser) {
-    els.accountAuthView.hidden = true;
-    els.accountProfileView.hidden = false;
-    const init = (state.currentUser.name || 'U').trim().charAt(0).toUpperCase();
-    els.profileAvatarCircle.textContent = init;
-    els.profileUserName.textContent = state.currentUser.name;
-    els.profileUserLogin.textContent = state.currentUser.login;
-    els.profileFavVal.textContent = String(state.favorites.size);
-    els.profileCartVal.textContent = String(state.cart.reduce((sum, i) => sum + i.qty, 0));
-  } else {
-    els.accountAuthView.hidden = false;
-    els.accountProfileView.hidden = true;
-    setAuthTab(state.authTab);
-  }
+  els.accountSoonBadge.textContent = s.account.soonBadge;
+  els.accountSoonTitle.textContent = s.account.soonTitle;
+  els.accountSoonText.textContent = s.account.soonText;
+  els.accountBookTg.textContent = s.account.bookQuickBtn;
+  els.accountBookTg.href = SALON_INFO.bookingUrl;
 }
 
 function openAccountModal() {
@@ -1435,7 +1308,6 @@ function handleTelegramCheckout() {
   const methodLabel = state.deliveryMethod === 'pickup' ? s.cart.methodPickup : s.cart.methodDelivery;
   const lines = [
     `Jaxa Barber — ${s.cart.title}:`,
-    ...(state.currentUser ? [`Klient: ${state.currentUser.name} (${state.currentUser.login})`] : []),
     ...state.cart.map((entry, idx) => {
       const info = getCartItemInfo(entry);
       return `${idx + 1}. ${info.title} × ${entry.qty} = ${formatPrice(info.price * entry.qty, s.meta.currency)}`;
@@ -1634,76 +1506,6 @@ function wireEvents() {
   els.headerAccountBtn.addEventListener('click', openAccountModal);
   els.accountModalClose.addEventListener('click', closeAccountModal);
   els.accountModalBackdrop.addEventListener('click', closeAccountModal);
-  els.authTabs.forEach((tab) => {
-    tab.addEventListener('click', () => setAuthTab(tab.getAttribute('data-auth-tab')));
-  });
-
-  els.authLoginForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const s = t();
-    const login = els.loginIdentifier.value.trim();
-    const pass = els.loginPassword.value;
-    if (!login || !pass) {
-      showAuthError(s.account.errEmpty);
-      return;
-    }
-    const users = loadUsers();
-    const found = users.find((u) => u.login.toLowerCase() === login.toLowerCase() && u.password === pass);
-    if (!found) {
-      showAuthError(s.account.errNotFound);
-      return;
-    }
-    saveSession({ name: found.name, login: found.login });
-    els.authLoginForm.reset();
-    renderAccountHeaderUI();
-    renderAccountModal();
-    showToast(s.account.okLogin);
-  });
-
-  els.authRegisterForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const s = t();
-    const name = els.regName.value.trim();
-    const login = els.regIdentifier.value.trim();
-    const pass = els.regPassword.value;
-    const confirm = els.regConfirm.value;
-    if (!name || !login || !pass || !confirm) {
-      showAuthError(s.account.errEmpty);
-      return;
-    }
-    if (pass.length < 4) {
-      showAuthError(s.account.errShortPass);
-      return;
-    }
-    if (pass !== confirm) {
-      showAuthError(s.account.errMismatch);
-      return;
-    }
-    const users = loadUsers();
-    if (users.some((u) => u.login.toLowerCase() === login.toLowerCase())) {
-      showAuthError(s.account.errExists);
-      return;
-    }
-    users.push({ name, login, password: pass });
-    saveUsers(users);
-    saveSession({ name, login });
-    els.authRegisterForm.reset();
-    renderAccountHeaderUI();
-    renderAccountModal();
-    showToast(s.account.okRegister);
-  });
-
-  els.profileOpenCart.addEventListener('click', () => {
-    closeAccountModal();
-    openCart();
-  });
-
-  els.btnLogout.addEventListener('click', () => {
-    saveSession(null);
-    renderAccountHeaderUI();
-    renderAccountModal();
-    showToast(t().account.okLogout);
-  });
 
   // Header Favorites quick filter
   els.headerFavBtn.addEventListener('click', () => {
@@ -1752,8 +1554,7 @@ function wireEvents() {
         `Jaxa Barber — ${s.courses.title}:`,
         `${c.title[state.lang]} (${c.format[state.lang]}, ${c.lessonsCount} ${s.courses.lessonsSuffix})`,
         `${formatPrice(c.price, s.meta.currency)}`,
-        ...(state.currentUser ? [`Klient: ${state.currentUser.name} (${state.currentUser.login})`] : []),
-      ].join('\n');
+          ].join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(msg).catch(() => {});
       }
@@ -2003,7 +1804,7 @@ function boot() {
   if (els.fpsOverlay) els.fpsOverlay.hidden = !state.fpsVisible;
   if (state.reducedMotion) els.html.classList.add('is-reduced-motion');
 
-  loadSession();
+  wipeOldAccounts();
   wireEvents();
   applyLanguage();
 
