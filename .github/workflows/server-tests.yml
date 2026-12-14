@@ -34,5 +34,11 @@ jobs:
         with:
           node-version: "22"  # reads web/obsidian-ice-design/data/catalog.js for the seed and the golden test
       - run: pip install -r server/requirements-dev.txt
-      - run: python -m pytest -q
+      # Failures are also printed as ::error:: annotations (readable without signing in to GitHub).
+      - run: |
+          set -o pipefail
+          python -m pytest -q -rfE --tb=short 2>&1 | tee pytest.log
+        working-directory: server
+      - if: failure()
+        run: grep -E "^(FAILED|ERROR|E  )" pytest.log | head -40 | sed 's/^/::error::/'
         working-directory: server
