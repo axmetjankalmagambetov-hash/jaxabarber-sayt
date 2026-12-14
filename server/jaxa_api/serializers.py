@@ -33,7 +33,7 @@ def bundle_prices(item_prices: list[tuple[int, int]], discount: int) -> tuple[in
 
 
 async def _rows(session: AsyncSession, model: Any, *where: Any) -> list[Any]:
-    stmt = select(model).where(*where).order_by(model.sort, model.id)
+    stmt = select(model).where(*where).order_by(model.sort, *model.__mapper__.primary_key)
     return list((await session.execute(stmt)).scalars().all())
 
 
