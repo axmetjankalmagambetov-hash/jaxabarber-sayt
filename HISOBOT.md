@@ -510,3 +510,25 @@ Mustaqil tekshiruv saytga 5.8 ball qo'ydi (`.jury/jaxabarber.vercel.app/scorecar
 - Ranglar: egasi hozirgisini qoldirdi (ko'k + shampan tugmalar).
 - Qolgan: namuna ma'lumotlar o'rniga Jaxaning haqiqiy ma'lumotlari (8-bosqich).
 
+
+## 2026-12-14 — 0.2.0 — 0-bosqich: tayyorgarlik
+- Git: `v2-dizayn` qoladi (push = saytga chiqadi); `master`ga faqat ishga tushirishda (9-bosqich) qo'shiladi.
+- Eski Python fayllar (eski Fade sayt tahrirlovchisi: `build.py`, `content.py`, `auth.py`, `sayt_app.py`, `preview.py`,
+  `tools/parol.py`, `i18n/`, eski `data.json` va `og.png`, ularning testlari) o'chirildi (egasining tanlovi). Git tarixida
+  qoladi. `alifbo.py` qoldi (8-bosqichda kerak). Mashinka animatsiyasi arxivi (`ustalar/jaxabarber/macro-vertikal/`,
+  `video/`) va render skriptlari qoldi: ular eski tahrirlovchi emas.
+- `CLAUDE.md` qisqardi (60 qator); eski Fade yozuvlari `docs/HISTORY-FADE.md` ga ko'chdi. `README.md` yangilandi.
+- Saytga 18 ta avtomatik test (telefon 360/390/412 va kompyuter 1440): yuklanish xatosiz, gorizontal siljish yo'q,
+  til almashishi, savat, usta oynasi va galereya, 3D kechikib yuklanishi, parol saqlanmasligi. Chromium yuklanmadi:
+  testlar kompyuterdagi Edge'da ishlaydi. 17 yashil + 1 "ma'lum kamchilik" (pastda).
+- 3D kreslo endi sahifa yuklangandan keyin, tovar 3D ko'rinishi esa birinchi ochilganda yuklanadi. Telefon 390 px,
+  sekin protsessor (4×) va "Fast 3G" (3 o'lchov o'rtachasi):
+  - birinchi ko'rinish (FCP): **4,18 s → 3,69 s**;
+  - sahifa to'liq yuklanishi: **15,5 s → 9,1 s**;
+  - yuklanishgacha skriptlar: **1008 KB → 283 KB**.
+- Soxta kabinet: egasi **B** variantni tanladi. Kabinet tugmasi qoladi, bosilsa "Jaqında: Telegram arqalı kiriw"
+  (4 tilda) va Telegram'ga yozilish tugmasi. Kirish/ro'yxat formalari yo'q, parollar saqlanmaydi; eski saqlangan
+  akkauntlar har ochilishda o'chiriladi. Buyurtma matnida "Klient:" qatori yo'q.
+- Ma'lum kamchilik: 20 ta tugma 44 px dan kichik (tepadagi ikonkalar, oyna yopish ×, savatdagi − / +, yorliqlar).
+  Kattalashtirish ko'rinishni o'zgartiradi, shuning uchun avval variantlar ko'rsatiladi (0.2.1 tuzatish).
+- Hali saytga chiqarilmadi (push yo'q).
