@@ -14,69 +14,49 @@ import * as THREE from '../vendor/three.module.min.js';
  * Real mirror chrome looks photorealistic ONLY with stark dark bands next to crisp studio light ribbons.
  */
 function createPhotorealStudioEnv(renderer) {
-  const w = 512;
-  const h = 256;
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext('2d');
+  // A real 3D photo studio (dark room + glowing softboxes) baked into a PMREM map:
+  // chrome and leather then reflect believable, curved light panels instead of a flat painted strip.
+  const room = new THREE.Scene();
+  const box = new THREE.Mesh(
+    new THREE.BoxGeometry(12, 7, 12),
+    new THREE.MeshBasicMaterial({ color: 0x0d1016, side: THREE.BackSide })
+  );
+  box.position.y = 2.5;
+  room.add(box);
 
-  // Deep studio room vertical gradient (dark obsidian floor -> subtle slate horizon -> rich dark ceiling)
-  const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0.0, '#141923');
-  bg.addColorStop(0.32, '#0c1018');
-  bg.addColorStop(0.49, '#1f2633');
-  bg.addColorStop(0.51, '#06080d');
-  bg.addColorStop(0.75, '#090d14');
-  bg.addColorStop(1.0, '#04060a');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(12, 12),
+    new THREE.MeshBasicMaterial({ color: 0x15181e })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.95;
+  room.add(floor);
 
-  // Subtle horizon studio sweep reflection band
-  const horizon = ctx.createLinearGradient(0, h * 0.44, 0, h * 0.54);
-  horizon.addColorStop(0, 'rgba(130, 165, 200, 0)');
-  horizon.addColorStop(0.45, 'rgba(195, 220, 245, 0.38)');
-  horizon.addColorStop(0.55, 'rgba(10, 14, 22, 0.75)');
-  horizon.addColorStop(1, 'rgba(10, 14, 22, 0)');
-  ctx.fillStyle = horizon;
-  ctx.fillRect(0, h * 0.44, w, h * 0.12);
-
-  // Helper to paint feathered studio softbox strip
-  function softbox(x, y, bw, bh, innerCol, outerCol) {
-    const cx = x + bw / 2;
-    const cy = y + bh / 2;
-    const grad = ctx.createRadialGradient(cx, cy, Math.min(bw, bh) * 0.12, cx, cy, Math.max(bw, bh) * 0.65);
-    grad.addColorStop(0.0, innerCol);
-    grad.addColorStop(0.55, outerCol);
-    grad.addColorStop(1.0, 'rgba(0,0,0,0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(x - bw * 0.35, y - bh * 0.35, bw * 1.7, bh * 1.7);
-
-    // Crisp specular core inside softbox
-    ctx.fillStyle = innerCol;
-    ctx.fillRect(x, y, bw, bh);
+  function panel(w, h, intensity, color, pos, lookAt = [0, 0, 0]) {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide })
+    );
+    m.position.set(...pos);
+    m.lookAt(...lookAt);
+    room.add(m);
   }
 
-  // Primary key overhead studio softbox (cool-neutral crisp daylight)
-  softbox(65, 21, 115, 48, '#ffffff', 'rgba(225, 240, 255, 0.65)');
-  // Right vertical strip softbox (creates iconic vertical chrome gleam down armrests & column)
-  softbox(222, 55, 37, 105, '#f4f9ff', 'rgba(180, 222, 255, 0.45)');
-  // Warm champagne-gold fill softbox on opposite side (brings brass base & emerald leather alive)
-  softbox(360, 64, 65, 84, '#fff1d6', 'rgba(222, 192, 143, 0.45)');
-  // Rear crisp rim light strip
-  softbox(455, 36, 33, 75, '#d8f0ff', 'rgba(103, 198, 248, 0.45)');
-  // Top overhead halo strip
-  softbox(270, 9, 140, 26, '#ffffff', 'rgba(255, 255, 255, 0.5)');
-
-  const envTex = new THREE.CanvasTexture(c);
-  envTex.mapping = THREE.EquirectangularReflectionMapping;
-  envTex.colorSpace = THREE.SRGBColorSpace;
+  // Big overhead key softbox, two tall strip lights and a warm fill: the classic product-shot rig.
+  panel(4.2, 2.4, 6.0, 0xffffff, [0.6, 5.2, 1.6]);
+  panel(1.1, 4.6, 9.0, 0xf2f7ff, [4.6, 1.6, 2.2]);
+  panel(1.1, 4.6, 6.0, 0xeaf4ff, [-4.8, 1.4, -1.4]);
+  panel(1.0, 4.0, 4.0, 0xffffff, [-1.2, 1.4, 5.6]);
+  panel(2.2, 2.6, 2.4, 0xffe6c2, [-3.6, 1.0, 3.8]);
+  panel(5.0, 0.35, 3.0, 0xffffff, [0, 2.6, -5.8]);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
-  const rt = pmrem.fromEquirectangular(envTex);
-  envTex.dispose();
+  const rt = pmrem.fromScene(room, 0.02);
   pmrem.dispose();
+  room.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) o.material.dispose();
+  });
   return rt.texture;
 }
 
@@ -108,7 +88,7 @@ function chesterfieldHeight(u, v, freq = 3.2) {
  * Generate high-res 1024px Emerald Oil-Tanned Leather maps (Color, Roughness, Pebble Bump)
  */
 function createPhotorealLeatherMaps() {
-  const size = 256;
+  const size = 512;
   const colC = document.createElement('canvas');
   const roughC = document.createElement('canvas');
   const bumpC = document.createElement('canvas');
@@ -124,10 +104,24 @@ function createPhotorealLeatherMaps() {
   const rImg = rCtx.createImageData(size, size);
   const bImg = bCtx.createImageData(size, size);
 
-  // Deterministic pseudo-noise for fine organic pebble leather grain
+  // Smooth, tileable value noise (bilinear) instead of blocky hash: real leather grain is soft and organic.
   function hash(x, y) {
     const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
     return n - Math.floor(n);
+  }
+  function vnoise(x, y, period) {
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    const fx = x - xi;
+    const fy = y - yi;
+    const sx = fx * fx * (3 - 2 * fx);
+    const sy = fy * fy * (3 - 2 * fy);
+    const w = (a) => ((a % period) + period) % period;
+    const a = hash(w(xi), w(yi));
+    const b = hash(w(xi + 1), w(yi));
+    const c = hash(w(xi), w(yi + 1));
+    const d = hash(w(xi + 1), w(yi + 1));
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
   }
 
   for (let y = 0; y < size; y++) {
@@ -136,23 +130,22 @@ function createPhotorealLeatherMaps() {
       const u = x / size;
       const h = chesterfieldHeight(u, v, 3.0);
 
-      // Fine leather pebble grain (multi-frequency)
-      const g1 = hash(Math.floor(x * 0.65), Math.floor(y * 0.65));
-      const g2 = hash(Math.floor(x * 1.4), Math.floor(y * 1.4));
-      const grain = (g1 * 0.65 + g2 * 0.35) - 0.5;
+      // Pebble grain (fine) + hide mottling (large, gentle colour variation like real dyed leather)
+      const fine = vnoise(u * 96, v * 96, 96) * 0.6 + vnoise(u * 192, v * 192, 192) * 0.4 - 0.5;
+      const mottle = vnoise(u * 6, v * 6, 6) - 0.5;
 
-      // Rich antique British racing / heritage emerald leather shading:
-      // Warm slightly brighter emerald on worn pillow crowns, deep forest-black inside button creases
+      // Deep bottle-green; crowns catch a little light, creases go almost black
       const crown = Math.pow(h, 0.9);
-      const r = Math.min(255, Math.max(0, Math.round(9 + crown * 28 + grain * 8)));
-      const g = Math.min(255, Math.max(0, Math.round(22 + crown * 56 + grain * 12)));
-      const b = Math.min(255, Math.max(0, Math.round(14 + crown * 32 + grain * 8)));
+      const tone = 1 + mottle * 0.22 + fine * 0.1;
+      const r = Math.min(255, Math.max(0, Math.round((10 + crown * 20) * tone)));
+      const g = Math.min(255, Math.max(0, Math.round((30 + crown * 46) * tone)));
+      const b = Math.min(255, Math.max(0, Math.round((20 + crown * 26) * tone)));
 
-      // Varying leather roughness: smoother/glossier on stretched pillow peaks (0.28), matte in folds (0.76)
-      const roughVal = Math.min(255, Math.max(0, Math.round((0.74 - crown * 0.42 + grain * 0.08) * 255)));
+      // Stretched crowns are glossier, folds and grain valleys are matte
+      const roughVal = Math.min(255, Math.max(0, Math.round((0.62 - crown * 0.26 + fine * 0.22) * 255)));
 
-      // Combined tufting crease + fine leather pebble height
-      const bumpVal = Math.min(255, Math.max(0, Math.round((h * 0.82 + 0.1 + grain * 0.14) * 255)));
+      // Tufting relief + pebble grain height
+      const bumpVal = Math.min(255, Math.max(0, Math.round((h * 0.78 + 0.1 + fine * 0.2) * 255)));
 
       const idx = (y * size + x) * 4;
       cImg.data[idx] = r;
@@ -287,26 +280,26 @@ function buildPhotorealBarberChair() {
     roughnessMap: roughTex,
     roughness: 1.0,
     bumpMap: bumpTex,
-    bumpScale: 0.016,
-    metalness: 0.02,
-    sheen: 0.55,
-    sheenColor: new THREE.Color(0x3a7a52),
-    sheenRoughness: 0.45,
-    clearcoat: 0.22,
-    clearcoatRoughness: 0.36,
+    bumpScale: 0.024,
+    metalness: 0.0,
+    sheen: 0.3,
+    sheenColor: new THREE.Color(0x2f6145),
+    sheenRoughness: 0.6,
+    clearcoat: 0.12,
+    clearcoatRoughness: 0.5,
   });
 
   const smoothLeatherMat = new THREE.MeshPhysicalMaterial({
     map: smoothMaps.colorTex,
     bumpMap: smoothMaps.bumpTex,
-    bumpScale: 0.008,
-    roughness: 0.36,
-    metalness: 0.03,
-    sheen: 0.45,
-    sheenColor: new THREE.Color(0x3b7852),
-    sheenRoughness: 0.46,
-    clearcoat: 0.18,
-    clearcoatRoughness: 0.38,
+    bumpScale: 0.01,
+    roughness: 0.5,
+    metalness: 0.0,
+    sheen: 0.3,
+    sheenColor: new THREE.Color(0x2f6145),
+    sheenRoughness: 0.6,
+    clearcoat: 0.1,
+    clearcoatRoughness: 0.5,
   });
 
   const buttonLeatherMat = new THREE.MeshPhysicalMaterial({
@@ -318,26 +311,22 @@ function buildPhotorealBarberChair() {
   });
 
   const mirrorChromeMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf4f8fc,
+    color: 0xffffff,
     metalness: 1.0,
-    roughness: 0.075,
-    clearcoat: 0.4,
-    clearcoatRoughness: 0.06,
+    roughness: 0.045,
   });
 
   const castChromeMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe6edf4,
-    metalness: 0.96,
-    roughness: 0.14,
+    color: 0xf2f4f6,
+    metalness: 1.0,
+    roughness: 0.16,
   });
 
   const spunBrassMat = new THREE.MeshPhysicalMaterial({
-    color: 0xd8b062,
-    metalness: 0.94,
+    color: 0xc99a4b,
+    metalness: 1.0,
     roughnessMap: brassRoughTex,
-    roughness: 0.78,
-    clearcoat: 0.32,
-    clearcoatRoughness: 0.16,
+    roughness: 0.9,
   });
 
   const darkCastIronMat = new THREE.MeshStandardMaterial({
@@ -711,9 +700,15 @@ export function initHeroChair3D(container) {
     return null;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  const isPhone = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  // Phones: 1.5x pixels is visually the same on a small screen and keeps the frame rate steady.
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isPhone ? 1.5 : 2));
+  // Neutral tone mapping keeps the leather green true instead of ACES' washed, yellowish look.
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  // Real soft shadows: the chair shades itself (seat under the arms, column under the seat).
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setClearColor(0x000000, 0);
 
   const canvas = renderer.domElement;
@@ -724,7 +719,7 @@ export function initHeroChair3D(container) {
 
   const scene = new THREE.Scene();
   scene.environment = createPhotorealStudioEnv(renderer);
-  scene.environmentIntensity = 1.25;
+  scene.environmentIntensity = 1.0;
 
   const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 50);
   camera.position.set(0, 0.36, 4.78);
@@ -733,8 +728,19 @@ export function initHeroChair3D(container) {
   // Photoreal Studio 3-Point Rig (Daylight Key + Warm Brass Rim + Subtle Cool Back Fill)
   scene.add(new THREE.HemisphereLight(0xf2f7ff, 0x0e131b, 0.65));
 
-  const keyLight = new THREE.DirectionalLight(0xfffaf2, 2.35);
-  keyLight.position.set(3.5, 5.2, 4.4);
+  const keyLight = new THREE.DirectionalLight(0xfffaf2, 2.1);
+  keyLight.position.set(2.6, 5.4, 3.2);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(isPhone ? 1024 : 2048, isPhone ? 1024 : 2048);
+  keyLight.shadow.camera.left = -1.4;
+  keyLight.shadow.camera.right = 1.4;
+  keyLight.shadow.camera.top = 1.4;
+  keyLight.shadow.camera.bottom = -1.4;
+  keyLight.shadow.camera.near = 2;
+  keyLight.shadow.camera.far = 12;
+  keyLight.shadow.bias = -0.0004;
+  keyLight.shadow.normalBias = 0.02;
+  keyLight.shadow.radius = 4;
   scene.add(keyLight);
 
   const rimLight = new THREE.DirectionalLight(0xdec08f, 1.85);
@@ -751,6 +757,22 @@ export function initHeroChair3D(container) {
   pivot.rotation.y = 0.56;
   pivot.rotation.x = 0.05;
   scene.add(pivot);
+  chair.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+    }
+  });
+
+  // Invisible floor that only shows the chair's real cast shadow
+  const shadowCatcher = new THREE.Mesh(
+    new THREE.PlaneGeometry(6, 6),
+    new THREE.ShadowMaterial({ opacity: 0.42 })
+  );
+  shadowCatcher.rotation.x = -Math.PI / 2;
+  shadowCatcher.position.y = -0.93;
+  shadowCatcher.receiveShadow = true;
+  scene.add(shadowCatcher);
 
   // Soft natural floating studio contact shadow (no hard circle line)
   const shadowCanvas = document.createElement('canvas');
@@ -772,16 +794,15 @@ export function initHeroChair3D(container) {
   shadowPlane.position.y = -0.925;
   scene.add(shadowPlane);
 
-  // Interaction State (silky slow auto-rotation + smooth 360° inertial drag)
-  let targetYaw = 0.56;
-  let currentYaw = 0.56;
-  let targetPitch = 0.05;
-  let currentPitch = 0.05;
-  let velYaw = 0;
+  // Interaction: a slow spin that never stops; a finger turns it freely, and on release it
+  // glides (inertia) back into the same slow spin. Nothing waits for a timer, so it never looks frozen.
+  const AUTO_SPEED = 0.32; // rad/s
+  let yaw = 0.56;
+  let yawSpeed = AUTO_SPEED;
+  let pitch = 0.05;
   let dragging = false;
   let lastX = 0;
-  let lastY = 0;
-  let lastInteractTime = 0;
+  let lastMoveTime = 0;
   let reducedMotion = Boolean(
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
@@ -816,39 +837,34 @@ export function initHeroChair3D(container) {
   container.addEventListener('pointerdown', (e) => {
     dragging = true;
     lastX = e.clientX;
-    lastY = e.clientY;
-    velYaw = 0;
-    lastInteractTime = performance.now();
+    lastMoveTime = performance.now();
     container.classList.add('is-dragging');
-    try {
-      container.setPointerCapture(e.pointerId);
-    } catch {
-      /* noop */
-    }
   });
 
   container.addEventListener('pointermove', (e) => {
     if (!dragging) return;
+    const now = performance.now();
     const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
+    const dt = Math.max(8, now - lastMoveTime) / 1000;
     lastX = e.clientX;
-    lastY = e.clientY;
-    const deltaYaw = dx * 0.011;
-    targetYaw += deltaYaw;
-    velYaw = deltaYaw;
-    targetPitch = THREE.MathUtils.clamp(targetPitch + dy * 0.0055, -0.22, 0.34);
-    lastInteractTime = performance.now();
+    lastMoveTime = now;
+    const deltaYaw = dx * 0.012;
+    yaw += deltaYaw;
+    // Remember the finger's speed so the chair keeps spinning that way after release
+    yawSpeed = THREE.MathUtils.clamp(deltaYaw / dt, -9, 9);
   });
 
   function endDrag() {
     if (!dragging) return;
     dragging = false;
     container.classList.remove('is-dragging');
-    lastInteractTime = performance.now();
+    // A tap or a held finger leaves no speed: just continue the slow spin
+    if (performance.now() - lastMoveTime > 120) yawSpeed = AUTO_SPEED;
   }
 
   container.addEventListener('pointerup', endDrag);
   container.addEventListener('pointercancel', endDrag);
+  container.addEventListener('pointerleave', endDrag);
 
   let prevTime = performance.now();
   function animate(now) {
@@ -858,22 +874,14 @@ export function initHeroChair3D(container) {
     if (!inView) return;
 
     if (!dragging) {
-      if (Math.abs(velYaw) > 0.0002) {
-        targetYaw += velYaw;
-        velYaw *= Math.pow(0.04, dt);
-      }
-      if (!reducedMotion && now - lastInteractTime > 1200) {
-        targetYaw += dt * 0.28;
-        targetPitch = THREE.MathUtils.lerp(targetPitch, 0.05, dt * 0.8);
-      }
+      // Ease the flick speed back to the slow spin (about 1.5 s)
+      const target = reducedMotion ? 0 : AUTO_SPEED;
+      yawSpeed += (target - yawSpeed) * (1 - Math.exp(-2.2 * dt));
+      yaw += yawSpeed * dt;
     }
 
-    const smooth = 1 - Math.exp(-10 * dt);
-    currentYaw = THREE.MathUtils.lerp(currentYaw, targetYaw, smooth);
-    currentPitch = THREE.MathUtils.lerp(currentPitch, targetPitch, smooth);
-
-    pivot.rotation.y = currentYaw;
-    pivot.rotation.x = currentPitch;
+    pivot.rotation.y = yaw;
+    pivot.rotation.x = pitch;
     if (!reducedMotion) {
       pivot.position.y = Math.sin(now * 0.0013) * 0.026;
     }
@@ -888,9 +896,8 @@ export function initHeroChair3D(container) {
       reducedMotion = Boolean(val);
     },
     resetView() {
-      targetYaw = 0.56;
-      targetPitch = 0.05;
-      velYaw = 0;
+      yaw = 0.56;
+      yawSpeed = AUTO_SPEED;
     },
     dispose() {
       renderer.setAnimationLoop(null);

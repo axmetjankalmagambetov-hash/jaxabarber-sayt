@@ -477,3 +477,9 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
 - Eslatma: yangi sayt statik — eski yashirin muharrir (tahrir) endi jonli saytda yo'q.
 - Tekshiruv (2026-12-14): kompyuterda xato yo'q, barcha 70 fayl ochiladi. Telefonda (360-400 px) tepadagi panel ekrandan chiqib, "Kabinet" tugmasi qirqilardi -> kichik ekranda "JaxaBarber" so'zi yashirildi (logo qoladi). Egasi A variantni tanladi; GitHub orqali saytga chiqdi (`dpl_C7ZKHUHMmfBcdLdbjD8QFnV2U7NT`), 360 px da tekshirildi.
 - Vercel'da sayt papkasi (Root Directory) allaqachon `web/obsidian-ice-design` ekan: endi `v2-dizayn` ga push qilinsa sayt o'zi yangilanadi va asosiy manzil o'zi o'tadi.
+
+## 2026-12-14 — 3D kreslo: realistikroq + aylanish (A variant)
+- Yorug'lik: haqiqiy 3D studiya (qorong'i xona + yorqin softbokslar) aks sifatida; xrom endi haqiqiy oyna kabi aks ettiradi.
+- Haqiqiy yumshoq soya: kreslo o'ziga va polga soya tushiradi. Teri: 512 px, mayin donador tekstura, rang dog'lari; plastik yaltiroqlik kamaytirildi. Rang ACES o'rniga Neutral (yashil sarg'aymaydi).
+- Aylanish: doim sekin aylanadi, barmoq bilan erkin buriladi, qo'yib yuborilganda sekin aylanishga silliq qaytadi; taymer kutmaydi, to'xtab qolmaydi. Telefonda piksel 1.5x (tezlik uchun).
+- Lokal tekshirildi (390 px, 61 fps kompyuterda). Deploy egasining "ha"sini kutmoqda.
