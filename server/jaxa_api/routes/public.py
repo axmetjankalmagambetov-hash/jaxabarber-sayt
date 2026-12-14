@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..config import get_settings
 from ..db import get_engine, get_session
+from ..security import media_host
 from ..serializers import catalog_payload
 
 log = logging.getLogger("jaxa_api")
@@ -38,7 +39,7 @@ async def health() -> JSONResponse:
 
 @router.get("/catalog")
 async def catalog(request: Request, session: AsyncSession = Depends(get_session)) -> Response:
-    payload = await catalog_payload(session)
+    payload = await catalog_payload(session, media_host(get_settings().s3_public_base_url))
     etag = f'"{payload["version"]}"'
     headers = {"ETag": etag, "Cache-Control": CATALOG_CACHE}
     if etag in [t.strip() for t in request.headers.get("if-none-match", "").split(",")]:

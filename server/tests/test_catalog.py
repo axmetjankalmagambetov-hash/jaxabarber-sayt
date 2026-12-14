@@ -40,12 +40,24 @@ async def test_catalog_matches_catalog_js(client, catalog_js):
     assert set(body) == {*CATALOG_KEYS, "version", "generatedAt"}
     for key, js_key in KEY_MAP.items():
         got, want = body[key], catalog_js[js_key]
+        if key == "salon":
+            assert got.pop("mediaHost") is None  # S3_PUBLIC_BASE_URL is not set in tests
         if key == "masters":
             got, want = _without_service_ids(got), _without_service_ids(want)
             for ms in body["masters"]:
                 ids = [s["id"] for s in ms["services"]]
                 assert len(ids) == len(set(ids))
         assert got == want, key
+
+
+@pytest.mark.db
+async def test_bad_image_url_is_dropped(client, session):
+    await session.execute(update(m.Product).where(m.Product.slug == "carbon-shampoo").values(image="javascript:x"))
+    await session.execute(update(m.Master).where(m.Master.slug == "azamat").values(avatar="//evil.com/a.webp"))
+    await session.flush()
+    body = (await client.get("/api/catalog")).json()
+    assert next(p for p in body["products"] if p["id"] == "carbon-shampoo")["image"] is None
+    assert next(x for x in body["masters"] if x["id"] == "azamat")["avatar"] is None
 
 
 @pytest.mark.db

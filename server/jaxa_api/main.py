@@ -13,6 +13,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import Settings, get_settings
 from .routes import public
+from .security import media_host, security_headers
+from .static_site import mount_site
 
 log = logging.getLogger("jaxa_api")
 MAX_BODY_BYTES = 64 * 1024
@@ -38,6 +40,17 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             return JSONResponse({"error": "body_too_large"}, status_code=413)
         return await call_next(request)
 
+    headers = security_headers(media_host(settings.s3_public_base_url))
+
+    @app.middleware("http")
+    async def add_security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
+        response = await call_next(request)
+        for key, value in headers.items():
+            response.headers.setdefault(key, value)
+        if request.url.path.startswith("/api/"):
+            response.headers["X-Robots-Tag"] = "noindex"
+        return response
+
     @app.exception_handler(StarletteHTTPException)
     async def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
         code = ERROR_CODES.get(exc.status_code, "error")
@@ -53,6 +66,12 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return JSONResponse({"error": "internal"}, status_code=500)
 
     app.include_router(public.router)
+    @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
+    async def api_not_found(rest: str) -> JSONResponse:  # unknown /api/* is a JSON 404, never the site's 404 page
+        return JSONResponse({"error": "not_found"}, status_code=404)
+
+    if settings.serve_static:
+        mount_site(app)  # after /api, so /api/* never falls through to a file
     return app
 
 

@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import models as m
+from .security import DEFAULT_HOSTS, safe_url
 
 CATALOG_KEYS = (
     "salon", "highlights", "masters", "workCategories", "works", "bundles", "hairTypes", "shopCategories",
@@ -37,12 +38,18 @@ async def _rows(session: AsyncSession, model: Any, *where: Any) -> list[Any]:
     return list((await session.execute(stmt)).scalars().all())
 
 
-async def catalog_payload(session: AsyncSession) -> dict[str, Any]:
+async def catalog_payload(session: AsyncSession, media: Optional[str] = None) -> dict[str, Any]:
+    """media = host of S3_PUBLIC_BASE_URL. Every link and image goes through safe_url(): a bad one becomes None."""
+    hosts = set(DEFAULT_HOSTS) | ({media} if media else set())
+
+    def url(value: Any) -> Optional[str]:
+        return safe_url(value, hosts)
+
     settings = {s.key: s.value for s in (await session.execute(select(m.Setting))).scalars().all()}
     salon_s = settings.get("salon") or {}
     delivery = settings.get("delivery") or {}
     filters = settings.get("shop_filters") or {}
-    booking_url = salon_s.get("booking_url") or ""
+    booking_url = url(salon_s.get("booking_url"))
 
     cats = await _rows(session, m.Category, m.Category.active.is_(True))
     cat_slug = {c.id: c.slug for c in cats}
@@ -63,7 +70,7 @@ async def catalog_payload(session: AsyncSession) -> dict[str, Any]:
             "id": x.slug, "name": x.name, "sample": x.sample, "badgeType": x.badge_type,
             "experienceYears": x.experience_years, "startingPrice": x.starting_price,
             "rating": None if x.rating is None else f"{x.rating:.1f}", "bookingUrl": booking_url,
-            "monogram": x.monogram, "avatar": x.avatar, "tint": x.tint, "schedule": x.schedule,
+            "monogram": x.monogram, "avatar": url(x.avatar), "tint": x.tint, "schedule": x.schedule,
             "workIds": [work_slug[p.work_id] for p in portfolio if p.master_id == x.id and p.work_id in work_slug],
             "specialties": x.specialties, "role": x.role, "bio": x.bio,
             "services": [
@@ -77,7 +84,7 @@ async def catalog_payload(session: AsyncSession) -> dict[str, Any]:
             "id": p.slug, "category": cat_slug.get(p.category_id), "collection": list(p.collections),
             "hairTypes": list(p.hair_types), "sample": p.sample, "inStock": p.stock_count > 0,
             "stockCount": p.stock_count, "price": p.price, "oldPrice": p.old_price,
-            "discountPct": discount_pct(p.price, p.old_price), "volume": p.volume, "tint": p.tint, "image": p.image,
+            "discountPct": discount_pct(p.price, p.old_price), "volume": p.volume, "tint": p.tint, "image": url(p.image),
             "name": p.name, "description": p.description, "notes": p.notes,
         }
 
@@ -97,16 +104,16 @@ async def catalog_payload(session: AsyncSession) -> dict[str, Any]:
         "salon": {
             "slug": salon_s.get("slug"), "name": salon_s.get("name"), "address": salon_s.get("address"),
             "hours": salon_s.get("hours"), "bookingUrl": booking_url, "botHandle": salon_s.get("bot_handle") or "",
-            "freeDeliveryThreshold": delivery.get("free_threshold"),
+            "freeDeliveryThreshold": delivery.get("free_threshold"), "mediaHost": media,
         },
-        "highlights": settings.get("highlights") or [],
+        "highlights": [{**h, "target": url(h.get("target"))} for h in settings.get("highlights") or []],
         "masters": [master_json(x) for x in masters],
         "workCategories": [c.slug for c in cats if c.kind == "work"],
         "works": [
             {
                 "id": w.slug, "category": cat_slug.get(w.category_id), "masterId": master_slug.get(w.master_id),
                 "productId": product_by_id[w.product_id].slug if w.product_id in product_by_id else None,
-                "sample": w.sample, "image": w.image, "durationMin": w.duration_min, "title": w.title,
+                "sample": w.sample, "image": url(w.image), "durationMin": w.duration_min, "title": w.title,
                 "desc": w.description,
             }
             for w in works
@@ -120,7 +127,7 @@ async def catalog_payload(session: AsyncSession) -> dict[str, Any]:
             {
                 "id": c.slug, "sample": c.sample, "mentorId": master_slug.get(c.mentor_master_id), "price": c.price,
                 "oldPrice": c.old_price, "lessonsCount": c.lessons_count, "duration": c.duration,
-                "format": c.format, "level": c.level, "certificate": c.certificate, "cover": c.cover,
+                "format": c.format, "level": c.level, "certificate": c.certificate, "cover": url(c.cover),
                 "title": c.title, "desc": c.description, "modules": c.modules,
             }
             for c in courses

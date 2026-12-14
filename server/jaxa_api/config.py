@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     bot_api_url: str = ""
     bot_shared_secret: str = ""
     bot_username: str = ""
+    serve_static: bool = False  # SERVE_STATIC=1: this app also serves web/obsidian-ice-design at / (local, Livops)
+    trusted_ip_header: str = "x-real-ip"  # the header the host puts the client IP in (Vercel: x-real-ip)
     git_sha: Optional[str] = None  # set by the host if it has one; /api/health shows it
 
     @property

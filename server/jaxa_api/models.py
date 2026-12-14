@@ -505,6 +505,14 @@ class AuditLog(Base):
     created_at: Mapped[datetime] = created()
 
 
+class RateLimit(Base):
+    """One counter per (key, window). key = scope + ':' + a hash of the client IP: never the raw IP (stage 2)."""
+    __tablename__ = "rate_limits"
+    key: Mapped[str] = mapped_column(Text, primary_key=True)
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=sql_text("0"))
+
+
 READONLY_TABLES = (
     "masters", "master_services", "categories", "master_works", "master_portfolio", "products", "product_media",
     "bundles", "bundle_items", "courses", "orders", "order_items", "payments", "events", "settings", "reviews",
