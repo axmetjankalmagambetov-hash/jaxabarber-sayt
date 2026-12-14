@@ -59,6 +59,12 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
 - Live site: 0.1.1 (`d63e21a`). Stage 0 DONE = 0.2.0 (tag `v0.2.0`). Not pushed yet: push only after his "ha".
 - Stage 0: old Python editor deleted, lazy three.js, 18 site tests (MS Edge), cabinet = "coming soon" (his variant B).
 - 0.2.1 (tag `v0.2.1`, local): his picks - old price on its own line, toast at the top, invisible 44 px tap zones (::after). 0.2.2: toasts close when the cart opens.
-- Next: stage 1 (server base), `promptlar/bosqichlar/01-server-asosi.md`, after his "ha".
+- Live site is 0.2.2 (`c84ebe4`, pushed). Stage 1 DONE = 0.3.0 (tag `v0.3.0`, local; site unchanged, not pushed).
+- Stage 1: API in `server/` (FastAPI, `jaxa_api`), 23 tables (Alembic 0001/0002), seed from catalog.js, `/api/health`,
+  `/api/catalog`. **Database on Livops** (owner, no Supabase): stack `jaxabarber`, Postgres 16 1 GB, migrated + seeded
+  (db id `c10928b5-2dd8-444b-977f-ce696866b0ce`); host user `app` cannot CREATE ROLE, so `jaxa_readonly` is skipped
+  there (AI read-only login later via Livops). DB tests: GitHub Actions on `test-*` (push needs his "ha" each time).
+  Stage 9 must use a non-superuser owner role. API run: `.venv\Scripts\python -m uvicorn jaxa_api.main:app --app-dir server --port 8040`.
+- Next: stage 2 (API on Livops + site reads it), `promptlar/bosqichlar/02-sayt-apiga-ulanadi.md`, after his "ha".
 - Owner's admin look reference for stage 7: `promptlar/ilhom/admin-geosales-dashboard.md` (remind him when stage 7 starts).
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.

@@ -548,3 +548,26 @@ Egasi telefonda topdi va variantlardan tanladi:
 - Egasi topdi: tepadagi "Sebetke qosıldı" xabari ochiq savatning ustiga chiqib qolardi.
 - Endi savat ochilishi bilan xabar yopiladi (tovar savatda ko'rinib turibdi). Savat yopiq paytda xabar hozirgidek tepada.
 - Testlar: 22 ta, hammasi yashil. Hali saytga chiqarilmadi.
+
+## 2026-12-14 — 0.3.0 — 1-bosqich: server asosi (baza + API)
+- **Baza Livops'da (Toshkent), Supabase emas** (egasining qarori: "keyin ortiqcha ish bo'lmasin"). Livops'da
+  `jaxabarber` to'plami, Postgres 16, 1 GB — **9 000 so'm/oy** (egasining "ha"si). Supabase loyihasi ochilmadi.
+- Bazada **23 jadval**: ustalar, xizmatlar, ish rasmlari, tovarlar, to'plamlar, kurslar, arizalar, buyurtmalar,
+  to'lovlar, mijozlar, sevimlilar, manzillar, sharhlar, ko'rishlar, sozlamalar, o'zgarishlar tarixi va h.k.
+  Click/Payme uchun joy hozirdan bor: `payments` jadvali, buyurtmada to'lov turi va holati, tovarda **MXIK kodi**
+  (17 raqam, bazaning o'zi tekshiradi).
+- Saytdagi hamma ma'lumot bazaga ko'chdi: **3 usta, 6 ish, 6 tovar, 3 to'plam, 3 kurs**, "namuna" belgilari bilan.
+  Livops bazasidagi matnlar saytdagi bilan **harfma-harf bir xil** (7 ta tekshiruv mos keldi). Telefon, xarita, Instagram,
+  yetkazish narxi bo'sh qoldi (siz bermagansiz).
+- Server (API, `server/` papkasi): `/api/health` (baza ishlayaptimi) va `/api/catalog` (saytdagi `catalog.js` bilan
+  bir xil shakldagi katalog, 4 tilda). To'plam narxi bazada saqlanmaydi, har safar hisoblanadi (1 000 so'mga pastga
+  yaxlitlanadi: 178 500 → 178 000, saytdagidek).
+- **Sayt o'zgarmadi** — hali eski `catalog.js` dan o'qiydi (2-bosqichda API'ga ulanadi). Saytga push qilinmadi.
+- Baza testlari GitHub'da ishlaydi (kompyuterda Docker yo'q): `test-01-server` tarmog'i, saytga chiqmaydi.
+- Testlar: kompyuterda 32 yashil (+ 11 baza testi faqat GitHub'da), GitHub'da server testlari 21/21 yashil.
+- Xavfsizlik tekshiruvi (security-review): jiddiy topilma yo'q. `.env` git'ga tushmaydi.
+- **AI yordamchi uchun "faqat o'qiydigan" foydalanuvchi:** kodda tayyor va GitHub'da test bilan isbotlangan (mijozlar
+  ismi/telefoni ko'rinmaydi). Livops'da bizning foydalanuvchimiz rol yarata olmaydi, shuning uchun u **AI boshlanganda**
+  Livops'ning "read-only login" i orqali ochiladi (egasining tanlovi).
+- Hali qilinmagan: API'ni Livops'da ishga tushirish va sayt `/api` ga ulanishi — 2-bosqich (server uchun yana
+  ~29 000 so'm/oy, o'shanda alohida so'raladi).

@@ -41,7 +41,7 @@ Saytning har nusxasi uch raqamli versiya oladi: **katta o'zgarish . yangi imkoni
 | # | Versiya | Bosqich | Maqsad | Qaysi bosqichdan keyin | Sizdan kerak | Tayyorlik belgisi | Prompt | Holat |
 |---|---|---|---|---|---|---|---|---|
 | 0 | 0.2.0 | Tayyorgarlik va tozalash | Git va eski fayllar tartibi, sayt uchun avtomatik testlar, 3D kechiktirib yuklanadi, soxta kabinet yashiriladi | — | Git tarmog'i va eski Python fayllari bo'yicha qaror; kabinet varianti tanlash | Testlar yashil, sayt avvalgidek, telefonda birinchi ekran tezroq | `bosqichlar/00-tayyorgarlik.md` | ✅ |
-| 1 | 0.3.0 | Server asosi | Supabase Postgres, Python API (FastAPI), barcha jadvallar (to'lovga tayyor), `catalog.js` ma'lumoti bazaga, `/api/health`, o'qish huquqli foydalanuvchi | 0 | Supabase loyihasiga "ha"; kalitlarni `.env`ga o'zingiz yozasiz; DB testlari qayerda ishlashini tanlash | `/api/catalog` bazadan to'liq katalog beradi, sayt o'zgarmagan, testlar yashil | `bosqichlar/01-server-asosi.md` | ⏳ |
+| 1 | 0.3.0 | Server asosi | Supabase Postgres, Python API (FastAPI), barcha jadvallar (to'lovga tayyor), `catalog.js` ma'lumoti bazaga, `/api/health`, o'qish huquqli foydalanuvchi | 0 | Supabase loyihasiga "ha"; kalitlarni `.env`ga o'zingiz yozasiz; DB testlari qayerda ishlashini tanlash | `/api/catalog` bazadan to'liq katalog beradi, sayt o'zgarmagan, testlar yashil | `bosqichlar/01-server-asosi.md` | ✅ (baza Livops'da) |
 | 2 | 0.4.0 | Sayt API'ga ulanadi + xavfsizlik | Sayt ma'lumotni API'dan oladi (server o'chsa — oxirgi nusxa), CSP va himoya sarlavhalari, havolalar tekshiruvi, so'rov chegarasi | 1 | Saytga chiqarishga "ha" | Sayt ko'zga o'zgarmagan, bazadagi narx o'zgarsa saytda o'zgaradi, server o'chsa sayt bo'sh qolmaydi | `bosqichlar/02-sayt-apiga-ulanadi.md` | ⏳ |
 | 3 | 0.5.0 | Do'kon va buyurtmalar | Savat saqlanadi, buyurtma formasi, narx serverda, qoldiq, "Rahmat" sahifasi, kurs arizasi, oferta va maxfiylik sahifalari | 2 | Forma va "Rahmat" ko'rinishini tanlash; oferta/maxfiylik matnini tasdiqlash | Sinov buyurtmasi bazaga tushadi, narxni soxtalab bo'lmaydi (test bilan) | `bosqichlar/03-dokon-buyurtmalar.md` | ⏳ |
 | 4 | — (bot) | (Bot) Yozilish havolalari | Botda Jaxa va haqiqiy ustalar ulanadi, sayt uchun havolalar (`s_<slug>_w`, `s_<slug>_v<id>_w`) tekshiriladi, ularni chiqaradigan skript | 0 (1–3 bilan parallel bo'lishi mumkin, boshqa papka) | Jaxa va ustalar botda "✂️ Ustaman, ulanaman" qiladi, siz `/panel`da tasdiqlaysiz; botga push uchun "ha" | Havola botda kerakli ustani va xizmatni darhol ochadi | `bosqichlar/04-bot-yozilish-havolalari.md` | ⏳ |
@@ -72,6 +72,11 @@ Saytning har nusxasi uch raqamli versiya oladi: **katta o'zgarish . yangi imkoni
 Prompt yozish uchun skill qidiruvi (2026-12-14, `npx skills find`): 1K+ o'rnatishli ikkitasi topildi
 (`github/awesome-copilot@arize-prompt-optimization`, `davila7/claude-code-templates@senior-prompt-engineer`), lekin ular
 `superpowers:writing-plans` dan ortiq narsa bermaydi. Hech narsa o'rnatilmadi.
+
+## 2026-12-14: baza Livops'da (1-bosqichdagi qaror)
+Egasi Supabase'siz, bazani darhol Livops'da (Toshkent) ochishni tanladi: `jaxabarber` to'plami, Postgres 16, 1 GB.
+Shuning uchun 2-bosqichda API Vercel funksiyasi emas, Livops `python` serveri bo'ladi; sayt `/api` ga qanday ulanishi
+(Vercel orqali yo'naltirish yoki butun sayt Livops'ga) 2-bosqich boshida tanlanadi. 9-bosqichda baza ko'chirilmaydi.
 
 ## Ochiq savollar (tegishli bosqichda so'raladi)
 - 0: `v2-dizayn` ni `master` ga birlashtiramizmi; eski Python fayllari o'chirilsinmi yoki `arxiv/` ga olinsinmi.
