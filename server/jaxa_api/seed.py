@@ -119,8 +119,9 @@ async def seed(session: AsyncSession, data: dict[str, Any]) -> dict[str, int]:
     for ms in data["MASTERS"]:
         mid = master_ids[ms["id"]]
         await session.execute(delete(m.MasterPortfolio).where(m.MasterPortfolio.master_id == mid))
-        for i, slug in enumerate(ms.get("workIds") or []):
-            session.add(m.MasterPortfolio(master_id=mid, work_id=work_ids[slug], sort=i))
+        rows = [{"master_id": mid, "work_id": work_ids[slug], "sort": i} for i, slug in enumerate(ms.get("workIds") or [])]
+        if rows:  # core insert: the ORM would clash with rows it still remembers from a previous run
+            await session.execute(insert(m.MasterPortfolio).values(rows))
 
     # bundles (price is never stored)
     for i, b in enumerate(data["BUNDLES"]):
@@ -129,8 +130,10 @@ async def seed(session: AsyncSession, data: dict[str, Any]) -> dict[str, int]:
             "tint": b.get("tint"), "title": b["title"], "subtitle": b.get("subtitle"), "sort": i,
         })
         await session.execute(delete(m.BundleItem).where(m.BundleItem.bundle_id == bid))
-        for j, slug in enumerate(b["productIds"]):
-            session.add(m.BundleItem(bundle_id=bid, product_id=product_ids[slug], qty=1, sort=j))
+        await session.execute(insert(m.BundleItem).values([
+            {"bundle_id": bid, "product_id": product_ids[slug], "qty": 1, "sort": j}
+            for j, slug in enumerate(b["productIds"])
+        ]))
 
     # courses
     for i, c in enumerate(data["COURSES"]):

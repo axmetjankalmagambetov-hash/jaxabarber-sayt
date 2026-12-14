@@ -21,7 +21,8 @@ async def _tables(url: str) -> set[str]:
     return names
 
 
-async def test_upgrade_downgrade_upgrade(db_url):
+async def test_upgrade_downgrade_upgrade(db_url, engine):
+    await engine.dispose()  # pooled connections remember old table ids
     run_alembic("upgrade", "head")
     assert set(models.Base.metadata.tables) <= await _tables(db_url)
     run_alembic("downgrade", "base")
@@ -35,3 +36,4 @@ async def test_upgrade_downgrade_upgrade(db_url):
         await seed(session, export_catalog_js())
         await session.commit()
     await eng.dispose()
+    await engine.dispose()
