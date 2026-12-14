@@ -37,7 +37,7 @@ Real data entry (stage 8). Tilmoch "Translate" button (optional idea, later — 
 | Area | owner | manager | master |
 |---|---|---|---|
 | Staff (add/remove, roles) | ✅ | ❌ | ❌ |
-| Settings (address, phone, hours, map, Instagram, delivery fee/threshold, site numbers, `notify_lang`) | ✅ | ❌ | ❌ |
+| Settings (address, phone, hours, map, Instagram, delivery fee/threshold, legal facts for oferta/maxfiylik (`settings.legal`, owner's wish 2026-12-14), site numbers, `notify_lang`) | ✅ | ❌ | ❌ |
 | Products, categories, bundles, stock, MXIK fields | ✅ | ✅ | ❌ |
 | Orders (view incl. contact, change status) | ✅ | ✅ | ❌ |
 | Course applications | ✅ | ✅ | ❌ |
@@ -72,6 +72,8 @@ master_id)`; every route declares it (a test walks the app's routes and fails if
   `PATCH /{id}`, `DELETE /{id}` (deactivate; the last active owner cannot be removed).
 - Settings (owner): `GET/PUT /api/admin/settings/{key}` with a JSON schema per key; `map` = {lat −90..90, lon −180..180};
   `instagram` must be `https://instagram.com/<name>` or `https://www.instagram.com/<name>`; phone `+998XXXXXXXXX`.
+  `delivery.fee` = integer so'm >= 0 or null (null = "narxi kelishiladi"); `legal` = the keys stage 3 created
+  (business name, owner form, address, tax id, contact phone), each a short string or null (null = visible `[...]`).
 - Uploads: `POST /api/admin/media` multipart, field `file`, ≤ 4 MB (Vercel's request limit is 4.5 MB: the admin page
   downsizes on the client first with canvas to max 2400 px JPEG q 0.9); server opens with Pillow (`Image.open` +
   `verify()`, then reopen), rejects anything Pillow can't read or > 40 MP, applies `ImageOps.exif_transpose`, saves WebP
