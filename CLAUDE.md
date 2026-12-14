@@ -92,5 +92,6 @@ profile, facts/rules from data, prices per language, text coverage, frame budget
   - Background animation: photorealistic **Macro (Vertikal, v12)** (`web/obsidian-ice-design/js/macro-clipper.js` + `assets/macro-clipper/`, saved archive in `ustalar/jaxabarber/macro-vertikal/`). Strictly hidden (`opacity: 0`, 0% draw) on Section 1 (`#hero`) and starts smoothly from Section 2 (`#macro-sections` -> `#why-us` through `#delivery`).
   - Sections & features: Hero (clean for future owner updates), `#why-us` («Nima uchun biz?», 6 concrete advantages, zero reception drinks), `#masters` (clickable master cards -> `#master-modal` with portrait, schedule, specialties, interactive services & clickable work photos), `#works` («Bizning ishlar», 6 Obsidian WebP sample works tagged `ÚLGI`, style/master filters, Shoppable product tag, `#lightbox-modal`), `#shop` (Tier-1 CRO ONLY: Curated Bundles `-15%`, 1-row Hair/Beard Picker, 3-tier filter, inline card stepper, Toast, Cart Free-Delivery Bar `200 000`, Pickup/Delivery toggle, Smart Telegram Checkout), `#delivery`, Footer.
   - Master Prompts saved in `promptlar/OBSIDIAN-ICE-MASTER-PROMPTS.md`. Deploy only after explicit owner OK.
-  - LIVE since 2026-12-14: deploy = `cd web/obsidian-ice-design && npx vercel deploy --prod --yes`; if jaxabarber.vercel.app
-    still serves the old page, run `npx vercel promote <new deployment url> --yes`. The old Python editor is no longer live.
+  - LIVE since 2026-12-14: Vercel project Root Directory = `web/obsidian-ice-design`; a push to GitHub branch `v2-dizayn`
+    (repo jaxabarber-sayt) deploys and goes live by itself. CLI `vercel deploy` inside that folder now FAILS (root dir
+    is resolved twice); push instead. The old Python editor is no longer live.

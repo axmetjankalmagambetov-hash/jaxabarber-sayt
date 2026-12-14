@@ -475,5 +475,5 @@ Saytni yangi `sayt-dizayn-auditor` agenti tekshirdi. Topilgan hamma narsa tuzati
 - `web/obsidian-ice-design/` qayta deploy qilindi va **jaxabarber.vercel.app** shu versiyaga o'tkazildi (`vercel promote`, `dpl_9a7qNk2z56zN1cRi4zpJw7nPRLMd`). Oldingi deploy tayyor bo'lgan, lekin asosiy manzil hali 14-noyabrdagi eski saytni ko'rsatayotgan edi.
 - Tekshirildi: sahifa, CSS, JS, rasmlar va macro-clipper fayllari 200 bilan ochilyapti.
 - Eslatma: yangi sayt statik — eski yashirin muharrir (tahrir) endi jonli saytda yo'q.
-- Tekshiruv (2026-12-14): kompyuterda xato yo'q, barcha 70 fayl ochiladi. Telefonda (360-400 px) tepadagi panel ekrandan chiqib, "Kabinet" tugmasi qirqilardi -> kichik ekranda "JaxaBarber" so'zi yashirildi (logo qoladi). Lokal tuzatildi, deploy kutilmoqda.
-- GitHub orqali avto-deploylar repo ildizidan eski `build.py` ni ishga tushirib xato beryapti (Vercel'da Root Directory `web/obsidian-ice-design` qilib qo'yilishi kerak).
+- Tekshiruv (2026-12-14): kompyuterda xato yo'q, barcha 70 fayl ochiladi. Telefonda (360-400 px) tepadagi panel ekrandan chiqib, "Kabinet" tugmasi qirqilardi -> kichik ekranda "JaxaBarber" so'zi yashirildi (logo qoladi). Egasi A variantni tanladi; GitHub orqali saytga chiqdi (`dpl_C7ZKHUHMmfBcdLdbjD8QFnV2U7NT`), 360 px da tekshirildi.
+- Vercel'da sayt papkasi (Root Directory) allaqachon `web/obsidian-ice-design` ekan: endi `v2-dizayn` ga push qilinsa sayt o'zi yangilanadi va asosiy manzil o'zi o'tadi.
