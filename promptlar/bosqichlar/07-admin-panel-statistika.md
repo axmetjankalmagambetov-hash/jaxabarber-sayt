@@ -25,6 +25,7 @@ Real data entry (stage 8). Tilmoch "Translate" button (optional idea, later — 
   `services/ratelimit.py`, `security.py` (`safe_url`), stage-6 auth (`sessions`, `/api/me` role).
 - Site: `DESIGN_HANDOFF.md`, `styles/*.css` (tokens to reuse), `js/safe.js`, `data/i18n.js` (`CAPS()`), `js/app.js` (how
   cards look: the admin should feel like the same product).
+- `promptlar/ilhom/admin-geosales-dashboard.md` — the owner's admin look reference (orders table, tabs, badges).
 
 ## Skills to load
 `superpowers:writing-plans`, `superpowers:test-driven-development`, `superpowers:verification-before-completion`,
@@ -84,6 +85,9 @@ master_id)`; every route declares it (a test walks the app's routes and fails if
   Regenerate `data/catalog.snapshot.json` only via the script (document: before each release).
 
 ## Admin page (Part A front-end)
+- **Owner's reference (2026-12-14):** `promptlar/ilhom/admin-geosales-dashboard.md` (a React/Tailwind "GeoSales Order
+  Dashboard"). At the start of this stage tell the owner "siz bergan GeoSales namunasi shu bosqich uchun" and make one
+  of the variants follow it. Rebuild its ideas in plain HTML/JS (no React/Tailwind/shadcn), see the notes in that file.
 - Show 2–3 look variants first (390 px, qq + uz): Obsidian Ice tokens, big buttons, bottom tab bar on phones
   (Buyurtmalar · Katalog · Ustalar · Sozlamalar · Ko'proq), list → detail sheets, sticky save bar.
 - Files: `admin/index.html`, `js/admin/*.js` (one module per area), `styles/admin.css`. Same CSP; no new third-party code.
