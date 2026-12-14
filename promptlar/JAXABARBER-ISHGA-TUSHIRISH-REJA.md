@@ -44,7 +44,10 @@ saytning hozirgi kodi to'liq tahlili va egasining 2026-12-14 dagi javoblari. Bu 
 | To'lov | Hozir joyida (naqd yoki karta). Click / Payme keyin, baza hozirdan tayyorlanadi | Eski reja |
 | Yetkazish | Salondan olib ketish + Nukus bo'ylab. Narx va bepul chegarasini admin belgilaydi | Eski reja |
 | Sharhlar | Faqat haqiqiy mijozdan. Admin javob beradi yoki yashiradi, matnni o'zgartira olmaydi. Namuna sharh yo'q | Eski reja |
-| Server | Hozir Vercel + bepul baza. Mijoz tasdiqlasa, **Livops**'ga ko'chiriladi | Egasi |
+| Server | Hozir Vercel + bepul baza (faqat sinov). Asosiy server — **Livops (Toshkent)**: mijoz tasdiqlagach ko'chiriladi | Egasi, 2026-12-14 |
+| Domen | Olinadi (9-bosqich, xarid egasining "ha"si bilan) | Egasi, 2026-12-14 |
+| Matnlar | **Tilmoch** orqali tekshiriladi va tarjima qilinadi: avval bepul tarif, yetmasa pullik | Egasi, 2026-12-14 |
+| AI yordamchi | Ixtiyoriy, mijoz xohlasa: 10-bo'lim (oylik xarajat bilan) | Egasi, 2026-12-14 |
 
 ---
 
@@ -79,8 +82,8 @@ Mijoz telefoni ──► Sayt (hozirgi HTML/JS, statik)
    ishga tushirishda yo Vercel Pro (pullik), yo Livops kerak. Bu Livops'ga ko'chishning yana bir sababi.
 2. **Supabase bepul loyihasi 7 kun hech kim kirmasa "uxlab qoladi".** Sinov paytida bu muammo emas, real ishda emas.
 3. **Shaxsiy ma'lumotlar qonuni:** O'zbekiston fuqarolarining shaxsiy ma'lumotlari (ism, telefon, manzil) O'zbekistondagi serverlarda
-   saqlanishi talab qilinadi. Real mijozlar bilan ishlashdan oldin bazani O'zbekistondagi serverga ko'chirish kerak. **Tekshirish kerak:**
-   Livops serverlari qayerda joylashgan. O'zbekistonda bo'lsa — eng to'g'ri yo'l.
+   saqlanishi talab qilinadi. **Livops serveri Toshkentda** (egasi, 2026-12-14) — talabga mos. Shuning uchun Vercel/Supabase'da
+   faqat namuna va sinov ma'lumoti bo'ladi; haqiqiy mijoz buyurtmalari faqat Livops'da qabul qilinadi.
 
 Xulosa: **Vercel + Supabase = faqat sinov va mijozga ko'rsatish uchun.** Real buyurtmalar Livops'da boshlanadi (9-bosqich).
 
@@ -183,7 +186,11 @@ telefonda Telegram), ikkinchi yo'l ham bo'ladi: bot 6 xonali kod yuboradi, mijoz
 ### 8-bosqich. Sifat, haqiqiy ma'lumot va mijozga ko'rsatish
 - **Haqiqiy ma'lumot (Jaxadan):** ustalar (rasm, xizmat, narx), ish rasmlari, tovarlar (rasm, narx, qoldiq), kurslar,
   to'liq manzil, telefon, xarita nuqtasi, Instagram, ish vaqti. Namunalar o'chiriladi yoki "namuna" bo'lib qoladi.
-- Qoraqalpoqcha matnlarni ona tili egasi tekshiradi (hozirgacha tekshirilmagan).
+- **Matnlar Tilmoch orqali:** o'zbekcha va ruscha matnlar imlo tekshiruvidan (proofread) o'tadi, yetishmagan tarjimalar to'ldiriladi.
+  Bepul tarif (2026-12-14 holati): kuniga 20 000 belgi tarjima va 3 000 so'z tekshiruv. Saytdagi matnlar 1-3 kunda bepul sig'adi;
+  yetmasa pullik tarif — egasining ruxsati bilan. Qoraqalpoqchani Tilmoch qo'llashi avval kichik matnda sinaladi; baribir
+  ona tili egasi oxirgi marta ko'rib chiqadi.
+- Keyin (ixtiyoriy): admin panelda "Tarjima qilish" tugmasi (Tilmoch API orqali), admin bitta tilda yozsa, qolganlari taklif qilinadi.
 - SEO: `og:` teglar (ulashganda rasmli kartochka), JSON-LD (Google uchun), sitemap, robots. Namuna bor ekan — `noindex`.
 - Tekshiruv: 360 / 390 / 412 px telefonlar, Telegram va Instagram ichidagi brauzer, Samsung'da 60 fps, Lighthouse, kirish qulayligi,
   xavfsizlik tekshiruvi (claude-security), barcha rollar testi.
@@ -195,7 +202,8 @@ telefonda Telegram), ikkinchi yo'l ham bo'ladi: bot 6 xonali kod yuboradi, mijoz
    **Har biri pullik: faqat sizning "ha"ingiz bilan.**
 2. Env o'zgaruvchilar (`DATABASE_URL`, `S3_*`, `BOT_*`, `SESSION_SECRET`, `SITE_URL`).
 3. Bazani ko'chirish: `pg_dump` (Supabase) → `pg_restore` (Livops). Rasmlarni bucket'dan bucket'ga nusxalash.
-4. Domen (masalan `jaxabarber.uz`, **sotib olish faqat sizning ruxsatingiz bilan**), HTTPS, DNS.
+4. Domen olinadi (masalan `jaxabarber.uz`; nom va xarid egasi bilan kelishiladi), Livops'ga ulanadi (`add_domain` → DNS yozuvi
+   → `verify_domain`), HTTPS avtomatik. Kirish bot orqali bo'lgani uchun BotFather'da domen sozlash shart emas.
 5. Botda sayt manzilini yangilash (`SITE_URL`), BotFather sozlamalari.
 6. To'liq tekshiruv (buyurtma, kirish, xabar, admin), keyin Vercel o'chiriladi yoki yo'naltiruvchiga aylanadi.
 7. Kunlik zaxira nusxa (backup) va xatolar haqida xabar (monitoring).
@@ -245,7 +253,51 @@ Keyin qo'shish uchun kerak:
 - 9: Livops xarajatlari va domen xaridiga ruxsat; Livops serverlari qayerda joylashganini aniqlash.
 - Keyin: Click/Payme uchun Jaxaning YaTT/MChJ hujjatlari va shartnomalar.
 
-## 8. Ochiq savollar
-- Livops serverlari qayerda (O'zbekistonda bo'lsa, shaxsiy ma'lumotlar qonuniga mos keladi)?
+## 8. Oylik xarajat (Livops, taxminiy — Livops narx ro'yxati bo'yicha, 2026-12-14)
+| Narsa | so'm/oy |
+|---|---|
+| Sayt + API (Python server, 256 MB) | ~29 000 (yoki konteyner ~39 000 — ishga tushirishda aniqlanadi) |
+| Postgres baza 1 GB | ~9 000 |
+| Rasmlar ombori 5 GB | ~15 000 |
+| Navbat boti | allaqachon Livops'da ishlayapti, qo'shimcha yo'q |
+| **Jami (AI'siz)** | **~53 000 – 63 000** + domen (yiliga, registratorga qarab) |
+Livops Hobby tarifi (49 000/oy) egasining umumiy jamoa tarifi — bu loyihaga alohida hisoblanmaydi. Aniq narx ishga tushirishda Livops'dan qayta olinadi.
+
+## 9. Ochiq savollar
 - Haqiqiy ishga tushirishdan oldin Vercel Hobby tarifining notijorat cheklovi: sinovdan keyin darhol Livops'ga o'tamizmi?
 - Ingliz tili kerakmi (hozir 4 til)? Har til admin panelda ham to'ldirilishi kerak bo'ladi.
+
+---
+
+## 10. Ixtiyoriy: avtonom AI yordamchi (mijoz xohlasa)
+
+**Vazifasi:** egasi (va menejer) Telegram'da savol beradi: "bugun nechta buyurtma?", "qaysi tovar tugayapti?", "o'tgan hafta
+qaysi usta ko'p bosildi?"; har kuni ertalab qisqa hisobot (savdo, xatolar, shubhali kirishlar); haftada bir marta chuqurroq
+xavfsizlik tahlili (muvaffaqiyatsiz kirishlar, so'rovlar chegarasi oshishi, admin o'zgarishlari, server xatolari).
+**Faqat o'qiydi va xabar beradi.** O'zi hech narsani o'zgartirmaydi: o'zgartirish kerak bo'lsa taklif qiladi, odam tasdiqlaydi.
+
+**Qayerda ishlaydi:** sayt API'sining ichida (alohida server kerak emas), javoblar Navbat boti orqali. Qo'shimcha hosting: 0 so'm.
+
+**Qurish qoidalari (`agent-quramiz` skilli):** arzon model asosiy (Claude Haiku 5.5), kuchli model (Sonnet 5.5) faqat uzun murakkab
+savolga; asboblar avval qisqa natija (son, xulosa) beradi; savolga ko'pi bilan 5 asbob chaqiruvi, 1 500 token javob; har savol
+narxi logga yoziladi va oylik chegaradan oshsa egasiga xabar boradi; salomlashish va mavzudan tashqari savolga asbobsiz bir qatorda javob.
+
+**Narxlar (OpenRouter, 2026-12-14, 1 mln token uchun):** Haiku 5.5 — kirish $0.10, chiqish $0.50; Sonnet 5.5 — kirish $2, chiqish $10.
+Bir savol ≈ 21 000 kirish + 800 chiqish token (3 ta chaqiruv) → **Haiku ≈ $0.003, Sonnet ≈ $0.05.**
+Kunlik hisobot ≈ $0.002 (Haiku). Haftalik xavfsizlik tahlili ≈ $0.13 (Sonnet).
+
+| Variant | Savollar | Model | Oyiga ($) | Oyiga (so'm, 1$ ≈ 12 500 deb) |
+|---|---|---|---|---|
+| Kichik | kuniga 3 ta + kunlik hisobot | Haiku | ~$0.4 + haftalik tahlil $0.55 ≈ **$1** | ~12 000 |
+| O'rta | kuniga 10 ta (20% Sonnet) + hisobot + haftalik tahlil | aralash | ≈ **$4.5** | ~56 000 |
+| Katta | kuniga 30 ta (50% Sonnet) + kunlik Sonnet hisobot | aralash | ≈ **$26** | ~325 000 |
+
+Taqqoslash: Navbat botidagi shunga o'xshash "Qo'riqchi" yordamchi (kuniga 1-2 savol) real o'lchovda oyiga ~6 000 so'm.
+Bu jadval — reja uchun taxmin. Qurilgach 5-10 ta haqiqiy savol bilan o'lchanadi va mijozga haqiqiy raqam ko'rsatiladi.
+Mijozga beriladigan narx = shu xarajat + sizning xizmat haqingiz (siz belgilaysiz). Oylik chegara (masalan $10) qo'yiladi, oshsa yordamchi
+to'xtaydi va egasiga xabar boradi.
+
+**Qachon:** 7-bosqichdan keyin (statistika va loglar tayyor bo'lgach), Livops'da. Mijoz "ha" desa.
+
+**Ixtiyoriy kengaytma:** saytda mijozlar uchun chat-yordamchi ("qaysi shampun quruq sochga?", "ish vaqti?"). Bu boshqa hajm:
+kuniga 50 suhbat × ~$0.004 (Haiku) ≈ **$6/oy (~75 000 so'm)**. Alohida kelishiladi.
