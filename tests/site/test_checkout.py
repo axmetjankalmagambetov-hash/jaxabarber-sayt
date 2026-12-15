@@ -316,3 +316,54 @@ def test_lead_back_button_returns_to_the_course(page_at):
     assert page.get_attribute("#checkout-back", "aria-label") == "Kursga qaytiş"
     page.click("#checkout-back")
     assert page.locator("#course-modal-add-btn").is_visible()
+
+
+CSP_SPY = """
+window.__csp = [];
+document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(e.violatedDirective));
+"""
+
+
+@pytest.mark.parametrize("lang,label", [("qq", "Telegramda baqlap barıw"), ("uz", "Telegram'da kuzatiş")])
+def test_thanks_shows_follow_button_with_bot_link(page_at, lang, label):
+    """Owner's variant C: with the sales bot on, 'follow in Telegram' is the main button, 'view order' goes ghost."""
+    follow = "https://t.me/jaxa_test_bot?start=o_" + "b" * 32
+    p = page_at(390, path=f"?lang={lang}", init_script=SEED_CART + CSP_SPY)
+    Api(p.page.context, responses=[(201, {**ORDER, "followUrl": follow})])
+    page = p.page
+    open_checkout(page)
+    fill(page)
+    page.click("#checkout-submit")
+    page.wait_for_selector("#thanks-follow:not([hidden])")
+    assert page.get_attribute("#thanks-follow", "href") == follow
+    assert page.get_attribute("#thanks-follow", "rel") == "noopener noreferrer"
+    assert page.locator("#thanks-follow").inner_text().strip() == label
+    assert "pill-cta-primary" in page.get_attribute("#thanks-follow", "class")
+    view_class = page.get_attribute("#thanks-view", "class")
+    assert "pill-cta-ghost" in view_class and "pill-cta-primary" not in view_class
+    box = page.locator("#thanks-follow").bounding_box()
+    assert box["height"] >= 44 and box["width"] <= 390
+    assert page.evaluate("window.__csp") == [] and p.errors == []
+
+
+def test_no_follow_button_without_bot(page_at):
+    p = page_at(390, init_script=SEED_CART)
+    Api(p.page.context)
+    page = p.page
+    open_checkout(page)
+    fill(page)
+    page.click("#checkout-submit")
+    page.wait_for_selector("#checkout-thanks:not([hidden])")
+    assert page.locator("#thanks-follow").is_hidden()
+    assert "pill-cta-primary" in page.get_attribute("#thanks-view", "class")
+
+
+def test_follow_link_from_wrong_host_is_dropped(page_at):
+    p = page_at(390, init_script=SEED_CART)
+    Api(p.page.context, responses=[(201, {**ORDER, "followUrl": "https://evil.example/start"})])
+    page = p.page
+    open_checkout(page)
+    fill(page)
+    page.click("#checkout-submit")
+    page.wait_for_selector("#checkout-thanks:not([hidden])")
+    assert page.locator("#thanks-follow").is_hidden()

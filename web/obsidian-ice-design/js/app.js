@@ -455,6 +455,8 @@ const els = {
   thanksNumber: $('thanks-number'),
   thanksSummary: $('thanks-summary'),
   thanksContact: $('thanks-contact'),
+  thanksFollow: $('thanks-follow'),
+  thanksFollowLabel: $('thanks-follow-label'),
   thanksView: $('thanks-view'),
   thanksShop: $('thanks-shop'),
 };
@@ -1640,7 +1642,7 @@ function handleCheckoutResult(res, keeper) {
     keeper.reset();
     if (state.checkoutMode === 'order') {
       saveToken(data.number, data.viewToken);
-      state.lastResult = { kind: 'order', order: data, token: data.viewToken };
+      state.lastResult = { kind: 'order', order: data, token: data.viewToken, followUrl: data.followUrl || null };
       state.cart = [];
       renderCart();
     } else {
@@ -1703,6 +1705,13 @@ function renderThanks() {
       : c.contactPickup.replace('{hours}', s.drawer.hoursValue);
   els.thanksShop.textContent = c.shop;
   els.thanksView.hidden = !(isOrder && result.token);
+  // owner's variant C (2026-12-15): when the sales bot is on, "follow in Telegram" is the main button
+  const followUrl = isOrder && result.followUrl ? u(result.followUrl) : '';
+  els.thanksFollow.hidden = !followUrl;
+  els.thanksFollow.href = followUrl || './';
+  els.thanksFollowLabel.textContent = c.follow;
+  els.thanksView.classList.toggle('pill-cta-primary', !followUrl);
+  els.thanksView.classList.toggle('pill-cta-ghost', Boolean(followUrl));
   if (!isOrder) return;
   const o = result.order;
   els.thanksNumberLabel.textContent = c.number;
