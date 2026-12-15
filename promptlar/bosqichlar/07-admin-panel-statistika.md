@@ -106,6 +106,30 @@ master_id)`; every route declares it (a test walks the app's routes and fails if
 - Every text rendered with `textContent`; image previews via `safeUrl()`. Unsaved changes warn before leaving.
 - An order notification's button (`/admin/#orders/<number>`) opens that order directly after login.
 
+## Product 360° view from a short video (owner's decision, 2026-12-15)
+Why: products come in many shapes (shampoo bottles differ), and the product's face must stay sharp. Template 3D shapes
+cannot follow every shape; AI image-to-3D blurs labels and costs money per product. A real 360° photo spin gives both.
+- **Admin form:** a "360° video" field on the product. The admin films 8–10 s on a phone while the product turns once
+  (by hand or on a turntable) and picks the video. A short Uzbek hint shows how (plain background, product in the middle,
+  one full turn).
+- **Frames are made in the admin's browser**, the video is never uploaded (Vercel 4.5 MB limit, privacy): `<video>` +
+  canvas; the admin marks the start and end of one full turn with two sliders and sees a preview spin before saving;
+  36 frames evenly over that range, centre-square crop, 1000 px and 600 px WebP (`canvas.toBlob('image/webp', 0.85)`).
+- **Upload:** `POST /api/admin/media/spin` multipart, exactly 36 frames per size, each ≤ 300 KB; the server re-opens every
+  frame with Pillow (same checks as photos), strips EXIF, stores `spin/<uuid4>/<size>/00.webp … 35.webp` in the bucket and
+  saves `{count, base}` on the product (`product_media` row kind `spin`; migration if the kind check needs it). Old spins
+  are listed by the maintenance script, not auto-deleted.
+- **Public site (product modal):** if the product has a spin → 360° viewer: drag/swipe turns it, inertia, arrow keys,
+  first frame at once and the rest lazily after the modal opens (600 px on phones, 1000 px on desktop), one short
+  auto-turn hint unless `prefers-reduced-motion`. No spin → the 2–3 photos as a gallery.
+- The current generic Three.js product viewer (`js/product-3d.js`, code-drawn shapes per category): the owner has seen it,
+  so **ask him before removing it**; until then it stays as the fallback when a product has neither spin nor photos.
+- Variants first: 2–3 looks of the viewer (390 px, qq + uz).
+- Tests: `test_media.py::test_spin_needs_36_frames_each_size`, `::test_spin_frames_reencoded_without_exif`,
+  `::test_spin_rejects_big_or_non_image_frames`; `tests/site/test_product_spin.py`: dragging changes the frame, arrow keys
+  work, a product without a spin shows its photos, 0 CSP violations.
+- Phone checks: the spin turns smoothly on a mid-range phone; frames for one product ≤ ~1.5 MB at 600 px.
+
 ## Part B: statistics (owner only)
 - `GET /api/admin/stats?range=day|week|month` (Tashkent calendar boundaries, computed in SQL with
   `AT TIME ZONE 'Asia/Tashkent'`): revenue = Σ `total` of `delivered` orders; orders count by status; average order;
@@ -172,6 +196,7 @@ owner-only. All tests green; phone checks passed; commits; `HISOBOT.md` `## 2026
 7-bosqich tayyor ✅
 - Admin panel: <sayt>/admin. Parol yo'q — bot orqali kirasiz.
 - Siz (egasi): hammasi. Menejer: buyurtmalar, arizalar, tovarlar. Usta: faqat o'z profili, narxlari va ishlari.
+- Tovarga 8–10 soniyalik video yuklansa, saytda u barmoq bilan 360° aylanadi.
 - Telefondan tovar, usta, kurs, rasm qo'shish mumkin. Rasm o'zi kichrayadi, joylashuv ma'lumoti o'chiriladi.
 - Buyurtma holatini o'zgartirasiz (bekor qilinsa, qoldiq qaytadi). Kim nimani o'zgartirgani yozib boriladi.
 - Statistika: tushum, buyurtmalar, eng ko'p sotilgan, kam qolgan tovarlar, ustalar bo'yicha bosishlar.
