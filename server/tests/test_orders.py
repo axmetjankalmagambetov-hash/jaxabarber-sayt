@@ -259,3 +259,45 @@ async def test_parallel_same_key_one_order(committed):
         n = (await s.execute(select(func.count()).select_from(m.Order)
                              .where(m.Order.idempotency_key == body["idempotencyKey"]))).scalar_one()
         assert n == 1
+
+
+# --------------------------------------------------------------------------- stage 5: follow in Telegram
+
+def bot_on(monkeypatch, on: bool = True) -> None:
+    from jaxa_api.config import load_settings
+
+    if on:
+        monkeypatch.setenv("SALES_BOT_TOKEN", "1:x")
+        monkeypatch.setenv("TG_WEBHOOK_SECRET", "s" * 32)
+        monkeypatch.setenv("SALES_BOT_USERNAME", "jaxa_test_bot")
+    else:
+        monkeypatch.delenv("SALES_BOT_TOKEN", raising=False)
+    settings = load_settings(_env_file=None)
+    monkeypatch.setattr(svc, "get_settings", lambda: settings)
+
+
+async def test_order_answer_has_follow_url_when_bot_on(client, session, monkeypatch):
+    bot_on(monkeypatch)
+    body = order_body()
+    r = await post(client, body)
+    assert r.status_code == 201
+    url = r.json()["followUrl"]
+    token = url.split("start=o_")[1]
+    assert url.startswith("https://t.me/jaxa_test_bot?start=o_") and len(token) == 32
+    stored = (await session.execute(select(m.OrderFollow.token_hash).join(m.Order).where(
+        m.Order.number == r.json()["number"]))).scalar_one()
+    assert stored == svc.token_hash(token) and token not in stored
+
+
+async def test_replay_returns_same_follow_url(client, monkeypatch):
+    bot_on(monkeypatch)
+    body = order_body()
+    first = await post(client, body)
+    again = await post(client, body)
+    assert again.status_code == 200 and again.json()["followUrl"] == first.json()["followUrl"]
+
+
+async def test_no_follow_url_when_bot_off(client, monkeypatch):
+    bot_on(monkeypatch, on=False)
+    r = await post(client, order_body())
+    assert r.status_code == 201 and "followUrl" not in r.json()

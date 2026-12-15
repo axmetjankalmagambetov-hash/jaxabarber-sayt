@@ -46,6 +46,28 @@ def view_token(idempotency_key: str) -> str:
     return base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
 
 
+def follow_token(idempotency_key: str) -> str:
+    """The "follow in Telegram" token: derived like the view token (a replay gets the same one), 32 url-safe chars.
+    Only its sha256 is stored (order_follows)."""
+    settings = get_settings()
+    secret = settings.session_secret
+    if not secret:
+        if settings.app_env == "production":
+            raise RuntimeError("SESSION_SECRET is required in production")
+        secret = "dev-only-secret"
+    digest = hmac.new(secret.encode("utf-8"), f"order-follow:{idempotency_key}".encode("utf-8"), hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(digest).decode("ascii")[:32]
+
+
+def follow_extra(idempotency_key: str) -> dict[str, str]:
+    """{"followUrl": t.me link} when the sales bot is on, else {}."""
+    settings = get_settings()
+    username = settings.sales_bot_username.strip().lstrip("@")
+    if not settings.sales_bot_on or not username:
+        return {}
+    return {"followUrl": f"https://t.me/{username}?start=o_{follow_token(idempotency_key)}"}
+
+
 def token_hash(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
@@ -84,7 +106,8 @@ async def find_replay(session: AsyncSession, req: OrderRequest, req_hash: str) -
         return None
     if order.request_hash != req_hash:
         raise IdempotencyConflict()
-    return {**await order_view(session, order), "viewToken": view_token(req.idempotency_key)}
+    return {**await order_view(session, order), "viewToken": view_token(req.idempotency_key),
+            **follow_extra(req.idempotency_key)}
 
 
 async def free_delivery_used(session: AsyncSession, phone: str) -> bool:
@@ -144,13 +167,15 @@ async def create_order(session: AsyncSession, req: OrderRequest, req_hash: str) 
              "title": line.title, "unit_price": line.unit_price, "qty": line.qty, "line_total": line.line_total}
             for line in cart.lines
         ])
+        await session.execute(insert(m.OrderFollow).values(
+            order_id=order_id, token_hash=token_hash(follow_token(req.idempotency_key))))
         await session.execute(insert(m.Payment).values(
             order_id=order_id, provider="cash", amount=cart.total, status="pending"))
         await session.execute(insert(m.NotifyOutbox).values(kind="order_new", payload={
             "orderId": order_id, "number": number, "total": cart.total,
             "itemCount": sum(line.qty for line in cart.lines)}))
         order = (await session.execute(select(m.Order).where(m.Order.id == order_id))).scalar_one()
-        body = {**await order_view(session, order), "viewToken": token}
+        body = {**await order_view(session, order), "viewToken": token, **follow_extra(req.idempotency_key)}
         await session.commit()
         return 201, body
     except Exception:
