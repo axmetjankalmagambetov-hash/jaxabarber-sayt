@@ -622,4 +622,4 @@ Egasi telefonda topdi va variantlardan tanladi:
   buyurtma raqami yo'qoladi; olib ketishda "qayerga, qachon" yozilmagan; "server hisoblaydi" so'zi mijozga
   tushunarsiz; yetkazish o'chirilganda tugma baribir ko'rinadi; "qoldiq yetmadi" xatosida savatga qaytish tugmasi
   yo'q; kurs oynasida orqaga tugmasining nomi "Savatga qaytiş".
-- Testlar: kompyuterda 157 ta yashil (43 tasi bazali — GitHub'da yashil). Saytga push qilinmadi.
+- Testlar: kompyuterda 157 ta yashil; yana 43 ta bazali test GitHub'da yashil. Saytga push qilinmadi.
