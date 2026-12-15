@@ -64,3 +64,23 @@ async def test_outbox_rejects_unknown_kind(session):
     with pytest.raises(IntegrityError):
         async with session.begin_nested():
             await session.execute(text("insert into notify_outbox (kind, payload) values ('spam', '{}')"))
+
+
+async def test_0005_sales_bot_tables(session):
+    assert await _columns(session, "tg_messages") == {"id", "kind", "ref_id", "chat_id", "message_id", "created_at"}
+    assert await _columns(session, "staff_invites") == {
+        "id", "token_hash", "role", "created_by", "created_at", "expires_at", "used_at"}
+    assert await _columns(session, "order_follows") == {"id", "order_id", "token_hash", "created_at"}
+    assert await _columns(session, "tg_updates") == {"update_id", "seen_at"}
+    assert "status_changed_at" in await _columns(session, "orders")
+    assert "status_changed_at" in await _columns(session, "course_applications")
+
+
+async def test_tg_messages_one_copy_per_chat(session):
+    from sqlalchemy.exc import IntegrityError
+    await session.execute(text(
+        "insert into tg_messages (kind, ref_id, chat_id, message_id) values ('order', 1, 10, 100)"))
+    with pytest.raises(IntegrityError):
+        async with session.begin_nested():
+            await session.execute(text(
+                "insert into tg_messages (kind, ref_id, chat_id, message_id) values ('order', 1, 10, 101)"))

@@ -327,6 +327,7 @@ class CourseApplication(Base):
     status: Mapped[str] = mapped_column(Text, server_default=sql_text("'new'"), nullable=False)
     idempotency_key: Mapped[Optional[str]] = mapped_column(Text, unique=True)
     request_hash: Mapped[Optional[str]] = mapped_column(Text)  # sha256 of the validated request (idempotency check)
+    status_changed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = updated()
 
@@ -366,6 +367,7 @@ class Order(Base):
     idempotency_key: Mapped[Optional[str]] = mapped_column(Text, unique=True)
     request_hash: Mapped[Optional[str]] = mapped_column(Text)  # sha256 of the validated request (idempotency check)
     free_delivery: Mapped[bool] = mapped_column(Boolean, server_default=sql_text("false"), nullable=False)
+    status_changed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = updated()
 
@@ -509,6 +511,50 @@ class NotifyOutbox(Base):
     sent_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
 
+class TgMessage(Base):
+    """Every staff copy of a sales-bot notification, so a status change edits all of them (stage 5)."""
+    __tablename__ = "tg_messages"
+    __table_args__ = (
+        CheckConstraint("kind in ('order','course_application')", name="kind"),
+        UniqueConstraint("kind", "ref_id", "chat_id"),
+    )
+    id: Mapped[int] = pk()
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    ref_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    chat_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    message_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    created_at: Mapped[datetime] = created()
+
+
+class StaffInvite(Base):
+    """One-time staff invite link (24 h). Only the sha256 of the token is stored."""
+    __tablename__ = "staff_invites"
+    __table_args__ = (CheckConstraint("role in ('manager','owner')", name="role"),)
+    id: Mapped[int] = pk()
+    token_hash: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
+    role: Mapped[str] = mapped_column(Text, nullable=False)
+    created_by: Mapped[int] = mapped_column(BigInteger, nullable=False)  # the inviter's Telegram id
+    created_at: Mapped[datetime] = created()
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+
+class OrderFollow(Base):
+    """The "follow in Telegram" token of an order (sha256 only)."""
+    __tablename__ = "order_follows"
+    id: Mapped[int] = pk()
+    order_id: Mapped[int] = fk("orders.id", ondelete="CASCADE")
+    token_hash: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
+    created_at: Mapped[datetime] = created()
+
+
+class TgUpdate(Base):
+    """Telegram update ids already handled (Telegram retries a webhook; one update is handled once)."""
+    __tablename__ = "tg_updates"
+    update_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
+    seen_at: Mapped[datetime] = created()
+
+
 class Setting(Base):
     __tablename__ = "settings"
     key: Mapped[str] = mapped_column(Text, primary_key=True)
@@ -541,4 +587,5 @@ READONLY_TABLES = (
     "masters", "master_services", "categories", "master_works", "master_portfolio", "products", "product_media",
     "bundles", "bundle_items", "courses", "orders", "order_items", "payments", "events", "settings", "reviews",
 )
-PII_TABLES = ("customers", "order_contacts", "addresses", "course_applications", "staff", "audit_log", "favorites")
+PII_TABLES = ("customers", "order_contacts", "addresses", "course_applications", "staff", "audit_log", "favorites",
+              "tg_messages", "staff_invites", "order_follows", "tg_updates")
