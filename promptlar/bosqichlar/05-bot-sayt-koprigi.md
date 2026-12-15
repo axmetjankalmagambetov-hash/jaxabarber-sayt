@@ -1,5 +1,11 @@
 # Stage 5 (BOT REPO): Site bridge — login confirmation, login code, notifications
 
+> **Owner decision 2026-12-15:** shop orders and course leads go to a **separate sales bot** (new bot, not
+> `nawbet_bot`), so the manager sees all sales data in one place. `nawbet_bot` only receives visitors who press
+> "book a master" on the site. Re-plan the notify part of this stage around the sales bot before starting
+> (BotFather token = his "ha" + he types it himself).
+
+
 > **Run this session in `D:\Proyektler\Barbershop\barbershop_nawbet_bot\nawbet_bot`** (own git, own rules in its
 > `CLAUDE.md`). Never edit the site repo from here. Overview (site repo):
 > `D:\Proyektler\Barbershop\JaxaBarber_sayt\promptlar\JAXABARBER-BOSQICHLAR.md`. Needs stage 4 done.

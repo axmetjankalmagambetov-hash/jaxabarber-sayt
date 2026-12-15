@@ -1,5 +1,11 @@
 # Stage 6: Login through the bot, real cabinet, booking buttons, notifications, reviews
 
+> **Owner decision 2026-12-15:** shop orders and course leads go to a **separate sales bot** (new bot, not
+> `nawbet_bot`), so the manager sees all sales data in one place. `nawbet_bot` only receives visitors who press
+> "book a master" on the site. Re-plan the notify part of this stage around the sales bot before starting
+> (BotFather token = his "ha" + he types it himself).
+
+
 > Repo: `D:\Proyektler\Barbershop\JaxaBarber_sayt`. Overview: `promptlar/JAXABARBER-BOSQICHLAR.md`.
 > Needs site stage 3 and bot stages 4 + 5 deployed (check the bot repo's `docs/11-SITE-BRIDGE.md`; read it, do not edit it).
 > Start only after the owner's "ha". First load `superpowers:writing-plans`, write the plan to
