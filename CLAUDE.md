@@ -74,5 +74,12 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
 - Left for stage 2: open the Livops API server (~29 000 so'm/month) **on/after 2026-12-16** (owner: wait for Pro's
   300 credits so the nawbet bot is paid), apply 0003 there, pick how the site reaches `/api` (Vercel rewrite or whole
   site on Livops), push after his "ha", verify live, then VERSION 0.4.0 + tag.
+- Stage 3 in progress (branch `bosqich/03-dokon-buyurtmalar` from stage 2's branch; plan
+  `docs/superpowers/plans/2026-12-14-bosqich-03.md`). Server part DONE (tasks 1-6): migration 0004 (`notify_outbox`,
+  idempotency columns), `services/pricing.py`, `services/requests.py`, POST guard (JSON + Origin = `SITE_URL`),
+  `GET /api/site-config`, `POST /api/orders`, `GET /api/orders/{number}?t=`, `POST /api/course-applications`.
+  View token = HMAC(`SESSION_SECRET`, idempotency key) so a replay returns the same token. DB tests not run yet
+  (need a push to a `test-*` branch: his "ha"). Owner: delivery fee + legal facts are edited in the stage 7 admin
+  (`settings.delivery.fee`, `settings.legal`). Next: task 7 (form / "Rahmat" / test-notice variants for his pick).
 - Owner's admin look reference for stage 7: `promptlar/ilhom/admin-geosales-dashboard.md` (remind him when stage 7 starts).
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.
