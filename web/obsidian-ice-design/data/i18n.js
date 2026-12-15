@@ -181,6 +181,8 @@ export const STRINGS = {
       address: 'Nókis qalası',
       cta: 'Telegramda jazıw',
       copyright: '© 2026 Jaxa Barber · Barlıq huqıqlar qorǵalǵan',
+      offer: 'Ashıq oferta',
+      privacy: 'Qupıyalılıq siyasatı',
       wordmark: 'JaxaBarber',
     },
     bottomBar: {
@@ -432,6 +434,8 @@ export const STRINGS = {
       address: 'Nukus şahri',
       cta: 'Telegramda yoziş',
       copyright: '© 2026 Jaxa Barber · Barça huquqlar himoyalangan',
+      offer: 'Ommaviy oferta',
+      privacy: 'Maxfiylik siyosati',
       wordmark: 'JaxaBarber',
     },
     bottomBar: {
@@ -683,6 +687,8 @@ export const STRINGS = {
       address: 'г. Нукус',
       cta: 'Написать в Telegram',
       copyright: '© 2026 Jaxa Barber · Все права защищены',
+      offer: 'Публичная оферта',
+      privacy: 'Политика конфиденциальности',
       wordmark: 'JaxaBarber',
     },
     bottomBar: {
@@ -934,6 +940,8 @@ export const STRINGS = {
       address: 'Nukus city',
       cta: 'Message on Telegram',
       copyright: '© 2026 Jaxa Barber · All rights reserved',
+      offer: 'Public offer',
+      privacy: 'Privacy policy',
       wordmark: 'JaxaBarber',
     },
     bottomBar: {

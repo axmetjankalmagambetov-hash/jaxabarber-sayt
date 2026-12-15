@@ -81,8 +81,8 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   View token = HMAC(`SESSION_SECRET`, idempotency key) so a replay returns the same token. DB tests not run yet
   (need a push to a `test-*` branch: his "ha"). Owner: delivery fee + legal facts are edited in the stage 7 admin
   (`settings.delivery.fee`, `settings.legal`). Site part DONE (tasks 8-9): `js/checkout.js`, sheet = his
-  variant B, no test notice (his call), course = lead form. DB tests green on CI (`test-orders`). Next: task 10
-  (oferta / maxfiylik pages, legal slots from site-config), then checks + 0.5.0.
+  variant B, no test notice (his call), course = lead form. DB tests green on CI (`test-orders`). Task 10 DONE: `oferta.html`,
+  `maxfiylik.html` (`data/legal.js`, `js/legal.js`, noindex drafts, owner approves text). Next: task 11 (checks, 0.5.0).
 - Owner (2026-12-15): orders + course leads -> a separate **sales bot** (manager sees them); `nawbet_bot` only for
   "book a master" from the site. Stages 5/6 must be re-planned for this (note at the top of their prompts).
 - Owner's admin look reference for stage 7: `promptlar/ilhom/admin-geosales-dashboard.md` (remind him when stage 7 starts).

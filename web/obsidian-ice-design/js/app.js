@@ -262,6 +262,8 @@ const els = {
   footerHours: $('footer-hours'),
   footerCtaLabel: $('footer-cta-label'),
   footerCopyright: $('footer-copyright'),
+  footerOffer: $('footer-offer'),
+  footerPrivacy: $('footer-privacy'),
   btabHome: $('btab-home'),
   btabMasters: $('btab-masters'),
   btabBook: $('btab-book'),
@@ -1503,6 +1505,7 @@ function renderCheckout() {
   els.coCommentLabel.textContent = c.comment;
   els.coConsentText.textContent = c.consent;
   els.coPolicyLink.textContent = c.policy;
+  els.coPolicyLink.href = `./maxfiylik.html?lang=${state.lang}`;
   els.coMethodGroup.hidden = lead;
   els.coSummary.hidden = lead;
   els.coMethodGroup.querySelectorAll('[data-delivery-method]').forEach((b) => {
@@ -1816,6 +1819,10 @@ function applyLanguage() {
   els.footerHours.textContent = s.footer.hours;
   els.footerCtaLabel.textContent = s.footer.cta;
   els.footerCopyright.textContent = s.footer.copyright;
+  els.footerOffer.textContent = s.footer.offer;
+  els.footerOffer.href = `./oferta.html?lang=${state.lang}`;
+  els.footerPrivacy.textContent = s.footer.privacy;
+  els.footerPrivacy.href = `./maxfiylik.html?lang=${state.lang}`;
 
   els.btabHome.textContent = s.bottomBar.home;
   els.btabMasters.textContent = s.bottomBar.masters;

@@ -3046,3 +3046,19 @@
 .sheet-thanks .sheet-summary {
   width: 100%;
 }
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+
+.footer-legal a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--footer-muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

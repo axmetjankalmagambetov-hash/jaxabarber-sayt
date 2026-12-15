@@ -1,0 +1,98 @@
+/* oferta.html / maxfiylik.html */
+.legal-page {
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.legal-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background-color: var(--glass-strong);
+  border-bottom: 1px solid var(--border);
+}
+
+.legal-head img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.legal-back {
+  flex: 1 1 auto;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.legal-langs {
+  display: flex;
+  gap: 4px;
+}
+
+.legal-langs a {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.legal-langs a.is-active {
+  color: var(--accent-text);
+  background-color: var(--ice-soft);
+}
+
+.legal-main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 22px 18px 48px;
+  line-height: 1.6;
+  font-size: 16px;
+}
+
+.legal-main h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 6vw, 30px);
+  line-height: 1.25;
+}
+
+.legal-updated {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.legal-main h2 {
+  margin: 26px 0 8px;
+  font-family: var(--font-display);
+  font-size: 17px;
+}
+
+.legal-main p {
+  margin: 0 0 10px;
+}
+
+.legal-slot {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.legal-slot.is-filled {
+  color: inherit;
+  font-weight: inherit;
+}

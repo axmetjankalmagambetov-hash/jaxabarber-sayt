@@ -609,4 +609,8 @@ Egasi telefonda topdi va variantlardan tanladi:
   ham shunga mos: "Birinçi buyurtmaga bepul yetkaziş!".
 - Ko'rish: `web/obsidian-ice-design/screenshots/bosqich-03/B-tayyor-*.png`.
 - Testlar: kompyuterda 145 ta yashil; bazali testlar GitHub'da (`test-orders`) yashil. Saytga push qilinmadi.
-- Qoldi: oferta va maxfiylik sahifalari, telefon tekshiruvi, xavfsizlik ko'rigi, 0.5.0.
+- **Oferta va maxfiylik:** `oferta.html`, `maxfiylik.html` (4 tilda, LOYIHA matn). Biznes nomi, shakli, STIR,
+  manzil, telefon — `[...]` (sariq), admin panelda (7-bosqich) to'ldirilgach o'zi chiqadi. Google'ga ko'rinmaydi
+  (`noindex`, sitemap'da yo'q) — siz matnni tasdiqlaguncha. Pastki qatorda (footer) va formadagi rozilik yonida
+  havola bor. Ko'rish: `screenshots/bosqich-03/oferta-maxfiylik-390.png`.
+- Qoldi: telefon tekshiruvi, xavfsizlik ko'rigi, 0.5.0.
