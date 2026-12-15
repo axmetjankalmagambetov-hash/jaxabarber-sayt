@@ -3,7 +3,11 @@
 """
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Optional
 
 from fastapi import FastAPI, Request
@@ -14,6 +18,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .config import Settings, get_settings
 from .routes import orders, public, site_config
 from .security import media_host, security_headers
+from .services import notify
 from .static_site import mount_site
 
 log = logging.getLogger("jaxa_api")
@@ -26,7 +31,20 @@ ERROR_CODES = {400: "bad_request", 403: "bad_origin", 404: "not_found", 405: "me
 def create_app(settings: Optional[Settings] = None) -> FastAPI:
     settings = settings or get_settings()
     prod = settings.app_env == "production"
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        task = asyncio.create_task(notify.sender_loop(settings)) if notify.should_run_sender(settings) else None
+        try:
+            yield
+        finally:
+            if task is not None:
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
+
     app = FastAPI(
+        lifespan=lifespan,
         title="Jaxa Barber API",
         docs_url=None if prod else "/api/docs",
         redoc_url=None,
