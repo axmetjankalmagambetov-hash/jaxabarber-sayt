@@ -20,6 +20,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     Identity,
     Integer,
     MetaData,
@@ -324,6 +325,8 @@ class CourseApplication(Base):
     comment: Mapped[Optional[str]] = mapped_column(Text)
     lang: Mapped[Optional[str]] = mapped_column(Text)
     status: Mapped[str] = mapped_column(Text, server_default=sql_text("'new'"), nullable=False)
+    idempotency_key: Mapped[Optional[str]] = mapped_column(Text, unique=True)
+    request_hash: Mapped[Optional[str]] = mapped_column(Text)  # sha256 of the validated request (idempotency check)
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = updated()
 
@@ -361,6 +364,7 @@ class Order(Base):
     comment: Mapped[Optional[str]] = mapped_column(Text)
     view_token_hash: Mapped[Optional[str]] = mapped_column(Text)
     idempotency_key: Mapped[Optional[str]] = mapped_column(Text, unique=True)
+    request_hash: Mapped[Optional[str]] = mapped_column(Text)  # sha256 of the validated request (idempotency check)
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = updated()
 
@@ -483,6 +487,25 @@ class Event(Base):
     path: Mapped[Optional[str]] = mapped_column(Text)
     lang: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[datetime] = created()
+
+
+class NotifyOutbox(Base):
+    """Telegram notifications waiting to be sent (stage 6). payload: ids and numbers only, never personal data."""
+    __tablename__ = "notify_outbox"
+    __table_args__ = (
+        CheckConstraint("kind in ('order_new','course_application','order_status')", name="kind"),
+        CheckConstraint("status in ('pending','sent','failed')", name="status"),
+        Index("ix_notify_outbox_status_next_try_at", "status", "next_try_at"),
+    )
+    id: Mapped[int] = pk()
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    payload: Mapped[T] = mapped_column(JSONB, nullable=False)
+    status: Mapped[str] = mapped_column(Text, server_default=sql_text("'pending'"), nullable=False)
+    tries: Mapped[int] = mapped_column(Integer, server_default=sql_text("0"), nullable=False)
+    next_try_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    last_error: Mapped[Optional[str]] = mapped_column(Text)
+    created_at: Mapped[datetime] = created()
+    sent_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
 
 class Setting(Base):
