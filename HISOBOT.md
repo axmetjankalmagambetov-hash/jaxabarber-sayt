@@ -652,7 +652,8 @@ Egasi telefonda topdi va variantlardan tanladi:
 - **Xavfsizlik:** Telegram'dan kelgan so'rov maxfiy kalit bilan tekshiriladi; begona odam tugmani bosa olmaydi va
   buyurtma ma'lumotini ko'rmaydi; havolalar bazada faqat shifrlangan izi bilan saqlanadi; har bir holat o'zgarişi yoziladi.
 - Bazaga 4 ta yangi jadval (migratsiya 0005) — Livops bazasiga hali qo'llanmagan.
-- **Testlar:** kompyuterda 251 ta yashil; bazali 79 ta test faqat GitHub'da ishlaydi (hali ishga tushmagan).
+- **Testlar:** kompyuterda 252 ta yashil; bazali 79 ta test GitHub'da ham yashil (sinov shoxchasi `test-sotuv-boti`,
+  sayt o'zgarmadi).
 
 ### Botni ishga tushirish (siz qilasiz, Livops serveri ochilgandan keyin)
 
