@@ -145,3 +145,56 @@ async def test_lead_flow(client, session):
     assert not (await change_lead_status(session, app_id, "contacted", staff)).changed
     assert (await change_lead_status(session, app_id, "enrolled", staff)).changed
     assert not (await change_lead_status(session, app_id, "rejected", staff)).changed
+
+
+# --------------------------------------------------------------------------- through the webhook
+
+async def test_non_staff_press_rejected(monkeypatch, client, session):
+    from test_telegram_webhook import URL, bot_settings, hdr, make_client, press
+    from tests_helpers import FakeTelegram
+
+    await add_staff(session, 8101, active=False)  # a removed manager counts as nobody
+    oid = await new_order(client, session)
+    tg = FakeTelegram()
+    async with make_client(bot_settings(monkeypatch), tg, session) as c:
+        for i, tg_id in enumerate((8100, 8101)):
+            r = await c.post(URL, json=press(970000 + i, tg_id, f"o:{oid}:preparing"), headers=hdr())
+            assert r.status_code == 200
+    assert (await reload(session, m.Order, oid)).status == "new"
+    assert tg.edited == [] and tg.sent == []  # no order data shown to them
+    assert [text for _, text in tg.answered] == ["⛔ Ruxsat yöq", "⛔ Ruxsat yöq"]
+
+
+async def test_press_edits_every_staff_copy(monkeypatch, client, session):
+    from test_telegram_webhook import URL, bot_settings, hdr, make_client, press
+    from tests_helpers import FakeTelegram
+
+    await add_staff(session, 8201, "owner", name="Ega")
+    await add_staff(session, 8202, name="Jasur")
+    oid = await new_order(client, session)
+    for chat, mid in ((8201, 11), (8202, 22)):
+        await session.execute(m.TgMessage.__table__.insert().values(kind="order", ref_id=oid, chat_id=chat,
+                                                                    message_id=mid))
+    await session.flush()
+    tg = FakeTelegram()
+    async with make_client(bot_settings(monkeypatch), tg, session) as c:
+        await c.post(URL, json=press(971000, 8202, f"o:{oid}:preparing", message_id=22), headers=hdr())
+        await c.post(URL, json=press(971001, 8201, f"o:{oid}:preparing", message_id=11), headers=hdr())
+    first = [(chat, mid) for chat, mid, _, _ in tg.edited[:2]]
+    assert sorted(first) == [(8201, 11), (8202, 22)]
+    assert "Jasur" in tg.edited[0][2]
+    assert [text for _, text in tg.answered] == ["✅ Holat özgardi", "⚠️ Bu allaqaçon özgargan"]
+
+
+async def test_cancel_asks_first(monkeypatch, client, session):
+    from test_telegram_webhook import URL, bot_settings, hdr, make_client, press
+    from tests_helpers import FakeTelegram
+
+    await add_staff(session, 8301, "owner")
+    oid = await new_order(client, session)
+    tg = FakeTelegram()
+    async with make_client(bot_settings(monkeypatch), tg, session) as c:
+        await c.post(URL, json=press(972000, 8301, f"o:{oid}:cancel"), headers=hdr())
+    assert (await reload(session, m.Order, oid)).status == "new"
+    keyboard = tg.edited[-1][3]
+    assert [b["callback_data"] for row in keyboard for b in row] == [f"o:{oid}:cancelled", f"o:{oid}:back"]

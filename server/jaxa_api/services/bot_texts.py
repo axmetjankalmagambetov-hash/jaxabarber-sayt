@@ -18,7 +18,7 @@ STAFF_LANGS = ("uz", "qq")
 Keyboard = list[list[dict[str, str]]]
 
 ORDER_ACTIONS = ("open", "preparing", "ready", "delivered", "cancel", "cancelled", "back")
-LEAD_ACTIONS = ("contacted", "enrolled", "rejected")
+LEAD_ACTIONS = ("open", "contacted", "enrolled", "rejected")
 STAFF_ACTIONS = ("del", "delok", "back")
 _CALLBACK = re.compile(r"^([ocs]):([1-9]\d{0,11}):([a-z]{3,9})$")
 _ALLOWED = {"o": ORDER_ACTIONS, "c": LEAD_ACTIONS, "s": STAFF_ACTIONS}
