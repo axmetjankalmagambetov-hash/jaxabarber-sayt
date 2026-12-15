@@ -83,7 +83,9 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   Phone check + security review passed (2026-12-15). 0004 not applied on Livops yet (with stage 2's server).
 - 0.5.1 (tag `v0.5.1`, local): checkout UX fixes (thanks view not closed by a stray tap, pickup/delivery next step,
   no 'server' jargon, 'back to cart' in stock errors = his 5A, course back label). Delivery-off button: stage 7 (note there).
-- Owner (2026-12-15): orders + course leads -> a separate **sales bot** (manager sees them); `nawbet_bot` only for
-  "book a master" from the site. Stages 5/6 must be re-planned for this (note at the top of their prompts).
+- Re-planned (owner, 2026-12-15): stage 5 = **sales bot inside the site's API server** (orders/leads to staff, status
+  buttons, lists, customer status messages; 0.6.0); stage 6 = login through that bot (0.7.0); bot repo keeps only stage 4
+  (booking links) and 6b (signed "visited?" check for master reviews). Admin = 0.8.0, quality = 0.9.0.
+- Jaxa and his masters have not connected to `nawbet_bot` yet (2026-12-15); a video guide exists in the bot.
 - Owner's admin look reference for stage 7: `promptlar/ilhom/admin-geosales-dashboard.md` (remind him when stage 7 starts).
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.

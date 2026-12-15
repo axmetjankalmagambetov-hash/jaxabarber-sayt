@@ -23,7 +23,7 @@ Tests for the `_w` / `_v<id>_w` flows on a one-master business; a read-only way 
 connect Jaxa and the real masters; bot deploy after the owner's "ha".
 
 ## Out of scope
-Site login and notifications (stage 5). Any site change (site stage 6). Changing the deep-link format (printed QR codes
+Site login and notifications (site stage 5: the site's own sales bot). Any site change (site stage 6). Changing the deep-link format (printed QR codes
 use `s_<slug>`; it must keep working). New migrations (none expected).
 
 ## Read first (bot repo)

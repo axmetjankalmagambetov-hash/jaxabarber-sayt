@@ -152,14 +152,14 @@ overflow, taps ≥ 44 px, inputs ≥ 16 px, the save bar not hidden by the keybo
 - **Site look:** Obsidian Ice; no `backdrop-filter`; no CSS uppercase (`CAPS()`); 2026 Uzbek alphabet on public pages.
 - **One session per folder;** **Git:** branch `bosqich/07-admin-panel-statistika`; Part A and Part B separate commits;
   fast-forward locally; push only after "ha".
-- **Version:** this stage releases site version **0.7.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `0.7.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 0.7.0 — ...`), and tag the final commit `git tag -a v0.7.0 -m "..."`. A later small fix to this stage is `0.7.1`, `0.7.2`... Tags stay local; push only after the owner's "ha".
+- **Version:** this stage releases site version **0.8.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `0.8.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 0.8.0 — ...`), and tag the final commit `git tag -a v0.8.0 -m "..."`. A later small fix to this stage is `0.8.1`, `0.8.2`... Tags stay local; push only after the owner's "ha".
 
 ## What the owner must provide
 Admin look pick; "ha" for the `media` bucket and its keys typed into Vercel; the manager and real masters log in once
 through the bot so he can add them as staff; a phone test.
 
 ## Definition of done
-`VERSION` = `0.7.0` and tag `v0.7.0` on the final commit; Part A: the owner adds a product with a photo from his phone and sees it on the site; a master cannot edit another master
+`VERSION` = `0.8.0` and tag `v0.8.0` on the final commit; Part A: the owner adds a product with a photo from his phone and sees it on the site; a master cannot edit another master
 (test); the role matrix test is green; uploads strip EXIF; every write audited. Part B: stats correct on fixtures and
 owner-only. All tests green; phone checks passed; commits; `HISOBOT.md` `## 2026-MM-DD — 7-bosqich: admin panel`;
 `CLAUDE.md` status; stage 7 ✅ in the overview.

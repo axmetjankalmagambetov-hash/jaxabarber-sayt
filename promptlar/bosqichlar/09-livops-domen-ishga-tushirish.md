@@ -26,7 +26,8 @@ New features or visual changes.
   read-only DB user).
 - `server/` (config names, `static_site.py`, `security.py` headers, `services/notify.py`, `services/ratelimit.py`
   `TRUSTED_IP_HEADER`), `server/requirements.txt`, `vercel.json`.
-- Bot repo (read only): `docs/11-SITE-BRIDGE.md`, `DEPLOY.md` (env names `SITE_URL`, `SITE_SHARED_SECRET`).
+- Bot repo (read only): `docs/11-SITE-BRIDGE.md`, `DEPLOY.md` (env name `SITE_SHARED_SECRET`, visited check only).
+- Sales bot (site stage 5): after the domain move, re-run `server/scripts/set_webhook.py` with the new `API_PUBLIC_URL`.
 - The LivOps connector tools' own descriptions before calling them: `list_presets`, `create_project`, `create_database`,
   `create_database_readonly`, `create_bucket`, `set_bucket_public`, `set_bucket_cors`, `wire_services`, `set_variables`,
   `deploy`, `get_deploy_log`, `get_logs`, `add_domain`, `verify_domain`, `set_domain_redirect`, `list_backups`,
@@ -54,7 +55,7 @@ future (redirect to the domain, recommended / keep as demo).
 - Engine: when `APP_ENV=production` use a small real pool (size 5, overflow 5) instead of `NullPool`; keep
   `statement_cache_size` default (no pgbouncer). Test both settings.
 - Background loop (FastAPI lifespan, only when `BACKGROUND_JOBS=1`): every 30 s `notify.flush()`; every 10 min delete
-  expired `login_requests`, `login_codes`, `bridge_nonces` > 1 h, `rate_limits` > 1 day, revoked/expired `sessions` > 30 days.
+  expired `login_requests`, `login_codes`, `rate_limits` > 1 day, revoked/expired `sessions` > 30 days.
   Errors are caught and logged by type; the loop never dies. Tests with a fake clock.
 - `TRUSTED_IP_HEADER`: find which header Livops' proxy sets (log header NAMES once on a test request, never values),
   set it in env; test the rate limiter key with it.
@@ -79,7 +80,7 @@ retired). Give him the generator command: `python -c "import secrets; print(secr
   `pg_dump --data-only --column-inserts --table=… ` then `psql` (or a small Python copier
   `server/scripts/copy_catalog.py --from <env> --to <env>` that also resets identity sequences with `setval`).
   Do NOT copy: `customers, order_contacts, orders, order_items, payments, course_applications, addresses, favorites,
-  reviews, events, sessions, login_requests, login_codes, bridge_nonces, rate_limits, notify_outbox, audit_log`.
+  reviews, events, sessions, login_requests, login_codes, rate_limits, notify_outbox, audit_log`.
   The owner runs the commands that touch the databases (copy-ready PowerShell), or you run them after his "ha".
 - Images: `server/scripts/copy_bucket.py` (boto3, source and destination from two env prefixes, copies `media/` keys,
   skips existing, prints counts only). Seeded `./assets/...` paths need nothing.
