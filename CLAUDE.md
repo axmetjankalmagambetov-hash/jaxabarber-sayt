@@ -74,15 +74,13 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
 - Left for stage 2: open the Livops API server (~29 000 so'm/month) **on/after 2026-12-16** (owner: wait for Pro's
   300 credits so the nawbet bot is paid), apply 0003 there, pick how the site reaches `/api` (Vercel rewrite or whole
   site on Livops), push after his "ha", verify live, then VERSION 0.4.0 + tag.
-- Stage 3 in progress (branch `bosqich/03-dokon-buyurtmalar` from stage 2's branch; plan
-  `docs/superpowers/plans/2026-12-14-bosqich-03.md`). Server part DONE (tasks 1-6): migration 0004 (`notify_outbox`,
-  idempotency columns), `services/pricing.py`, `services/requests.py`, POST guard (JSON + Origin = `SITE_URL`),
-  `GET /api/site-config`, `POST /api/orders`, `GET /api/orders/{number}?t=`, `POST /api/course-applications`.
-  View token = HMAC(`SESSION_SECRET`, idempotency key) so a replay returns the same token. DB tests not run yet
-  (need a push to a `test-*` branch: his "ha"). Owner: delivery fee + legal facts are edited in the stage 7 admin
-  (`settings.delivery.fee`, `settings.legal`). Site part DONE (tasks 8-9): `js/checkout.js`, sheet = his
-  variant B, no test notice (his call), course = lead form. DB tests green on CI (`test-orders`). Task 10 DONE: `oferta.html`,
-  `maxfiylik.html` (`data/legal.js`, `js/legal.js`, noindex drafts, owner approves text). Next: task 11 (checks, 0.5.0).
+- Stage 3 DONE = 0.5.0 (tag `v0.5.0`, local, branch `bosqich/03-dokon-buyurtmalar`; not pushed, site unchanged live).
+  Migration 0004 (`notify_outbox`, idempotency), server pricing, POST guard (JSON + Origin = `SITE_URL`),
+  `GET /api/site-config`, `POST /api/orders`, `GET /api/orders/{number}?t=` (view token = HMAC(`SESSION_SECRET`,
+  idempotency key)), `POST /api/course-applications`; free delivery once per phone; site `js/checkout.js` (his variant
+  B, no test notice, course = lead form); `oferta.html` / `maxfiylik.html` (noindex drafts, facts `[...]` until the
+  stage 7 admin: `settings.delivery.fee`, `settings.legal`). DB tests green on CI (`test-orders` = `de00d25`).
+  Phone check + security review passed (2026-12-15). 0004 not applied on Livops yet (with stage 2's server).
 - Owner (2026-12-15): orders + course leads -> a separate **sales bot** (manager sees them); `nawbet_bot` only for
   "book a master" from the site. Stages 5/6 must be re-planned for this (note at the top of their prompts).
 - Owner's admin look reference for stage 7: `promptlar/ilhom/admin-geosales-dashboard.md` (remind him when stage 7 starts).

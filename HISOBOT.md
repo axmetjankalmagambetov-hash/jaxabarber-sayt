@@ -590,7 +590,7 @@ Egasi telefonda topdi va variantlardan tanladi:
   Pro tarifning 300 krediti tushgandan keyin. Undan keyin: sayt `/api` ga ulanadi (Vercel orqali yoki butun sayt
   Livops'ga — o'shanda tanlanadi), push (sizning "ha"ingiz bilan), jonli saytda tekshiruv. Shundan keyin 0.4.0 belgisi.
 
-## 2026-12-15 — 0.5.0 (jarayonda, hali chiqarilmadi) — 3-bosqich: do'kon va buyurtmalar
+## 2026-12-15 — 0.5.0 — 3-bosqich: do'kon va buyurtmalar
 
 - **Server:** buyurtma (`POST /api/orders`), buyurtmani ko'rish (`GET /api/orders/JB-…?t=…`), kursga ariza
   (`POST /api/course-applications`), `GET /api/site-config`. Narxni faqat server hisoblaydi; qoldiq bitta
@@ -613,4 +613,13 @@ Egasi telefonda topdi va variantlardan tanladi:
   manzil, telefon — `[...]` (sariq), admin panelda (7-bosqich) to'ldirilgach o'zi chiqadi. Google'ga ko'rinmaydi
   (`noindex`, sitemap'da yo'q) — siz matnni tasdiqlaguncha. Pastki qatorda (footer) va formadagi rozilik yonida
   havola bor. Ko'rish: `screenshots/bosqich-03/oferta-maxfiylik-390.png`.
-- Qoldi: telefon tekshiruvi, xavfsizlik ko'rigi, 0.5.0.
+- **Telefon tekshiruvi:** 360/390/412 px, balandligi 800 va 500 (klaviatura ochiq), qoraqalpoqcha va o'zbekcha —
+  buyurtma oynasi, "Rahmat", kurs arizasi, oferta, maxfiylik. Ekrandan chiqib ketish yo'q, xato yo'q, himoya
+  qoidasi (CSP) buzilishi yo'q. Rozilik qatori butunligicha bosiladi (44 px).
+- **Xavfsizlik ko'rigi:** jiddiy muammo topilmadi (narxni soxtalab bo'lmaydi, begona buyurtmani ko'rib bo'lmaydi,
+  ism/telefon xabarlar navbatiga va loglarga tushmaydi).
+- **Qulaylik ko'rigi — takliflar (hali qilinmadi, sizning tanlovingiz):** "Rahmat" oynasi fonga bosilsa yopilib,
+  buyurtma raqami yo'qoladi; olib ketishda "qayerga, qachon" yozilmagan; "server hisoblaydi" so'zi mijozga
+  tushunarsiz; yetkazish o'chirilganda tugma baribir ko'rinadi; "qoldiq yetmadi" xatosida savatga qaytish tugmasi
+  yo'q; kurs oynasida orqaga tugmasining nomi "Savatga qaytiş".
+- Testlar: kompyuterda 157 ta yashil (43 tasi bazali — GitHub'da yashil). Saytga push qilinmadi.
