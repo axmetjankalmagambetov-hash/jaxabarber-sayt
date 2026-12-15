@@ -86,6 +86,12 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
 - Re-planned (owner, 2026-12-15): stage 5 = **sales bot inside the site's API server** (orders/leads to staff, status
   buttons, lists, customer status messages; 0.6.0); stage 6 = login through that bot (0.7.0); bot repo keeps only stage 4
   (booking links) and 6b (signed "visited?" check for master reviews). Admin = 0.8.0, quality = 0.9.0.
+- Stage 5 code DONE locally (branch `bosqich/05-sotuv-boti`, plan `docs/superpowers/plans/2026-12-15-bosqich-05.md`,
+  VERSION still 0.5.1, no tag): migration 0005, `services/telegram.py`, `bot_texts.py` (his picks 1A / 3A / 4A, uz in the
+  2026 alphabet), `notify.py` (sender loop in the lifespan), `order_status.py`, `bot_handlers.py`, `/api/tg/webhook`,
+  `followUrl` + "Rahmat" variant C, `server/scripts/set_webhook.py`, owner guide in `HISOBOT.md`. Left: CI DB tests
+  (`test-*` push, his "ha"), then after stage 2's Livops server: BotFather bot, env, 0005 on Livops, `set_webhook.py`,
+  phone checks → VERSION 0.6.0 + tag.
 - Jaxa and his masters have not connected to `nawbet_bot` yet (2026-12-15); a video guide exists in the bot.
 - Owner's admin look reference for stage 7: `promptlar/ilhom/admin-geosales-dashboard.md` (remind him when stage 7 starts).
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.

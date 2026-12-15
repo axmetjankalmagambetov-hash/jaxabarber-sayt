@@ -635,3 +635,32 @@ Egasi telefonda topdi va variantlardan tanladi:
 - Kurs oynasida orqaga tugmasi "Kursga qaytiş" deb ataladi.
 - Qoldi (sizning qaroringiz): yetkazish o'chirilganda tugmani yashirish — 7-bosqichda, admin panel bilan birga.
 - Testlar: kompyuterda 160 ta yashil. Saytga push qilinmadi.
+
+## 2026-12-15 — 0.6.0 (kod qismi, hali ishga tushmagan) — 5-bosqich: sotuv boti
+
+- **Sotuv boti sayt serverining ichida** (alohida server va pul kerak emas). Bot tokeni yozilmaguncha bot o'chiq,
+  buyurtmalar esa odatdagidek qabul qilinaveradi.
+- **Yangi buyurtma va kurs arizasi** sizga va menejerga keladi (siz tanlagan 1A: belgilar bilan, bo'limlarga
+  ajratilgan). Telegram ishlamay qolsa, bot 1, 5, 30, 120 daqiqadan keyin qayta urinadi; bir odamga ikki marta yubormaydi.
+- **Tugmalar:** ✅ Qabul qilindi → 📦 Tayyor → 🤝 Topşirildi. Yetkazishda: 🚚 Yölga çiqdi → ✅ Yetkazildi.
+  ❌ Bekor qiliş ikkinchi marta so'raydi; bekor bo'lsa tovar omborga qaytadi. Bir kishi bossa — hamma xodimdagi xabar
+  o'zgaradi va kim bosgani yoziladi. Ikki kishi bir vaqtda bossa, bittasi o'tadi.
+- **Buyruqlar:** /buyurtmalar (oçiq buyurtmalar), /arizalar (yangi arizalar), /xodim (menejer uçun bir martalik havola,
+  24 soat), /xodimlar (xodimlar ro'yxati, öçiriş).
+- **Mijoz:** "Rahmat" oynasida asosiy tugma "Telegram'da kuzatiş" (siz tanlagan C). Mijoz botga ulansa, holat
+  xabarlarini öz tilida oladi (siz tanlagan 3A). Botga oddiy kirganda — salomlashish va "Dökonni oçiş" (4A).
+- **Xavfsizlik:** Telegram'dan kelgan so'rov maxfiy kalit bilan tekshiriladi; begona odam tugmani bosa olmaydi va
+  buyurtma ma'lumotini ko'rmaydi; havolalar bazada faqat shifrlangan izi bilan saqlanadi; har bir holat o'zgarişi yoziladi.
+- Bazaga 4 ta yangi jadval (migratsiya 0005) — Livops bazasiga hali qo'llanmagan.
+- **Testlar:** kompyuterda 251 ta yashil; bazali 79 ta test faqat GitHub'da ishlaydi (hali ishga tushmagan).
+
+### Botni ishga tushirish (siz qilasiz, Livops serveri ochilgandan keyin)
+
+1. **Bot oching:** Telegram'da @BotFather → `/newbot` → nom (masalan "Jaxa Barber Dökon") → username (`_bot` bilan
+   tugaydi, masalan `jaxabarber_shop_bot`). BotFather bergan tokenni hech kimga ko'rsatmang.
+2. **Telegram ID'ingiz:** @userinfobot ga yozing — u raqamingizni aytadi.
+3. **Livops'da sayt serveri sozlamalariga** shu nomlar bilan qiymat yozing:
+   `SALES_BOT_TOKEN` (token), `SALES_BOT_USERNAME` (username, @ siz), `TG_WEBHOOK_SECRET` (kamida 32 ta tasodifiy
+   belgi), `API_PUBLIC_URL` (serverning https manzili), `OWNER_TG_ID` (sizning ID).
+4. **Bir marta:** `.venv\Scripts\python server\scripts\set_webhook.py` — "ok" chiqishi kerak.
+5. **Menejer:** botga /xodim yozing → havolani menejerga yuboring → u bosadi va qo'shiladi.

@@ -65,6 +65,9 @@ master_id)`; every route declares it (a test walks the app's routes and fails if
   field (name 80, description 600, bio 600); Uzbek stays as typed (the page shows it).
 - Bundles: the admin sends items + `discountPct`; the price shown in the form comes from `GET /api/admin/bundles/{id}/price`
   using the same `services/pricing.py` rule. No price field accepted.
+  **Stage 5 note:** cancelling an order returns bundle stock by the bundle's *current* composition
+  (`services/order_status.py`). Before bundle items become editable, snapshot the composition per order line (e.g.
+  `order_items.parts jsonb`) and return stock from that snapshot.
 - Products: `mxikCode` (17 digits or empty), `packageCode`, `vatPercent` (0–100 or empty) editable now (needed for stage 10).
 - Orders: `GET /api/admin/orders?status=&q=` (q = number or last 4 phone digits), `GET /{number}` (with contact),
   `POST /{number}/status` {to}. Allowed transitions: `new→preparing→ready→delivered`, any non-final → `cancelled`.
