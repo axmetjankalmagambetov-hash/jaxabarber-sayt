@@ -1488,7 +1488,7 @@ function renderCheckout() {
   const lead = state.checkoutMode === 'lead';
   const thanks = state.checkoutView === 'thanks';
   els.checkoutTitle.textContent = lead ? c.leadTitle : c.title;
-  els.checkoutBack.setAttribute('aria-label', c.back);
+  els.checkoutBack.setAttribute('aria-label', lead ? c.leadBack : c.back);
   els.checkoutBack.hidden = thanks;
   els.checkoutClose.setAttribute('aria-label', c.close);
   els.checkoutForm.hidden = thanks;
@@ -1690,7 +1690,11 @@ function renderThanks() {
   els.thanksTitle.textContent = isOrder ? c.thanksTitle : c.leadThanks;
   els.thanksNumberBlock.hidden = !isOrder;
   els.thanksSummary.hidden = !isOrder;
-  els.thanksContact.textContent = isOrder ? c.contact : c.leadContact;
+  els.thanksContact.textContent = !isOrder
+    ? c.leadContact
+    : result.order.deliveryMethod === 'delivery'
+      ? c.contactDelivery
+      : c.contactPickup.replace('{hours}', s.drawer.hoursValue);
   els.thanksShop.textContent = c.shop;
   els.thanksView.hidden = !(isOrder && result.token);
   if (!isOrder) return;
@@ -1963,7 +1967,10 @@ function wireEvents() {
   });
   els.cartCheckoutBtn.addEventListener('click', () => openCheckout('order'));
   els.checkoutClose.addEventListener('click', closeCheckout);
-  els.checkoutBackdrop.addEventListener('click', closeCheckout);
+  // on the thanks view a stray tap must not close it: the order number would be lost (no login yet)
+  els.checkoutBackdrop.addEventListener('click', () => {
+    if (state.checkoutView !== 'thanks') closeCheckout();
+  });
   els.checkoutBack.addEventListener('click', () => {
     const mode = state.checkoutMode;
     closeCheckout();
@@ -2226,7 +2233,9 @@ function wireEvents() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (state.langDropdownOpen) setLangDropdown(false);
-      else if (state.checkoutOpen) closeCheckout();
+      else if (state.checkoutOpen) {
+        if (state.checkoutView !== 'thanks') closeCheckout();
+      }
       else if (state.lightboxWorkId) closeLightbox();
       else if (state.masterModalId) closeMasterModal();
       else if (state.courseModalId) closeCourseModal();

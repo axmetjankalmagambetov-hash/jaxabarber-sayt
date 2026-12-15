@@ -271,3 +271,42 @@ def test_order_link_opens_view_and_hides_token(page_at):
     assert page.locator("#thanks-number").inner_text() == "JB-00042"
     assert "tok123" not in page.url
     assert seen and seen[0].endswith("/api/orders/JB-00042?t=tok123")
+
+
+def test_thanks_view_survives_stray_tap_and_escape(page_at):
+    p = page_at(390, path="?lang=uz", init_script=SEED_CART)
+    Api(p.page.context)
+    page = p.page
+    open_checkout(page)
+    fill(page)
+    page.click("#checkout-submit")
+    page.wait_for_selector("#checkout-thanks:not([hidden])")
+    # pickup: the next step names the manager and the salon hours, not "the barber"
+    contact = page.locator("#thanks-contact").inner_text()
+    assert "Menejer" in contact and "09:00–21:00" in contact
+    page.mouse.click(195, 10)  # the dimmed backdrop above the sheet
+    page.keyboard.press("Escape")
+    assert page.locator("#checkout-sheet").is_visible()
+    assert page.locator("#thanks-number").inner_text() == "JB-00042"
+    page.click("#checkout-close")
+    assert page.locator("#checkout-sheet").is_hidden()
+    assert p.errors == []
+
+
+def test_summary_note_has_no_jargon(page_at):
+    p = page_at(390, path="?lang=uz", init_script=SEED_CART)
+    Api(p.page.context)
+    open_checkout(p.page)
+    assert "server" not in p.page.locator("#co-summary").inner_text().lower()
+
+
+def test_lead_back_button_returns_to_the_course(page_at):
+    p = page_at(390, path="?lang=uz")
+    Api(p.page.context)
+    page = p.page
+    page.locator("[data-open-course]").first.click()
+    page.click("#course-modal-add-btn")
+    page.wait_for_selector("#checkout-sheet:not([hidden])")
+    assert page.get_attribute("#checkout-back", "aria-label") == "Kursga qaytiş"
+    page.click("#checkout-back")
+    assert page.locator("#course-modal-add-btn").is_visible()
