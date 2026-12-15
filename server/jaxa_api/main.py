@@ -12,15 +12,15 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import Settings, get_settings
-from .routes import public
+from .routes import public, site_config
 from .security import media_host, security_headers
 from .static_site import mount_site
 
 log = logging.getLogger("jaxa_api")
 MAX_BODY_BYTES = 64 * 1024
 
-ERROR_CODES = {400: "bad_request", 404: "not_found", 405: "method_not_allowed", 413: "body_too_large",
-               422: "invalid_input", 429: "too_many_requests"}
+ERROR_CODES = {400: "bad_request", 403: "bad_origin", 404: "not_found", 405: "method_not_allowed", 413: "body_too_large",
+               415: "json_required", 422: "invalid_input", 429: "too_many_requests"}
 
 
 def create_app(settings: Optional[Settings] = None) -> FastAPI:
@@ -66,6 +66,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return JSONResponse({"error": "internal"}, status_code=500)
 
     app.include_router(public.router)
+    app.include_router(site_config.router)
     @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
     async def api_not_found(rest: str) -> JSONResponse:  # unknown /api/* is a JSON 404, never the site's 404 page
         return JSONResponse({"error": "not_found"}, status_code=404)

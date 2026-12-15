@@ -34,3 +34,5 @@ async def test_unknown_values_stay_null(session):
     delivery = (await session.get(m.Setting, "delivery")).value
     assert salon["phone"] is None and salon["map"] is None and salon["instagram"] is None
     assert delivery["fee"] is None and delivery["free_threshold"] == 200000
+    legal = (await session.get(m.Setting, "legal")).value
+    assert legal == {"businessName": None, "ownerForm": None, "address": None, "taxId": None, "phone": None}

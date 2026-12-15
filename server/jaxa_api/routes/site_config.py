@@ -1,0 +1,45 @@
+"""GET /api/site-config: what the forms need besides the catalog. Answers even when the database is down
+(then delivery fee and legal facts are null, and the site shows "narxi kelishiladi" / "[...]")."""
+from __future__ import annotations
+
+import asyncio
+import logging
+from typing import Any
+
+from fastapi import APIRouter
+from fastapi.responses import JSONResponse
+from sqlalchemy import select
+
+from .. import models as m
+from ..config import get_settings
+from ..db import get_engine
+from ..seed import LEGAL_KEYS
+
+log = logging.getLogger("jaxa_api")
+router = APIRouter(prefix="/api")
+DB_TIMEOUT_S = 3.0
+
+
+async def _settings() -> dict[str, Any]:
+    async with get_engine().connect() as conn:
+        rows = await conn.execute(select(m.Setting.key, m.Setting.value).where(m.Setting.key.in_(("delivery", "legal"))))
+        return {key: value for key, value in rows}
+
+
+@router.get("/site-config")
+async def site_config() -> JSONResponse:
+    try:
+        values = await asyncio.wait_for(_settings(), timeout=DB_TIMEOUT_S)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("site-config: database read failed (%s)", type(exc).__name__)
+        values = {}
+    delivery = values.get("delivery") or {}
+    legal = values.get("legal") or {}
+    body = {
+        "testMode": get_settings().app_env != "production",
+        "deliveryFee": delivery.get("fee"),
+        "freeDeliveryThreshold": delivery.get("free_threshold"),
+        "deliveryEnabled": delivery.get("enabled", True),
+        "legal": {key: legal.get(key) for key in LEGAL_KEYS},
+    }
+    return JSONResponse(body, headers={"Cache-Control": "no-store"})

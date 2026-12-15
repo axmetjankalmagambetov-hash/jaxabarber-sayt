@@ -45,6 +45,9 @@ async def _sync_children(session: AsyncSession, model: Any, parent_col: str, par
         await session.delete(extra)
 
 
+LEGAL_KEYS = ("businessName", "ownerForm", "address", "taxId", "phone")
+
+
 async def seed(session: AsyncSession, data: dict[str, Any]) -> dict[str, int]:
     salon = data["SALON_INFO"]
 
@@ -64,6 +67,7 @@ async def seed(session: AsyncSession, data: dict[str, Any]) -> dict[str, int]:
         "delivery": {"fee": None, "free_threshold": salon["freeDeliveryThreshold"], "enabled": True},
         "highlights": data["HIGHLIGHTS"],
         "booking": {"bot_username": None, "default_slug": None},
+        "legal": dict.fromkeys(LEGAL_KEYS),  # oferta / maxfiylik facts: the owner fills them in the admin (stage 7)
         "shop_filters": {"hair_types": data["HAIR_TYPES"], "collections": data["SHOP_COLLECTIONS"]},
     }
     for key, value in defaults.items():
