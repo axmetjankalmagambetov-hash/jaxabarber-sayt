@@ -92,6 +92,9 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   `followUrl` + "Rahmat" variant C, `server/scripts/set_webhook.py`, owner guide in `HISOBOT.md`. DB tests green on CI
   (`test-sotuv-boti` = `79b94d5`, 2026-12-15). Left: after stage 2's Livops server: BotFather bot, env, 0005 on Livops, `set_webhook.py`,
   phone checks → VERSION 0.6.0 + tag.
+- Salon staff (owner, 2026-12-15): Jaxa + 5 apprentice masters (shogird ustalar). The site shows Jaxa + 2 sample
+  masters (Dawlet, Azamat, NAMUNA); replace with the real 5 in stage 4/8 (names, photos, services from Jaxa).
+  Owner has created the sales bot in BotFather (2026-12-15); token goes to Livops env with stage 2's server.
 - Jaxa and his masters have not connected to `nawbet_bot` yet (2026-12-15); a video guide exists in the bot.
 - Owner's admin look reference for stage 7: `promptlar/ilhom/admin-geosales-dashboard.md` (remind him when stage 7 starts).
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.
