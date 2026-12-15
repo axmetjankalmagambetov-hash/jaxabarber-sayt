@@ -589,3 +589,20 @@ Egasi telefonda topdi va variantlardan tanladi:
 - **Hali qilinmagan:** API serverini Livops'da ochish (~29 000 so'm/oy). Egasi bilan kelishuv: **16-dekabrda**,
   Pro tarifning 300 krediti tushgandan keyin. Undan keyin: sayt `/api` ga ulanadi (Vercel orqali yoki butun sayt
   Livops'ga — o'shanda tanlanadi), push (sizning "ha"ingiz bilan), jonli saytda tekshiruv. Shundan keyin 0.4.0 belgisi.
+
+## 2026-12-15 — 0.5.0 (jarayonda, hali chiqarilmadi) — 3-bosqich: do'kon va buyurtmalar
+
+- **Server:** buyurtma (`POST /api/orders`), buyurtmani ko'rish (`GET /api/orders/JB-…?t=…`), kursga ariza
+  (`POST /api/course-applications`), `GET /api/site-config`. Narxni faqat server hisoblaydi; qoldiq bitta
+  amalda kamayadi; ikki marta bosish = bitta buyurtma; 10 daqiqada 5 ta buyurtma / 3 ta ariza chegarasi.
+  Bazaga 0004 qo'shildi (`notify_outbox` — botga yuboriladigan xabarlar navbati, ichida ism/telefon yo'q).
+- **Sayt:** savat sahifa yangilanganda saqlanadi; "Rasmiylaştiriş" pastdan chiqadigan oynani ochadi (siz
+  tanlagan B varianti): ism, telefon, olib ketish / "Yetkazib beriş", manzil, izoh, rozilik; keyin "Rahmat" va
+  buyurtma raqami. Kurs oynasidagi tugma endi "Yoziliş" (ism + telefon), kurs savatga tushmaydi.
+  Eski "Telegram orqali yuboriş" olib tashlandi (sizning "ha"ingiz bilan).
+- **Sizning qarorlaringiz:** sinov yozuvi kerak emas; yetkazish narxi va oferta ma'lumotlari admin panelda
+  (7-bosqich) kiritiladi — hozircha "narxi kelişiladi" / `[...]`; buyurtma va arizalar alohida **sotuv botiga**
+  boradi (5–6-bosqichlar shunga qayta rejalanadi), navbat boti faqat ustaga yozilish uchun.
+- Ko'rish: `web/obsidian-ice-design/screenshots/bosqich-03/B-tayyor-*.png`.
+- Testlar: kompyuterda 145 ta yashil; bazali testlar GitHub'da (`test-orders`) yashil. Saytga push qilinmadi.
+- Qoldi: oferta va maxfiylik sahifalari, telefon tekshiruvi, xavfsizlik ko'rigi, 0.5.0.

@@ -14,6 +14,10 @@ import { WHY_US } from '../data/catalog.js';
 import { loadCatalog } from './data-source.js';
 import { formatPrice } from './format.js';
 import { safeUrl } from './safe.js';
+import {
+  KeyKeeper, MAX_QTY, getJson, keepKnown, leadBody, orderBody, orderLink, postJson, previewFee, readCart,
+  saveToken, validateForm, writeCart,
+} from './checkout.js';
 import { initMacroClipper } from './macro-clipper.js';
 // three.js (~670 KB) is loaded lazily: the hero chair after the page has loaded and gone idle, the product
 // viewer on the first product modal. The first screen on a phone no longer waits for it.
@@ -105,8 +109,20 @@ const state = {
   favorites: new Set(),
   // Cart
   cart: [],
+  cartRestored: false, // the saved cart is read once the catalog is known; nothing is saved before that
   deliveryMethod: 'pickup',
+  // Checkout / course sign-up sheet
+  checkoutOpen: false,
+  checkoutMode: 'order', // 'order' | 'lead'
+  checkoutView: 'form', // 'form' | 'thanks'
+  leadCourseId: null,
+  siteConfig: null,
+  sending: false,
+  lastResult: null,
 };
+
+const orderKeys = new KeyKeeper();
+const leadKeys = new KeyKeeper();
 
 let clipperController = null;
 let chair3dController = null;
@@ -398,6 +414,45 @@ const els = {
   modalOrderLink: $('modal-order-link'),
   // Toast
   toastStack: $('toast-stack'),
+  // checkout sheet
+  checkoutBackdrop: $('checkout-backdrop'),
+  checkoutSheet: $('checkout-sheet'),
+  checkoutBack: $('checkout-back'),
+  checkoutClose: $('checkout-close'),
+  checkoutTitle: $('checkout-title'),
+  checkoutForm: $('checkout-form'),
+  checkoutCourse: $('checkout-course'),
+  coNameLabel: $('co-name-label'),
+  coName: $('co-name'),
+  coPhoneLabel: $('co-phone-label'),
+  coPhone: $('co-phone'),
+  coMethodGroup: $('co-method-group'),
+  coAddressField: $('co-address-field'),
+  coAddressLabel: $('co-address-label'),
+  coAddress: $('co-address'),
+  coCommentLabel: $('co-comment-label'),
+  coComment: $('co-comment'),
+  coConsent: $('co-consent'),
+  coConsentText: $('co-consent-text'),
+  coPolicyLink: $('co-policy-link'),
+  coSummary: $('co-summary'),
+  coPrelimLabel: $('co-prelim-label'),
+  coPrelimValue: $('co-prelim-value'),
+  coFeeLabel: $('co-fee-label'),
+  coFeeValue: $('co-fee-value'),
+  coNote: $('co-note'),
+  coFormError: $('co-form-error'),
+  checkoutFoot: $('checkout-foot'),
+  checkoutSubmit: $('checkout-submit'),
+  checkoutThanks: $('checkout-thanks'),
+  thanksTitle: $('thanks-title'),
+  thanksNumberBlock: $('thanks-number-block'),
+  thanksNumberLabel: $('thanks-number-label'),
+  thanksNumber: $('thanks-number'),
+  thanksSummary: $('thanks-summary'),
+  thanksContact: $('thanks-contact'),
+  thanksView: $('thanks-view'),
+  thanksShop: $('thanks-shop'),
 };
 
 function t() {
@@ -416,6 +471,7 @@ function syncBodyLock() {
   const locked =
     state.drawerOpen ||
     state.cartOpen ||
+    state.checkoutOpen ||
     state.accountOpen ||
     Boolean(state.productModalId) ||
     Boolean(state.bundleModalId) ||
@@ -531,7 +587,7 @@ function getCartItemInfo(entry) {
 function addToCart(kind, id, { silent = false } = {}) {
   const key = `${kind}:${id}`;
   const existing = state.cart.find((c) => c.key === key);
-  if (existing) existing.qty += 1;
+  if (existing) existing.qty = Math.min(MAX_QTY, existing.qty + 1);
   else state.cart.push({ key, kind, id, qty: 1 });
 
   renderCart();
@@ -549,7 +605,7 @@ function addToCart(kind, id, { silent = false } = {}) {
 function changeCartQty(key, delta) {
   const idx = state.cart.findIndex((c) => c.key === key);
   if (idx === -1) return;
-  state.cart[idx].qty += delta;
+  state.cart[idx].qty = Math.min(MAX_QTY, state.cart[idx].qty + delta);
   if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
   renderCart();
 }
@@ -939,6 +995,8 @@ function renderCart() {
     })
     .join('');
 
+  if (state.cartRestored) writeCart(state.cart);
+  if (state.checkoutOpen && state.checkoutView === 'form') renderCheckoutSummary();
   if (state.accountOpen) renderAccountModal();
 }
 
@@ -1331,28 +1389,355 @@ function closeCart() {
   syncBodyLock();
 }
 
-/* ---------- Smart Telegram Checkout ---------- */
-function handleTelegramCheckout() {
-  if (state.cart.length === 0) return;
-  const s = t();
-  const sub = cartSubtotal();
-  const methodLabel = state.deliveryMethod === 'pickup' ? s.cart.methodPickup : s.cart.methodDelivery;
-  const lines = [
-    `Jaxa Barber — ${s.cart.title}:`,
-    ...state.cart.map((entry, idx) => {
-      const info = getCartItemInfo(entry);
-      return `${idx + 1}. ${info.title} × ${entry.qty} = ${formatPrice(info.price * entry.qty, s.meta.currency)}`;
-    }),
-    `${s.meta.deliveryLabel}: ${methodLabel}`,
-    `${s.cart.subtotalLabel}: ${formatPrice(sub, s.meta.currency)}`,
-  ];
-  const orderText = lines.join('\n');
+/* ---------- Checkout / course sign-up sheet (stage 3, variant B) ---------- */
+function restoreCart() {
+  if (state.cartRestored) return;
+  const { kept, dropped } = keepKnown(readCart(), { products: PRODUCTS, bundles: BUNDLES });
+  const merged = kept.map((e) => ({ key: `${e.kind}:${e.id}`, ...e }));
+  state.cart.forEach((e) => {
+    if (!merged.some((m) => m.key === e.key)) merged.push(e);
+  });
+  state.cart = merged;
+  state.cartRestored = true;
+  renderCart();
+  if (dropped.length) showToast(t().checkout.errors.cartDropped);
+}
 
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(orderText).catch(() => {});
+function refreshCatalog() {
+  loadCatalog()
+    .then(({ data, source }) => {
+      applyCatalog(data);
+      els.html.dataset.catalogSource = source;
+      renderCatalogSections();
+    })
+    .catch(() => {});
+}
+
+function loadSiteConfig() {
+  if (state.siteConfig) return;
+  getJson('/api/site-config').then((config) => {
+    if (!config || typeof config !== 'object') return;
+    state.siteConfig = config;
+    if (state.checkoutOpen) renderCheckoutSummary();
+  });
+}
+
+const CHECKOUT_FIELDS = {
+  name: () => [els.coName, 'co-name-err'],
+  phone: () => [els.coPhone, 'co-phone-err'],
+  address: () => [els.coAddress, 'co-address-err'],
+  comment: () => [els.coComment, 'co-comment-err'],
+  consent: () => [els.coConsent, 'co-consent-err'],
+};
+
+function placeSheet() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  // the sheet follows the on-screen keyboard so the submit button stays visible
+  const hidden = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+  els.checkoutSheet.style.bottom = `${hidden}px`;
+  els.checkoutSheet.style.top = `${vv.offsetTop + (hidden > 0 ? 8 : 28)}px`;
+}
+
+function followKeyboard(on) {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const method = on ? 'addEventListener' : 'removeEventListener';
+  vv[method]('resize', placeSheet);
+  vv[method]('scroll', placeSheet);
+  if (on) placeSheet();
+  else {
+    els.checkoutSheet.style.top = '';
+    els.checkoutSheet.style.bottom = '';
   }
-  showToast(s.cart.orderCopied);
-  window.open(u(SALON_INFO.bookingUrl) || './', '_blank', 'noopener,noreferrer');
+}
+
+function openCheckout(mode, courseId = null) {
+  if (mode === 'order' && state.cart.length === 0) return;
+  if (state.cartOpen) closeCart();
+  if (els.toastStack) els.toastStack.replaceChildren();
+  state.checkoutOpen = true;
+  state.checkoutMode = mode;
+  state.checkoutView = 'form';
+  state.leadCourseId = courseId;
+  clearAllErrors();
+  renderCheckout();
+  els.checkoutBackdrop.hidden = false;
+  els.checkoutSheet.hidden = false;
+  els.checkoutSheet.setAttribute('tabindex', '-1');
+  els.checkoutSheet.focus({ preventScroll: true });
+  syncBodyLock();
+  followKeyboard(true);
+  loadSiteConfig();
+}
+
+function closeCheckout() {
+  state.checkoutOpen = false;
+  state.checkoutView = 'form';
+  els.checkoutBackdrop.hidden = true;
+  els.checkoutSheet.hidden = true;
+  followKeyboard(false);
+  syncBodyLock();
+}
+
+function renderCheckout() {
+  const s = t();
+  const c = s.checkout;
+  const lead = state.checkoutMode === 'lead';
+  const thanks = state.checkoutView === 'thanks';
+  els.checkoutTitle.textContent = lead ? c.leadTitle : c.title;
+  els.checkoutBack.setAttribute('aria-label', c.back);
+  els.checkoutBack.hidden = thanks;
+  els.checkoutClose.setAttribute('aria-label', c.close);
+  els.checkoutForm.hidden = thanks;
+  els.checkoutFoot.hidden = thanks;
+  els.checkoutThanks.hidden = !thanks;
+
+  const course = lead ? COURSES.find((x) => x.id === state.leadCourseId) : null;
+  els.checkoutCourse.hidden = !course;
+  els.checkoutCourse.textContent = course ? course.title[state.lang] : '';
+  els.coNameLabel.textContent = c.name;
+  els.coPhoneLabel.textContent = c.phone;
+  els.coAddressLabel.textContent = c.address;
+  els.coAddress.placeholder = c.addressPh;
+  els.coCommentLabel.textContent = c.comment;
+  els.coConsentText.textContent = c.consent;
+  els.coPolicyLink.textContent = c.policy;
+  els.coMethodGroup.hidden = lead;
+  els.coSummary.hidden = lead;
+  els.coMethodGroup.querySelectorAll('[data-delivery-method]').forEach((b) => {
+    b.textContent = b.getAttribute('data-delivery-method') === 'pickup' ? s.cart.methodPickup : s.cart.methodDelivery;
+  });
+  renderSubmitButton();
+  renderCheckoutSummary();
+  if (thanks) renderThanks();
+}
+
+function renderSubmitButton() {
+  const c = t().checkout;
+  els.checkoutSubmit.disabled = state.sending;
+  els.checkoutSubmit.textContent = state.sending ? c.sending : state.checkoutMode === 'lead' ? c.leadSubmit : c.submit;
+}
+
+function renderCheckoutSummary() {
+  const s = t();
+  const c = s.checkout;
+  const lead = state.checkoutMode === 'lead';
+  els.coAddressField.hidden = lead || state.deliveryMethod !== 'delivery';
+  if (lead) return;
+  const sub = cartSubtotal();
+  els.coPrelimLabel.textContent = c.prelim;
+  els.coPrelimValue.textContent = formatPrice(sub, s.meta.currency);
+  els.coFeeLabel.textContent = c.fee;
+  const fee = previewFee(sub, state.deliveryMethod, state.siteConfig);
+  els.coFeeValue.textContent =
+    fee === null ? c.feeAgreed : fee === 0 && state.deliveryMethod === 'delivery' ? c.feeFree : formatPrice(fee, s.meta.currency);
+  els.coNote.textContent = c.note;
+}
+
+function readCheckoutForm() {
+  return {
+    name: els.coName.value,
+    phone: els.coPhone.value,
+    method: state.deliveryMethod,
+    address: els.coAddress.value,
+    comment: els.coComment.value,
+    consent: els.coConsent.checked,
+  };
+}
+
+function errorText(field, code) {
+  const e = t().checkout.errors;
+  if (code === 'required') return e.required;
+  if (code === 'consent') return e.consent;
+  if (code === 'length') return e.length;
+  if (field === 'phone') return e.phoneFormat;
+  if (field === 'name') return e.nameFormat;
+  return e.format;
+}
+
+function clearFieldError(input) {
+  input.removeAttribute('aria-invalid');
+  const errId = input.getAttribute('aria-describedby');
+  const errEl = errId ? document.getElementById(errId) : null;
+  if (errEl) errEl.hidden = true;
+}
+
+function clearAllErrors() {
+  Object.values(CHECKOUT_FIELDS).forEach((get) => clearFieldError(get()[0]));
+  els.coFormError.hidden = true;
+  els.coFormError.textContent = '';
+}
+
+function showFormError(message) {
+  els.coFormError.textContent = message;
+  els.coFormError.hidden = false;
+  els.coFormError.scrollIntoView({ block: 'nearest' });
+}
+
+function showFieldErrors(errors) {
+  let first = null;
+  Object.entries(errors).forEach(([field, code]) => {
+    const get = CHECKOUT_FIELDS[field];
+    if (!get) return;
+    const [input, errId] = get();
+    const errEl = document.getElementById(errId);
+    input.setAttribute('aria-invalid', 'true');
+    errEl.textContent = errorText(field, code);
+    errEl.hidden = false;
+    if (!first) first = input;
+  });
+  if (first) {
+    first.scrollIntoView({ block: 'center' });
+    first.focus({ preventScroll: true });
+  }
+  return Boolean(first);
+}
+
+async function submitCheckout() {
+  if (state.sending) return;
+  const lead = state.checkoutMode === 'lead';
+  const values = readCheckoutForm();
+  clearAllErrors();
+  const errors = validateForm(values, lead ? 'lead' : 'order');
+  if (Object.keys(errors).length) {
+    showFieldErrors(errors);
+    return;
+  }
+  const keeper = orderKeysFor(lead ? 'lead' : 'order');
+  const content = lead
+    ? leadBody(state.leadCourseId, values, state.lang, '')
+    : orderBody(state.cart, values, state.lang, '');
+  const body = { ...content, idempotencyKey: keeper.keyFor(content) };
+
+  state.sending = true;
+  renderSubmitButton();
+  const res = await postJson(lead ? '/api/course-applications' : '/api/orders', body);
+  state.sending = false;
+  renderSubmitButton();
+  handleCheckoutResult(res, keeper);
+}
+
+function orderKeysFor(mode) {
+  return mode === 'lead' ? leadKeys : orderKeys;
+}
+
+function handleCheckoutResult(res, keeper) {
+  const s = t();
+  const e = s.checkout.errors;
+  const data = res.data || {};
+  if (res.ok) {
+    keeper.reset();
+    if (state.checkoutMode === 'order') {
+      saveToken(data.number, data.viewToken);
+      state.lastResult = { kind: 'order', order: data, token: data.viewToken };
+      state.cart = [];
+      renderCart();
+    } else {
+      state.lastResult = { kind: 'lead' };
+    }
+    els.checkoutForm.reset();
+    state.checkoutView = 'thanks';
+    renderCheckout();
+    els.thanksTitle.focus({ preventScroll: true });
+    return;
+  }
+  if (res.status === 0) {
+    showFormError(e.network); // same key on the next tap: the server makes one order at most
+    return;
+  }
+  if (res.status === 422 && data.error === 'validation') {
+    const fields = data.fields || {};
+    if (fields.delivery === 'unavailable') showFormError(e.deliveryOff);
+    else if (!showFieldErrors(fields)) showFormError(e.generic);
+    return;
+  }
+  if (res.status === 422 && data.error === 'item_unavailable' && state.checkoutMode === 'order') {
+    const gone = new Set(data.items || []);
+    state.cart = state.cart.filter((x) => !gone.has(x.id));
+    renderCart();
+    showFormError(e.unavailable);
+    refreshCatalog();
+    if (state.cart.length === 0) els.checkoutSubmit.disabled = true;
+    return;
+  }
+  if (res.status === 409 && data.error === 'out_of_stock') {
+    const names = state.cart
+      .filter((x) => (data.items || []).includes(x.id))
+      .map((x) => (getCartItemInfo(x) || { title: x.id }).title);
+    showFormError(e.outOfStock.replace('{items}', names.join(', ')));
+    refreshCatalog();
+    return;
+  }
+  if (res.status === 429) {
+    const minutes = Math.max(1, Math.ceil((Number(data.retryAfter) || 60) / 60));
+    showFormError(e.rateLimited.replace('{m}', String(minutes)));
+    return;
+  }
+  if (res.status === 409 && data.error === 'idempotency_conflict') keeper.reset();
+  showFormError(e.generic);
+}
+
+function renderThanks() {
+  const s = t();
+  const c = s.checkout;
+  const result = state.lastResult || { kind: 'lead' };
+  const isOrder = result.kind === 'order';
+  els.thanksTitle.textContent = isOrder ? c.thanksTitle : c.leadThanks;
+  els.thanksNumberBlock.hidden = !isOrder;
+  els.thanksSummary.hidden = !isOrder;
+  els.thanksContact.textContent = isOrder ? c.contact : c.leadContact;
+  els.thanksShop.textContent = c.shop;
+  els.thanksView.hidden = !(isOrder && result.token);
+  if (!isOrder) return;
+  const o = result.order;
+  els.thanksNumberLabel.textContent = c.number;
+  els.thanksNumber.textContent = o.number;
+  const lines = (o.items || []).map(
+    (item) =>
+      `<div><span>${escapeHtml((item.title && (item.title[state.lang] || item.title.qq)) || item.id || '')} × ${escapeHtml(item.qty)}</span><strong class="tabular-num">${escapeHtml(formatPrice(item.lineTotal, s.meta.currency))}</strong></div>`
+  );
+  if (o.deliveryMethod === 'delivery') {
+    const threshold = state.siteConfig ? state.siteConfig.freeDeliveryThreshold : null;
+    const freeByTotal = threshold !== null && threshold !== undefined && o.subtotal >= threshold;
+    const agreed = !o.deliveryFee && !freeByTotal && !(state.siteConfig && state.siteConfig.deliveryFee);
+    const feeText = o.deliveryFee ? formatPrice(o.deliveryFee, s.meta.currency) : agreed ? c.feeAgreed : c.feeFree;
+    lines.push(`<div><span>${escapeHtml(c.fee)}</span><span>${escapeHtml(feeText)}</span></div>`);
+  }
+  lines.push(
+    `<div><b>${escapeHtml(c.total)}</b><strong class="tabular-num">${escapeHtml(formatPrice(o.total, s.meta.currency))}</strong></div>`,
+    `<small>${escapeHtml(c.pay)}</small>`
+  );
+  els.thanksSummary.innerHTML = lines.join('');
+  if (result.token) {
+    els.thanksView.textContent = c.view;
+    els.thanksView.href = u(orderLink(o.number, result.token));
+  }
+}
+
+function openOrderFromLink(params) {
+  const number = params.get('order');
+  const token = params.get('t');
+  if (!number || !token) return;
+  // the token leaves the address bar at once (history, screenshots, analytics)
+  params.delete('order');
+  params.delete('t');
+  const rest = params.toString();
+  window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash);
+  getJson(`/api/orders/${encodeURIComponent(number)}?t=${encodeURIComponent(token)}`).then((order) => {
+    if (!order || !order.number) {
+      showToast(t().checkout.errors.generic);
+      return;
+    }
+    state.lastResult = { kind: 'order', order, token: null };
+    state.checkoutMode = 'order';
+    state.checkoutOpen = true;
+    state.checkoutView = 'thanks';
+    renderCheckout();
+    els.checkoutBackdrop.hidden = false;
+    els.checkoutSheet.hidden = false;
+    syncBodyLock();
+  });
 }
 
 /* ---------- Full Language Sync ---------- */
@@ -1462,6 +1847,7 @@ function applyLanguage() {
   renderWhyUs();
   renderDelivery();
   renderCatalogSections();
+  if (state.checkoutOpen) renderCheckout();
 }
 
 // Everything drawn from catalog data. Before the catalog arrives these sections stay as they are in the HTML
@@ -1566,7 +1952,26 @@ function wireEvents() {
       renderCart();
     });
   });
-  els.cartCheckoutBtn.addEventListener('click', handleTelegramCheckout);
+  els.cartCheckoutBtn.addEventListener('click', () => openCheckout('order'));
+  els.checkoutClose.addEventListener('click', closeCheckout);
+  els.checkoutBackdrop.addEventListener('click', closeCheckout);
+  els.checkoutBack.addEventListener('click', () => {
+    const mode = state.checkoutMode;
+    closeCheckout();
+    if (mode === 'order') openCart();
+    else if (state.leadCourseId) openCourseModal(state.leadCourseId);
+  });
+  els.checkoutForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitCheckout();
+  });
+  els.thanksShop.addEventListener('click', () => {
+    closeCheckout();
+    document.getElementById('shop').scrollIntoView({ behavior: state.reducedMotion ? 'auto' : 'smooth' });
+  });
+  [els.coName, els.coPhone, els.coAddress, els.coComment, els.coConsent].forEach((input) => {
+    input.addEventListener('input', () => clearFieldError(input));
+  });
 
   // Master Modal
   els.masterModalClose.addEventListener('click', closeMasterModal);
@@ -1578,8 +1983,9 @@ function wireEvents() {
   if (els.courseModalAddBtn) {
     els.courseModalAddBtn.addEventListener('click', () => {
       if (state.courseModalId) {
-        addToCart('course', state.courseModalId);
+        const courseId = state.courseModalId;
         closeCourseModal();
+        openCheckout('lead', courseId);
       }
     });
   }
@@ -1811,6 +2217,7 @@ function wireEvents() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (state.langDropdownOpen) setLangDropdown(false);
+      else if (state.checkoutOpen) closeCheckout();
       else if (state.lightboxWorkId) closeLightbox();
       else if (state.masterModalId) closeMasterModal();
       else if (state.courseModalId) closeCourseModal();
@@ -1871,7 +2278,9 @@ async function boot() {
     const { data, source } = await catalogLoad;
     applyCatalog(data);
     els.html.dataset.catalogSource = source; // 'api' | 'cache' | 'snapshot' (tests and debugging)
+    restoreCart();
     renderCatalogSections();
+    openOrderFromLink(params);
   } catch (err) {
     console.error('Catalog unavailable:', err);
   }

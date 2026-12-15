@@ -699,7 +699,7 @@
     <div id="cart-footer" class="cart-footer">
       <div class="delivery-method-toggle" role="group" aria-label="Delivery method">
         <button type="button" class="dmethod-btn is-active" data-delivery-method="pickup" id="dmethod-pickup" aria-pressed="true">Salondan (0 swm)</button>
-        <button type="button" class="dmethod-btn" data-delivery-method="delivery" id="dmethod-delivery" aria-pressed="false">Nókis jetkiziw</button>
+        <button type="button" class="dmethod-btn" data-delivery-method="delivery" id="dmethod-delivery" aria-pressed="false">Jetkizip beriw</button>
       </div>
 
       <div class="cart-subtotal-row">
@@ -707,13 +707,81 @@
         <strong id="cart-subtotal-value" class="tabular-num">0 swm</strong>
       </div>
       <button type="button" id="cart-checkout-btn" class="pill-cta pill-cta-primary pill-cta-full">
-        Telegram arqalı jiberiw
+        Rásmiylestiriw
       </button>
       <p id="cart-checkout-note" class="cart-note">
-        Buyırtpa matni nusqalanıp Telegram ashıladı · Tólem ornında.
+        Tólem ornında, naq aqsha.
       </p>
     </div>
   </aside>
+
+  <!-- Checkout / course sign-up sheet (stage 3, owner's variant B) -->
+  <div id="checkout-backdrop" class="overlay-backdrop" hidden></div>
+  <section id="checkout-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="checkout-title" hidden>
+    <div class="sheet-head">
+      <button type="button" id="checkout-back" class="icon-circle-btn icon-circle-sm" aria-label="Sebetke qaytıw"><span aria-hidden="true">←</span></button>
+      <h2 id="checkout-title" class="drawer-title">Rásmiylestiriw</h2>
+      <button type="button" id="checkout-close" class="icon-circle-btn icon-circle-sm" aria-label="Jabıw"><span aria-hidden="true">×</span></button>
+    </div>
+    <form id="checkout-form" class="sheet-body" novalidate>
+      <p id="checkout-course" class="sheet-course" hidden></p>
+      <div class="field">
+        <label for="co-name" id="co-name-label">Atıńız</label>
+        <input id="co-name" name="name" type="text" autocomplete="name" maxlength="60" required aria-describedby="co-name-err" />
+        <small id="co-name-err" class="field-error" hidden></small>
+      </div>
+      <div class="field">
+        <label for="co-phone" id="co-phone-label">Telefon nomerińiz</label>
+        <div class="phone-input"><span aria-hidden="true">+998</span>
+          <input id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="90 123 45 67" required aria-describedby="co-phone-err" />
+        </div>
+        <small id="co-phone-err" class="field-error" hidden></small>
+      </div>
+      <div id="co-method-group" class="delivery-method-toggle" role="group">
+        <button type="button" class="dmethod-btn is-active" data-delivery-method="pickup" aria-pressed="true">Salondan (0 swm)</button>
+        <button type="button" class="dmethod-btn" data-delivery-method="delivery" aria-pressed="false">Jetkizip beriw</button>
+      </div>
+      <div id="co-address-field" class="field" hidden>
+        <label for="co-address" id="co-address-label">Mánzil</label>
+        <input id="co-address" name="address" type="text" autocomplete="street-address" maxlength="200" aria-describedby="co-address-err" />
+        <small id="co-address-err" class="field-error" hidden></small>
+      </div>
+      <div class="field">
+        <label for="co-comment" id="co-comment-label">Túsindirme (májbúriy emes)</label>
+        <textarea id="co-comment" name="comment" rows="2" maxlength="500" aria-describedby="co-comment-err"></textarea>
+        <small id="co-comment-err" class="field-error" hidden></small>
+      </div>
+      <div class="field">
+        <label class="consent-row">
+          <input id="co-consent" name="consent" type="checkbox" aria-describedby="co-consent-err" />
+          <span><span id="co-consent-text">Jeke maǵlıwmatlarımdı qayta islewge razıman</span>
+            (<a id="co-policy-link" href="./maxfiylik.html" target="_blank" rel="noopener">Qupıyalılıq siyasatı</a>)</span>
+        </label>
+        <small id="co-consent-err" class="field-error" hidden></small>
+      </div>
+      <div id="co-summary" class="sheet-summary">
+        <div><span id="co-prelim-label">Dáslepki summa</span><strong id="co-prelim-value" class="tabular-num">0</strong></div>
+        <div><span id="co-fee-label">Jetkiziw</span><span id="co-fee-value">0</span></div>
+        <small id="co-note">Aqırǵı summanı server esaplaydı.</small>
+      </div>
+      <p id="co-form-error" class="form-error" role="alert" hidden></p>
+    </form>
+    <div id="checkout-foot" class="sheet-foot">
+      <button type="submit" form="checkout-form" id="checkout-submit" class="pill-cta pill-cta-primary pill-cta-full">Buyırtpa beriw</button>
+    </div>
+    <div id="checkout-thanks" class="sheet-body sheet-thanks" hidden>
+      <div class="thanks-check" aria-hidden="true">✓</div>
+      <h3 id="thanks-title" tabindex="-1">Raxmet! Buyırtpańız qabıl etildi</h3>
+      <div id="thanks-number-block">
+        <p id="thanks-number-label" class="thanks-muted">Buyırtpa nomeri</p>
+        <div id="thanks-number" class="thanks-number tabular-num"></div>
+      </div>
+      <div id="thanks-summary" class="sheet-summary"></div>
+      <p id="thanks-contact" class="thanks-muted"></p>
+      <a id="thanks-view" class="pill-cta pill-cta-primary pill-cta-full" href="./">Buyırtpanı kóriw</a>
+      <button type="button" id="thanks-shop" class="pill-cta pill-cta-secondary pill-cta-full">Dúkanǵa qaytıw</button>
+    </div>
+  </section>
 
   <!-- Account / Personal Cabinet Modal ("coming soon" until stage 6) -->
   <div id="account-modal-backdrop" class="overlay-backdrop" hidden></div>
@@ -855,7 +923,7 @@
         </div>
 
         <div class="modal-actions-row">
-          <button type="button" id="course-modal-add-btn" class="pill-cta pill-cta-primary modal-add-btn">Sebetke qosıw</button>
+          <button type="button" id="course-modal-add-btn" class="pill-cta pill-cta-primary modal-add-btn">Jazılıw</button>
           <button type="button" id="course-modal-buy-btn" class="pill-cta pill-cta-secondary modal-order-btn">Telegram arqalı satıp alıw</button>
         </div>
       </div>
