@@ -444,6 +444,8 @@ const els = {
   coFeeValue: $('co-fee-value'),
   coNote: $('co-note'),
   coFormError: $('co-form-error'),
+  coFormErrorText: $('co-form-error-text'),
+  coErrorCart: $('co-error-cart'),
   checkoutFoot: $('checkout-foot'),
   checkoutSubmit: $('checkout-submit'),
   checkoutThanks: $('checkout-thanks'),
@@ -1570,11 +1572,15 @@ function clearFieldError(input) {
 function clearAllErrors() {
   Object.values(CHECKOUT_FIELDS).forEach((get) => clearFieldError(get()[0]));
   els.coFormError.hidden = true;
-  els.coFormError.textContent = '';
+  els.coFormErrorText.textContent = '';
+  els.coErrorCart.hidden = true;
 }
 
-function showFormError(message) {
-  els.coFormError.textContent = message;
+function showFormError(message, withCartButton = false) {
+  els.coFormErrorText.textContent = message;
+  // stock problems: the customer fixes them in the cart (owner's variant 5A)
+  els.coErrorCart.textContent = t().checkout.back;
+  els.coErrorCart.hidden = !withCartButton;
   els.coFormError.hidden = false;
   els.coFormError.scrollIntoView({ block: 'nearest' });
 }
@@ -1660,7 +1666,7 @@ function handleCheckoutResult(res, keeper) {
     const gone = new Set(data.items || []);
     state.cart = state.cart.filter((x) => !gone.has(x.id));
     renderCart();
-    showFormError(e.unavailable);
+    showFormError(e.unavailable, true);
     refreshCatalog();
     if (state.cart.length === 0) els.checkoutSubmit.disabled = true;
     return;
@@ -1669,7 +1675,7 @@ function handleCheckoutResult(res, keeper) {
     const names = state.cart
       .filter((x) => (data.items || []).includes(x.id))
       .map((x) => (getCartItemInfo(x) || { title: x.id }).title);
-    showFormError(e.outOfStock.replace('{items}', names.join(', ')));
+    showFormError(e.outOfStock.replace('{items}', names.join(', ')), true);
     refreshCatalog();
     return;
   }
@@ -1967,6 +1973,10 @@ function wireEvents() {
   });
   els.cartCheckoutBtn.addEventListener('click', () => openCheckout('order'));
   els.checkoutClose.addEventListener('click', closeCheckout);
+  els.coErrorCart.addEventListener('click', () => {
+    closeCheckout();
+    openCart();
+  });
   // on the thanks view a stray tap must not close it: the order number would be lost (no login yet)
   els.checkoutBackdrop.addEventListener('click', () => {
     if (state.checkoutView !== 'thanks') closeCheckout();

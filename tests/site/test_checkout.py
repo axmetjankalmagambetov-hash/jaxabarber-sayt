@@ -191,6 +191,7 @@ def test_network_retry_keeps_the_same_key(page_at):
     page.click("#checkout-submit")
     page.wait_for_selector("#co-form-error:not([hidden])")
     assert "Baylanıs joq" in page.locator("#co-form-error").inner_text()
+    assert page.locator("#co-error-cart").is_hidden()  # only stock problems send the customer to the cart
     page.click("#checkout-submit")
     page.wait_for_selector("#checkout-thanks:not([hidden])")
     assert len(api.calls) == 2 and api.calls[0]["idempotencyKey"] == api.calls[1]["idempotencyKey"]
@@ -206,6 +207,11 @@ def test_out_of_stock_message(page_at):
     page.wait_for_selector("#co-form-error:not([hidden])")
     assert "jeterli emes" in page.locator("#co-form-error").inner_text()
     assert page.locator("#checkout-thanks").is_hidden()
+    # owner's variant 5A: a "back to cart" button inside the error
+    btn = page.locator("#co-error-cart")
+    assert btn.inner_text() == "Sebetke qaytıw" and btn.bounding_box()["height"] >= 44
+    btn.click()
+    assert page.locator("#checkout-sheet").is_hidden() and page.locator("#cart-checkout-btn").is_visible()
 
 
 def test_unavailable_item_is_dropped(page_at):

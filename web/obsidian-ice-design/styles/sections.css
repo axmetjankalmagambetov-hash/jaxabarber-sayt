@@ -2939,6 +2939,14 @@
   background-color: var(--crimson-soft);
 }
 
+#co-error-cart {
+  margin-top: 10px;
+}
+
+#co-error-cart[hidden] {
+  display: none;
+}
+
 .field-error[hidden],
 .form-error[hidden] {
   display: none;
