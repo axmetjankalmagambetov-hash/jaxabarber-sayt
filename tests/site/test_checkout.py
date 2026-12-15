@@ -122,8 +122,8 @@ def test_delivery_needs_address_and_free_above_threshold(page_at):
     open_checkout(page)
     page.locator('#co-method-group [data-delivery-method="delivery"]').click()
     assert page.locator('#co-method-group [data-delivery-method="delivery"]').inner_text() == "Yetkazib beriş"
-    # 343 000 >= the 200 000 free-delivery threshold: free, not "to be agreed"
-    page.wait_for_function("document.getElementById('co-fee-value').textContent === 'bepul'")
+    # 343 000 >= the 200 000 threshold: free on the first order only (the server checks the phone)
+    page.wait_for_function("document.getElementById('co-fee-value').textContent === 'birinçi buyurtmaga bepul'")
     fill(page)
     page.click("#checkout-submit")
     assert page.locator("#co-address-err").inner_text() == "Bu maydonni töldiring"
@@ -145,6 +145,22 @@ def test_validation_messages_in_uz_and_ru(page_at, lang, name_msg, phone_msg, co
     assert page.locator("#co-consent-err").inner_text() == consent_msg
     assert page.get_attribute("#co-phone", "aria-invalid") == "true"
     assert api.calls == []
+
+
+@pytest.mark.parametrize("free, fee, text", [(True, 0, "biypul"), (False, 0, "bahası kelisiledi"),
+                                             (False, 15000, "15\u202f000")])
+def test_thanks_shows_the_servers_delivery_fee(page_at, free, fee, text):
+    p = page_at(390, init_script=SEED_CART)
+    order = {**ORDER, "deliveryMethod": "delivery", "deliveryFee": fee, "freeDelivery": free}
+    Api(p.page.context, responses=[(201, order)])
+    page = p.page
+    open_checkout(page)
+    page.locator('#co-method-group [data-delivery-method="delivery"]').click()
+    fill(page)
+    page.fill("#co-address", "Dosnazarov 12")
+    page.click("#checkout-submit")
+    page.wait_for_selector("#checkout-thanks:not([hidden])")
+    assert text in page.locator("#thanks-summary").inner_text()
 
 
 def test_double_click_creates_one_order(page_at):

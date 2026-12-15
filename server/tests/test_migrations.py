@@ -50,7 +50,7 @@ async def _columns(session, table: str) -> set[str]:
 async def test_0004_outbox_and_idempotency_columns(session):
     assert await _columns(session, "notify_outbox") == {
         "id", "kind", "payload", "status", "tries", "next_try_at", "last_error", "created_at", "sent_at"}
-    assert "request_hash" in await _columns(session, "orders")
+    assert {"request_hash", "free_delivery"} <= await _columns(session, "orders")
     assert {"idempotency_key", "request_hash"} <= await _columns(session, "course_applications")
     index = await session.execute(text("select indexdef from pg_indexes where indexname = 'ix_notify_outbox_status_next_try_at'"))
     assert "(status, next_try_at)" in index.scalar_one()

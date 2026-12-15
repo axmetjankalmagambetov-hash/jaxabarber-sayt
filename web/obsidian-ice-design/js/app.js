@@ -1530,8 +1530,9 @@ function renderCheckoutSummary() {
   els.coPrelimValue.textContent = formatPrice(sub, s.meta.currency);
   els.coFeeLabel.textContent = c.fee;
   const fee = previewFee(sub, state.deliveryMethod, state.siteConfig);
+  // free delivery is once per customer: the server knows the phone's history, the page only says "first order"
   els.coFeeValue.textContent =
-    fee === null ? c.feeAgreed : fee === 0 && state.deliveryMethod === 'delivery' ? c.feeFree : formatPrice(fee, s.meta.currency);
+    fee === null ? c.feeAgreed : fee === 0 && state.deliveryMethod === 'delivery' ? c.feeFreeFirst : formatPrice(fee, s.meta.currency);
   els.coNote.textContent = c.note;
 }
 
@@ -1698,10 +1699,11 @@ function renderThanks() {
       `<div><span>${escapeHtml((item.title && (item.title[state.lang] || item.title.qq)) || item.id || '')} × ${escapeHtml(item.qty)}</span><strong class="tabular-num">${escapeHtml(formatPrice(item.lineTotal, s.meta.currency))}</strong></div>`
   );
   if (o.deliveryMethod === 'delivery') {
-    const threshold = state.siteConfig ? state.siteConfig.freeDeliveryThreshold : null;
-    const freeByTotal = threshold !== null && threshold !== undefined && o.subtotal >= threshold;
-    const agreed = !o.deliveryFee && !freeByTotal && !(state.siteConfig && state.siteConfig.deliveryFee);
-    const feeText = o.deliveryFee ? formatPrice(o.deliveryFee, s.meta.currency) : agreed ? c.feeAgreed : c.feeFree;
+    const feeText = o.deliveryFee
+      ? formatPrice(o.deliveryFee, s.meta.currency)
+      : o.freeDelivery
+        ? c.feeFree
+        : c.feeAgreed; // 0 and not free: the owner has not set the fee yet
     lines.push(`<div><span>${escapeHtml(c.fee)}</span><span>${escapeHtml(feeText)}</span></div>`);
   }
   lines.push(

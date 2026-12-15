@@ -603,6 +603,10 @@ Egasi telefonda topdi va variantlardan tanladi:
 - **Sizning qarorlaringiz:** sinov yozuvi kerak emas; yetkazish narxi va oferta ma'lumotlari admin panelda
   (7-bosqich) kiritiladi — hozircha "narxi kelişiladi" / `[...]`; buyurtma va arizalar alohida **sotuv botiga**
   boradi (5–6-bosqichlar shunga qayta rejalanadi), navbat boti faqat ustaga yozilish uchun.
+- **Bepul yetkaziş — har mijozga bir marta** (sizning qaroringiz): 200 000 dan oshgan birinchi yetkazishli
+  buyurtma bepul; shu telefon raqamidan keyingisi pullik (bekor qilingan buyurtma hisobga olinmaydi). Sayt
+  oldindan "birinçi buyurtmaga bepul" deydi, aniq narxni server "Rahmat" oynasida ko'rsatadi. Savatdagi yozuv
+  ham shunga mos: "Birinçi buyurtmaga bepul yetkaziş!".
 - Ko'rish: `web/obsidian-ice-design/screenshots/bosqich-03/B-tayyor-*.png`.
 - Testlar: kompyuterda 145 ta yashil; bazali testlar GitHub'da (`test-orders`) yashil. Saytga push qilinmadi.
 - Qoldi: oferta va maxfiylik sahifalari, telefon tekshiruvi, xavfsizlik ko'rigi, 0.5.0.

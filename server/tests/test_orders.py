@@ -82,6 +82,30 @@ async def test_delivery_fee_from_settings(client, session):
     assert r.json()["deliveryFee"] == 15_000 and r.json()["total"] == 100_000
 
 
+async def test_free_delivery_only_once_per_phone(client, session):
+    await session.execute(update(m.Setting).where(m.Setting.key == "delivery").values(
+        value={"fee": 15000, "free_threshold": 200000, "enabled": True}))
+    big = [{"kind": "product", "id": "noir-oud-parfyum", "qty": 1}]  # 255 000 >= 200 000
+    where = {"method": "delivery", "address": "Nukus, Dosnazarov 12"}
+    first = (await post(client, order_body(items=big, delivery=where))).json()
+    assert first["deliveryFee"] == 0 and first["freeDelivery"] is True
+    second = (await post(client, order_body(items=big, delivery=where,
+                                            customer={"name": "Ali", "phone": "901234567"}))).json()
+    assert second["deliveryFee"] == 15000 and second["freeDelivery"] is False and second["total"] == 270000
+    other = (await post(client, order_body(items=big, delivery=where,
+                                           customer={"name": "Vali", "phone": "+998 91 000 00 00"}))).json()
+    assert other["freeDelivery"] is True
+
+
+async def test_cancelled_free_order_does_not_count(client, session):
+    big = [{"kind": "product", "id": "noir-oud-parfyum", "qty": 1}]
+    where = {"method": "delivery", "address": "Nukus, Dosnazarov 12"}
+    first = (await post(client, order_body(items=big, delivery=where))).json()
+    await session.execute(update(m.Order).where(m.Order.number == first["number"]).values(status="cancelled"))
+    again = (await post(client, order_body(items=big, delivery=where))).json()
+    assert again["freeDelivery"] is True
+
+
 async def test_out_of_stock_rolls_back_everything(client, session):
     await session.execute(update(m.Product).where(m.Product.slug == "velvet-oud-extrait").values(stock_count=1))
     before, orders_before = await stock(session, "carbon-shampoo"), await count(session, m.Order)

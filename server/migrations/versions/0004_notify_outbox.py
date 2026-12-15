@@ -1,4 +1,5 @@
-"""notify_outbox (Telegram notifications, delivered from stage 6) and idempotency columns for orders and applications
+"""notify_outbox (Telegram notifications, delivered from stage 6), idempotency columns for orders and applications,
+orders.free_delivery (free delivery once per customer, by phone)
 
 Revision ID: 0004_notify_outbox
 Revises: 0003_rate_limits
@@ -34,6 +35,8 @@ def upgrade() -> None:
     )
     op.create_index(op.f("ix_notify_outbox_status_next_try_at"), "notify_outbox", ["status", "next_try_at"])
     op.add_column("orders", sa.Column("request_hash", sa.Text(), nullable=True))
+    op.add_column("orders", sa.Column("free_delivery", sa.Boolean(), server_default=sa.text("false"), nullable=False))
+    op.create_index(op.f("ix_order_contacts_phone"), "order_contacts", ["phone"])
     op.add_column("course_applications", sa.Column("idempotency_key", sa.Text(), nullable=True))
     op.add_column("course_applications", sa.Column("request_hash", sa.Text(), nullable=True))
     op.create_unique_constraint(
@@ -45,6 +48,8 @@ def downgrade() -> None:
     op.drop_constraint(op.f("uq_course_applications_idempotency_key"), "course_applications", type_="unique")
     op.drop_column("course_applications", "request_hash")
     op.drop_column("course_applications", "idempotency_key")
+    op.drop_index(op.f("ix_order_contacts_phone"), table_name="order_contacts")
+    op.drop_column("orders", "free_delivery")
     op.drop_column("orders", "request_hash")
     op.drop_index(op.f("ix_notify_outbox_status_next_try_at"), table_name="notify_outbox")
     op.drop_table("notify_outbox")

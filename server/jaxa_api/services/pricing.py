@@ -61,6 +61,7 @@ class PricedCart:
     discount_total: int
     delivery_fee: int
     total: int
+    free_delivery: bool = False  # the free-delivery threshold was used (once per customer)
 
 
 class ItemUnavailable(Exception):
@@ -73,19 +74,23 @@ class DeliveryDisabled(Exception):
     pass
 
 
-def delivery_fee(subtotal: int, method: str, delivery: dict[str, Any]) -> int:
-    """settings.delivery.fee when delivering below free_threshold; null fee = 0 (the owner has not set it yet)."""
-    if method != "delivery":
+def free_delivery(subtotal: int, method: str, delivery: dict[str, Any], free_used: bool) -> bool:
+    """Free delivery from free_threshold up, once per customer (owner, 2026-12-15): free_used = already had it."""
+    threshold: Optional[int] = delivery.get("free_threshold")
+    return method == "delivery" and not free_used and threshold is not None and subtotal >= threshold
+
+
+def delivery_fee(subtotal: int, method: str, delivery: dict[str, Any], free_used: bool = False) -> int:
+    """settings.delivery.fee when delivering and not free; null fee = 0 (the owner has not set it yet: the site
+    says "to be agreed")."""
+    if method != "delivery" or free_delivery(subtotal, method, delivery, free_used):
         return 0
     fee: Optional[int] = delivery.get("fee")
-    threshold: Optional[int] = delivery.get("free_threshold")
-    if not fee or (threshold is not None and subtotal >= threshold):
-        return 0
-    return int(fee)
+    return int(fee) if fee else 0
 
 
 def price_items(items: list[CartItem], products: dict[str, ProductRow], bundles: dict[str, BundleRow],
-                delivery: dict[str, Any], method: str) -> PricedCart:
+                delivery: dict[str, Any], method: str, free_used: bool = False) -> PricedCart:
     """products/bundles: ACTIVE rows only, by slug. Raises ItemUnavailable (all bad slugs, in cart order)."""
     if method == "delivery" and delivery.get("enabled") is False:
         raise DeliveryDisabled()
@@ -113,11 +118,12 @@ def price_items(items: list[CartItem], products: dict[str, ProductRow], bundles:
     if missing:
         raise ItemUnavailable(missing)
     subtotal = sum(line.line_total for line in lines)
-    fee = delivery_fee(subtotal, method, delivery)
-    return PricedCart(lines, subtotal, discount_total, fee, subtotal + fee)
+    fee = delivery_fee(subtotal, method, delivery, free_used)
+    free = free_delivery(subtotal, method, delivery, free_used)
+    return PricedCart(lines, subtotal, discount_total, fee, subtotal + fee, free)
 
 
-async def price_cart(session: AsyncSession, items: list[CartItem], method: str) -> PricedCart:
+async def price_cart(session: AsyncSession, items: list[CartItem], method: str, free_used: bool = False) -> PricedCart:
     bundle_slugs = {i.slug for i in items if i.kind == "bundle"}
     bundles: dict[str, BundleRow] = {}
     member_slugs: set[str] = set()
@@ -140,4 +146,4 @@ async def price_cart(session: AsyncSession, items: list[CartItem], method: str) 
             select(m.Product).where(m.Product.slug.in_(product_slugs), m.Product.active.is_(True)))).scalars().all()
         products = {p.slug: ProductRow(p.id, p.slug, p.price, p.name) for p in rows_p}
     setting = await session.get(m.Setting, "delivery")
-    return price_items(items, products, bundles, (setting.value if setting else None) or {}, method)
+    return price_items(items, products, bundles, (setting.value if setting else None) or {}, method, free_used)

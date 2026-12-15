@@ -66,7 +66,7 @@ async def order_view(session: AsyncSession, order: m.Order) -> dict[str, Any]:
     return {
         "number": order.number, "status": order.status, "deliveryMethod": order.delivery_method,
         "subtotal": order.subtotal, "discountTotal": order.discount_total, "deliveryFee": order.delivery_fee,
-        "total": order.total, "paymentMethod": order.payment_method, "paymentStatus": order.payment_status,
+        "total": order.total, "freeDelivery": order.free_delivery, "paymentMethod": order.payment_method, "paymentStatus": order.payment_status,
         "createdAt": order.created_at.isoformat().replace("+00:00", "Z"),
         "items": [
             {"kind": item.kind, "id": p_slug or b_slug, "title": item.title, "unitPrice": item.unit_price,
@@ -85,6 +85,15 @@ async def find_replay(session: AsyncSession, req: OrderRequest, req_hash: str) -
     if order.request_hash != req_hash:
         raise IdempotencyConflict()
     return {**await order_view(session, order), "viewToken": view_token(req.idempotency_key)}
+
+
+async def free_delivery_used(session: AsyncSession, phone: str) -> bool:
+    """True when this phone already got a free delivery (cancelled orders do not count)."""
+    row = (await session.execute(
+        select(m.Order.id).join(m.OrderContact, m.OrderContact.order_id == m.Order.id)
+        .where(m.OrderContact.phone == phone, m.Order.free_delivery.is_(True), m.Order.status != "cancelled")
+        .limit(1))).first()
+    return row is not None
 
 
 async def _reserve_stock(session: AsyncSession, cart: PricedCart) -> None:
@@ -111,13 +120,18 @@ async def create_order(session: AsyncSession, req: OrderRequest, req_hash: str) 
         if replay is not None:
             await session.rollback()
             return 200, replay
-        cart = await price_cart(session, req.items, req.method)
+        free_used = False
+        if req.method == "delivery":
+            await lock_key(session, "phone", req.phone)  # two parallel orders of one customer: one free delivery
+            free_used = await free_delivery_used(session, req.phone)
+        cart = await price_cart(session, req.items, req.method, free_used)
         await _reserve_stock(session, cart)
         token = view_token(req.idempotency_key)
         order_id, number = (await session.execute(
             insert(m.Order).values(
                 delivery_method=req.method, subtotal=cart.subtotal, discount_total=cart.discount_total,
-                delivery_fee=cart.delivery_fee, total=cart.total, payment_method="cash", payment_status="unpaid",
+                delivery_fee=cart.delivery_fee, total=cart.total, free_delivery=cart.free_delivery,
+                payment_method="cash", payment_status="unpaid",
                 lang=req.lang, comment=req.comment, view_token_hash=token_hash(token),
                 idempotency_key=req.idempotency_key, request_hash=req_hash,
             ).returning(m.Order.id, m.Order.number))).one()

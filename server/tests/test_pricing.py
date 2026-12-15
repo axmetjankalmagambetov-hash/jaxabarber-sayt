@@ -49,6 +49,22 @@ def test_delivery_fee_below_threshold():
 def test_free_delivery_at_threshold():
     cart = price([CartItem("product", "comb", 1)], "delivery")
     assert cart.subtotal == 200_000 and cart.delivery_fee == 0 and cart.total == 200_000
+    assert cart.free_delivery is True
+
+
+def test_free_delivery_only_once_per_customer():
+    cart = price_items([CartItem("product", "comb", 1)], PRODUCTS, BUNDLES, DELIVERY, "delivery", free_used=True)
+    assert cart.free_delivery is False and cart.delivery_fee == 15_000 and cart.total == 215_000
+
+
+def test_free_delivery_used_and_null_fee_is_zero_not_free():
+    delivery = {"fee": None, "free_threshold": 200_000, "enabled": True}
+    cart = price_items([CartItem("product", "comb", 1)], PRODUCTS, BUNDLES, delivery, "delivery", free_used=True)
+    assert cart.free_delivery is False and cart.delivery_fee == 0
+
+
+def test_pickup_is_never_marked_free_delivery():
+    assert price([CartItem("product", "comb", 1)], "pickup").free_delivery is False
 
 
 def test_null_fee_means_zero():

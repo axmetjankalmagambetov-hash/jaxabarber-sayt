@@ -365,6 +365,7 @@ class Order(Base):
     view_token_hash: Mapped[Optional[str]] = mapped_column(Text)
     idempotency_key: Mapped[Optional[str]] = mapped_column(Text, unique=True)
     request_hash: Mapped[Optional[str]] = mapped_column(Text)  # sha256 of the validated request (idempotency check)
+    free_delivery: Mapped[bool] = mapped_column(Boolean, server_default=sql_text("false"), nullable=False)
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = updated()
 
@@ -374,7 +375,7 @@ class OrderContact(Base):
     __tablename__ = "order_contacts"
     order_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("orders.id", ondelete="CASCADE"), primary_key=True)
     name: Mapped[str] = mapped_column(Text, nullable=False)
-    phone: Mapped[str] = mapped_column(Text, nullable=False)
+    phone: Mapped[str] = mapped_column(Text, nullable=False, index=True)  # free delivery once per phone
     address: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[datetime] = created()
     updated_at: Mapped[datetime] = updated()
