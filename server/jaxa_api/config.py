@@ -34,9 +34,18 @@ class Settings(BaseSettings):
     bot_api_url: str = ""
     bot_shared_secret: str = ""
     bot_username: str = ""
+    sales_bot_token: str = ""  # empty = the sales bot is OFF (webhook 404, outbox waits)
+    sales_bot_username: str = ""  # without @
+    tg_webhook_secret: str = ""  # >= 32 chars; Telegram sends it in X-Telegram-Bot-Api-Secret-Token
+    api_public_url: str = ""  # the API's https origin (webhook address)
+    owner_tg_id: Optional[int] = None  # the first owner; others are invited from the bot
     serve_static: bool = False  # SERVE_STATIC=1: this app also serves web/obsidian-ice-design at / (local, Livops)
     trusted_ip_header: str = "x-real-ip"  # the header the host puts the client IP in (Vercel: x-real-ip)
     git_sha: Optional[str] = None  # set by the host if it has one; /api/health shows it
+
+    @property
+    def sales_bot_on(self) -> bool:
+        return bool(self.sales_bot_token.strip())
 
     @property
     def async_database_url(self) -> str:
@@ -68,6 +77,8 @@ def load_settings(**kwargs) -> Settings:
     if not settings.database_url.strip():
         raise ConfigError("Missing required environment variable: DATABASE_URL")
     settings.async_database_url  # noqa: B018  (fail fast on a bad scheme)
+    if settings.sales_bot_on and len(settings.tg_webhook_secret.strip()) < 32:
+        raise ConfigError("Invalid environment variable: TG_WEBHOOK_SECRET (needs 32+ characters with SALES_BOT_TOKEN)")
     return settings
 
 
