@@ -623,3 +623,15 @@ Egasi telefonda topdi va variantlardan tanladi:
   tushunarsiz; yetkazish o'chirilganda tugma baribir ko'rinadi; "qoldiq yetmadi" xatosida savatga qaytish tugmasi
   yo'q; kurs oynasida orqaga tugmasining nomi "Savatga qaytiş".
 - Testlar: kompyuterda 157 ta yashil; yana 43 ta bazali test GitHub'da yashil. Saytga push qilinmadi.
+
+## 2026-12-15 — 0.5.1 — Buyurtma oynasi: qulaylik tuzatishlari
+
+- "Rahmat" oynasi endi fonga tegilsa yoki Esc bosilsa yopilmaydi — faqat × yoki "Dökonga qaytiş" bilan.
+  Buyurtma raqami tasodifan yo'qolmaydi.
+- "Rahmat" matni: olib ketishda "Menejer siz bilan boğlanib, buyurtmani tasdiqlaydi. Salondan olib ketasiz, har kuni
+  09:00–21:00"; yetkazishda "Menejer yetkaziş vaqtini kelişadi" (4 tilda; qoraqalpoqchani hali hech kim tekshirmagan).
+- "Yakuniy summani server hisoblaydi" o'rniga "Yakuniy summa buyurtmadan keyin körsatiladi".
+- Tovar qoldig'i yetmasa — xato qutisi ichida "Savatga qaytiş" tugmasi (siz tanlagan 5A).
+- Kurs oynasida orqaga tugmasi "Kursga qaytiş" deb ataladi.
+- Qoldi (sizning qaroringiz): yetkazish o'chirilganda tugmani yashirish — 7-bosqichda, admin panel bilan birga.
+- Testlar: kompyuterda 160 ta yashil. Saytga push qilinmadi.

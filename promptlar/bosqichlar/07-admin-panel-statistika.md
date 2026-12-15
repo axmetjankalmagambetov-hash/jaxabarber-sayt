@@ -5,6 +5,11 @@
 > `docs/superpowers/plans/2026-MM-DD-bosqich-07.md`, then execute it. Two parts, each ending in its own commit:
 > **Part A** admin, **Part B** statistics.
 
+> **Owner (2026-12-15), from stage 3's UX review:** when delivery is switched off in the admin (`deliveryEnabled` =
+> false in `/api/site-config`), the checkout still shows "Yetkazib beriş" and the customer learns it only after submit.
+> Fix it here: show the owner variants 4A (hide the button) / 4B (greyed button + "Yetkaziş vaqtincha işlamayapti")
+> and remind him of this note.
+
 ## Goal
 Jaxa (owner), his manager and each master manage the site from a phone, with no password: they log in through the bot
 (stage 6) and the `staff` table gives the role. Everything the site shows comes from here: masters, services, works,

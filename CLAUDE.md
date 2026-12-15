@@ -81,6 +81,8 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   B, no test notice, course = lead form); `oferta.html` / `maxfiylik.html` (noindex drafts, facts `[...]` until the
   stage 7 admin: `settings.delivery.fee`, `settings.legal`). DB tests green on CI (`test-orders` = `de00d25`).
   Phone check + security review passed (2026-12-15). 0004 not applied on Livops yet (with stage 2's server).
+- 0.5.1 (tag `v0.5.1`, local): checkout UX fixes (thanks view not closed by a stray tap, pickup/delivery next step,
+  no 'server' jargon, 'back to cart' in stock errors = his 5A, course back label). Delivery-off button: stage 7 (note there).
 - Owner (2026-12-15): orders + course leads -> a separate **sales bot** (manager sees them); `nawbet_bot` only for
   "book a master" from the site. Stages 5/6 must be re-planned for this (note at the top of their prompts).
 - Owner's admin look reference for stage 7: `promptlar/ilhom/admin-geosales-dashboard.md` (remind him when stage 7 starts).
