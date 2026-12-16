@@ -84,3 +84,21 @@ async def test_tg_messages_one_copy_per_chat(session):
         async with session.begin_nested():
             await session.execute(text(
                 "insert into tg_messages (kind, ref_id, chat_id, message_id) values ('order', 1, 10, 101)"))
+
+
+async def _check_def(session, table: str, name: str) -> str:
+    return (await session.execute(text(
+        "select pg_get_constraintdef(oid) from pg_constraint where conrelid = cast(:t as regclass) and conname = :n"),
+        {"t": table, "n": name})).scalar_one()
+
+
+async def test_0006_card_transfer(session):
+    assert await _columns(session, "payment_receipts") == {
+        "id", "order_id", "image", "mime", "size", "tg_file_id", "created_at", "sent_at"}
+    assert "card_transfer" in await _check_def(session, "orders", "ck_orders_payment_method")
+    assert "card_transfer" in await _check_def(session, "payments", "ck_payments_provider")
+    assert "checking" in await _check_def(session, "orders", "ck_orders_payment_status")
+    assert "receipt" in await _check_def(session, "tg_messages", "ck_tg_messages_kind")
+    uniques = {r[0] for r in await session.execute(text(
+        "select conname from pg_constraint where conrelid = 'payment_receipts'::regclass and contype = 'u'"))}
+    assert "uq_payment_receipts_order_id" in uniques

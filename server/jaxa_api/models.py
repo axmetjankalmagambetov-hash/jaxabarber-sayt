@@ -23,6 +23,7 @@ from sqlalchemy import (
     Index,
     Identity,
     Integer,
+    LargeBinary,
     MetaData,
     Numeric,
     SmallInteger,
@@ -43,7 +44,7 @@ NAMING = {
 }
 
 LANGS = ("qq", "uz", "ru", "en")
-PROVIDERS = "('cash','card_on_site','click','payme')"
+PROVIDERS = "('cash','card_on_site','card_transfer','click','payme')"
 
 
 class Base(DeclarativeBase):
@@ -340,7 +341,7 @@ class Order(Base):
         CheckConstraint("status in ('new','preparing','ready','delivered','cancelled')", name="status"),
         CheckConstraint("delivery_method in ('pickup','delivery')", name="delivery_method"),
         CheckConstraint(f"payment_method in {PROVIDERS}", name="payment_method"),
-        CheckConstraint("payment_status in ('unpaid','paid','refunded','cancelled')", name="payment_status"),
+        CheckConstraint("payment_status in ('unpaid','checking','paid','refunded','cancelled')", name="payment_status"),
         CheckConstraint(
             "subtotal >= 0 and discount_total >= 0 and delivery_fee >= 0 and total >= 0", name="money"
         ),
@@ -515,7 +516,7 @@ class TgMessage(Base):
     """Every staff copy of a sales-bot notification, so a status change edits all of them (stage 5)."""
     __tablename__ = "tg_messages"
     __table_args__ = (
-        CheckConstraint("kind in ('order','course_application')", name="kind"),
+        CheckConstraint("kind in ('order','course_application','receipt')", name="kind"),
         UniqueConstraint("kind", "ref_id", "chat_id"),
     )
     id: Mapped[int] = pk()
@@ -589,3 +590,20 @@ READONLY_TABLES = (
 )
 PII_TABLES = ("customers", "order_contacts", "addresses", "course_applications", "staff", "audit_log", "favorites",
               "tg_messages", "staff_invites", "order_follows", "tg_updates")
+
+
+class PaymentReceipt(Base):
+    """A card-transfer receipt (stage 5b): JPEG bytes until every staff chat has the photo, then only Telegram's file_id."""
+    __tablename__ = "payment_receipts"
+    __table_args__ = (
+        CheckConstraint("size >= 0", name="size"),
+        UniqueConstraint("order_id"),
+    )
+    id: Mapped[int] = pk()
+    order_id: Mapped[int] = fk("orders.id", ondelete="CASCADE", index=False)  # the unique constraint indexes it
+    image: Mapped[Optional[bytes]] = mapped_column(LargeBinary)
+    mime: Mapped[str] = mapped_column(Text, nullable=False)
+    size: Mapped[int] = mapped_column(Integer, nullable=False)
+    tg_file_id: Mapped[Optional[str]] = mapped_column(Text)
+    created_at: Mapped[datetime] = created()
+    sent_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
