@@ -773,6 +773,43 @@
         <button type="button" id="co-error-cart" class="pill-cta pill-cta-secondary pill-cta-full" hidden>Sebetke qaytıw</button>
       </div>
     </form>
+    <div id="checkout-pay" class="sheet-body pay-step" hidden>
+      <p id="pay-step" class="pay-stepbar">2-qádem / 2</p>
+      <div class="pay-amount">
+        <small id="pay-amount-label">Tólenetuǵın summa</small>
+        <strong id="pay-amount" class="tabular-num">0</strong>
+        <small id="pay-fee-note" hidden></small>
+      </div>
+      <div id="pay-card-block" class="pay-card-block">
+        <div class="pay-ticket">
+          <div class="pay-chip" aria-hidden="true"></div>
+          <div class="pay-cardnum">
+            <strong id="pay-card-number" class="tabular-num"></strong>
+            <button type="button" id="pay-copy" class="pay-btn">Nusqalaw</button>
+          </div>
+          <p id="pay-holder" class="pay-holder"></p>
+        </div>
+        <ol class="pay-steps">
+          <li id="pay-step1"></li>
+          <li id="pay-step2"></li>
+          <li id="pay-step3"></li>
+        </ol>
+        <input type="file" id="pay-file" accept="image/jpeg,image/png,image/webp" hidden />
+        <button type="button" id="pay-upload" class="pay-upload" aria-describedby="pay-receipt-err">
+          <span aria-hidden="true">📎</span>
+          <span><span id="pay-upload-label">Chek súwretin qosıń</span><small id="pay-upload-hint"></small></span>
+        </button>
+        <div id="pay-preview" class="pay-preview" hidden>
+          <div class="pay-thumb" aria-hidden="true">🧾</div>
+          <div class="pay-ok"><b id="pay-ok-label"></b><span id="pay-file-name"></span></div>
+          <button type="button" id="pay-change" class="pay-btn"></button>
+        </div>
+        <small id="pay-receipt-err" class="field-error" hidden></small>
+      </div>
+      <p id="pay-cash-text" class="pay-cash-text" hidden></p>
+      <p class="pay-switch"><span id="pay-switch-ask"></span> <button type="button" id="pay-switch" class="pay-link-btn"></button></p>
+      <div id="pay-form-error" class="form-error" role="alert" hidden><span id="pay-form-error-text"></span></div>
+    </div>
     <div id="checkout-foot" class="sheet-foot">
       <button type="submit" form="checkout-form" id="checkout-submit" class="pill-cta pill-cta-primary pill-cta-full">Buyırtpa beriw</button>
     </div>

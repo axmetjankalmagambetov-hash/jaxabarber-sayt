@@ -211,3 +211,34 @@ export function previewFee(subtotal, method, config) {
   if (!config || config.deliveryFee === null || config.deliveryFee === undefined) return null;
   return config.deliveryFee;
 }
+
+/* ---------- Card transfer with a receipt (stage 5b) ---------- */
+export const RECEIPT_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+export const RECEIPT_MAX_BYTES = 8 * 1024 * 1024;
+
+/** The card for transfers from /api/site-config, or null when the owner has not turned it on. */
+export function payCard(config) {
+  const card = config && config.card;
+  return card && typeof card.number === 'string' && card.number ? card : null;
+}
+
+/** null when the picked file can go, else 'type' / 'size' (the server checks again). */
+export function receiptProblem(file) {
+  if (!file || !RECEIPT_TYPES.includes(file.type)) return 'type';
+  if (file.size > RECEIPT_MAX_BYTES) return 'size';
+  return null;
+}
+
+/** File -> {type, data (base64, no data: prefix)}; null when it cannot be read. */
+export function readReceipt(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || '');
+      const comma = text.indexOf(',');
+      resolve(comma > 0 ? { type: file.type, data: text.slice(comma + 1) } : null);
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+}

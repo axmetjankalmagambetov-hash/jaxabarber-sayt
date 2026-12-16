@@ -3070,3 +3070,215 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+
+/* ---------- Card transfer payment step (stage 5b, owner's variant C) ---------- */
+.pay-step[hidden],
+.pay-card-block[hidden],
+.pay-preview[hidden],
+.pay-cash-text[hidden],
+#pay-fee-note[hidden] {
+  display: none;
+}
+
+.pay-stepbar {
+  margin: 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.pay-amount {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+}
+
+.pay-amount small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pay-amount strong {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.pay-card-block {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pay-ticket {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--ice-border);
+  background: linear-gradient(135deg, #16324a, #101621);
+  min-width: 0;
+}
+
+.pay-chip {
+  width: 34px;
+  height: 24px;
+  border-radius: 5px;
+  background-color: #dec08f;
+  opacity: 0.85;
+}
+
+.pay-cardnum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pay-cardnum strong {
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.pay-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-3);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+
+.pay-holder {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.pay-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paystep;
+  font-size: 13.5px;
+}
+
+.pay-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pay-steps li::before {
+  counter-increment: paystep;
+  content: counter(paystep);
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--ice-soft);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pay-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--accent-fill);
+  background-color: transparent;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pay-upload small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pay-upload[aria-invalid="true"] {
+  border-color: #ff8a94;
+}
+
+.pay-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(45, 212, 126, 0.35);
+  background-color: rgba(45, 212, 126, 0.07);
+  min-width: 0;
+}
+
+.pay-thumb {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 56px;
+  border-radius: 10px;
+  background-color: var(--surface-3);
+  font-size: 24px;
+}
+
+.pay-ok {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.pay-ok b {
+  color: #2dd47e;
+}
+
+.pay-cash-text {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-2);
+  font-size: 14px;
+}
+
+.pay-switch {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pay-link-btn {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

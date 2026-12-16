@@ -26,11 +26,12 @@ CONFIG = {"testMode": True, "deliveryFee": None, "freeDeliveryThreshold": 200000
 class Api:
     """Answers /api/orders, /api/course-applications and /api/site-config in the browser and records the calls."""
 
-    def __init__(self, ctx, responses=None, lead=None):
+    def __init__(self, ctx, responses=None, lead=None, config=None):
         self.calls = []
         self.responses = list(responses or [(201, ORDER)])
         self.lead = lead or (201, {"ok": True})
-        ctx.route("**/api/site-config", lambda r: r.fulfill(status=200, json=CONFIG))
+        conf = config or CONFIG
+        ctx.route("**/api/site-config", lambda r: r.fulfill(status=200, json=conf))
         ctx.route("**/api/orders", self._order)
         ctx.route("**/api/course-applications", self._lead)
 
@@ -367,3 +368,118 @@ def test_follow_link_from_wrong_host_is_dropped(page_at):
     page.click("#checkout-submit")
     page.wait_for_selector("#checkout-thanks:not([hidden])")
     assert page.locator("#thanks-follow").is_hidden()
+
+
+# --------------------------------------------------------------------------- stage 5b: card transfer (owner's variant C)
+
+CARD_CONFIG = {**CONFIG, "card": {"number": "8600 0000 0000 0000", "holder": "NAMUNA EGASI"}}
+CARD_ORDER = {**ORDER, "paymentMethod": "card_transfer", "paymentStatus": "checking"}
+PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+                    "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082")
+
+
+def to_pay_step(page):
+    open_checkout(page)
+    page.wait_for_function("document.getElementById('checkout-submit').textContent.includes('Tólewge')")
+    fill(page)
+    page.click("#checkout-submit")
+    page.wait_for_selector("#checkout-pay:not([hidden])")
+
+
+def test_card_step_needs_receipt_then_sends_it(page_at):
+    p = page_at(390, init_script=SEED_CART)
+    api = Api(p.page.context, responses=[(201, CARD_ORDER)], config=CARD_CONFIG)
+    page = p.page
+    to_pay_step(page)
+    assert page.locator("#checkout-form").is_hidden() and api.calls == []
+    assert page.locator("#pay-card-number").inner_text() == "8600 0000 0000 0000"
+    assert "NAMUNA EGASI" in page.locator("#pay-holder").inner_text()
+    page.click("#checkout-submit")
+    assert page.locator("#pay-receipt-err").is_visible() and api.calls == []
+    page.set_input_files("#pay-file", files=[{"name": "chek.png", "mimeType": "image/png", "buffer": PNG}])
+    page.wait_for_selector("#pay-preview:not([hidden])")
+    assert "chek.png" in page.locator("#pay-file-name").inner_text()
+    page.click("#checkout-submit")
+    page.wait_for_selector("#checkout-thanks:not([hidden])")
+    body = api.calls[0]
+    assert body["payment"] == "card_transfer" and body["receipt"]["type"] == "image/png"
+    import base64
+    assert base64.b64decode(body["receipt"]["data"]) == PNG
+    assert "kartaǵa" in page.locator("#thanks-summary").inner_text()
+    assert p.errors == []
+
+
+def test_card_step_wrong_file_type_refused(page_at):
+    p = page_at(390, path="?lang=uz", init_script=SEED_CART)
+    Api(p.page.context, config=CARD_CONFIG)
+    page = p.page
+    open_checkout(page)
+    page.wait_for_function("document.getElementById('checkout-submit').textContent.includes('Tölovga')")
+    fill(page)
+    page.click("#checkout-submit")
+    page.wait_for_selector("#checkout-pay:not([hidden])")
+    page.set_input_files("#pay-file", files=[{"name": "a.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1"}])
+    assert "JPG, PNG yoki WEBP" in page.locator("#pay-receipt-err").inner_text()
+    assert page.locator("#pay-preview").is_hidden()
+
+
+def test_card_step_cash_switch_sends_cash(page_at):
+    p = page_at(390, init_script=SEED_CART)
+    api = Api(p.page.context, config=CARD_CONFIG)
+    page = p.page
+    to_pay_step(page)
+    page.click("#pay-switch")
+    assert page.locator("#pay-card-block").is_hidden() and page.locator("#pay-cash-text").is_visible()
+    page.click("#checkout-submit")
+    page.wait_for_selector("#checkout-thanks:not([hidden])")
+    assert "payment" not in api.calls[0] and "receipt" not in api.calls[0]
+
+
+def test_card_step_back_returns_to_form(page_at):
+    p = page_at(390, init_script=SEED_CART)
+    Api(p.page.context, config=CARD_CONFIG)
+    page = p.page
+    to_pay_step(page)
+    page.click("#checkout-back")
+    assert page.locator("#checkout-form").is_visible() and page.locator("#checkout-pay").is_hidden()
+    assert page.locator("#co-name").input_value() == "Ali Valiyev"
+
+
+def test_card_turned_off_meanwhile_falls_back_to_cash(page_at):
+    p = page_at(390, init_script=SEED_CART)
+    off = (422, {"error": "validation", "fields": {"payment": "unavailable"}})
+    api = Api(p.page.context, responses=[off, (201, ORDER)], config=CARD_CONFIG)
+    page = p.page
+    to_pay_step(page)
+    page.set_input_files("#pay-file", files=[{"name": "chek.png", "mimeType": "image/png", "buffer": PNG}])
+    page.click("#checkout-submit")
+    page.wait_for_selector("#pay-form-error:not([hidden])")
+    assert page.locator("#pay-card-block").is_hidden() and page.locator("#pay-cash-text").is_visible()
+    page.click("#checkout-submit")
+    page.wait_for_selector("#checkout-thanks:not([hidden])")
+    assert "payment" not in api.calls[1]
+
+
+@pytest.mark.parametrize("width", [360, 390])
+def test_card_step_fits_phones(page_at, width):
+    p = page_at(width, init_script=SEED_CART)
+    Api(p.page.context, config=CARD_CONFIG)
+    page = p.page
+    to_pay_step(page)
+    overflow = page.evaluate("""() => [...document.querySelectorAll('#checkout-pay *')]
+        .filter(el => el.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5).length""")
+    assert overflow == 0
+    small = page.evaluate("""() => [...document.querySelectorAll('#checkout-pay button')]
+        .filter(b => b.offsetParent && b.getBoundingClientRect().height < 44).map(b => b.id)""")
+    assert small == []
+
+
+def test_no_card_config_keeps_one_step(page_at):
+    p = page_at(390, init_script=SEED_CART)
+    api = Api(p.page.context)
+    page = p.page
+    open_checkout(page)
+    fill(page)
+    page.click("#checkout-submit")
+    page.wait_for_selector("#checkout-thanks:not([hidden])")
+    assert "payment" not in api.calls[0]

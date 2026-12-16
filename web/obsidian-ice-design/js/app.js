@@ -17,6 +17,9 @@ import { safeUrl } from './safe.js';
 import {
   KeyKeeper, MAX_QTY, getJson, keepKnown, leadBody, orderBody, orderLink, postJson, previewFee, readCart,
   saveToken, validateForm, writeCart,
+  payCard,
+  receiptProblem,
+  readReceipt,
 } from './checkout.js';
 import { initMacroClipper } from './macro-clipper.js';
 // three.js (~670 KB) is loaded lazily: the hero chair after the page has loaded and gone idle, the product
@@ -117,6 +120,9 @@ const state = {
   checkoutView: 'form', // 'form' | 'thanks'
   leadCourseId: null,
   siteConfig: null,
+  payMethod: 'card', // pay step: 'card' | 'cash' (stage 5b)
+  receipt: null, // {type, data, name, id} once the customer picks the receipt picture
+  receiptSeq: 0,
   sending: false,
   lastResult: null,
 };
@@ -446,6 +452,32 @@ const els = {
   coFormError: $('co-form-error'),
   coFormErrorText: $('co-form-error-text'),
   coErrorCart: $('co-error-cart'),
+  checkoutPay: $('checkout-pay'),
+  payStep: $('pay-step'),
+  payAmountLabel: $('pay-amount-label'),
+  payAmount: $('pay-amount'),
+  payFeeNote: $('pay-fee-note'),
+  payCardBlock: $('pay-card-block'),
+  payCardNumber: $('pay-card-number'),
+  payCopy: $('pay-copy'),
+  payHolder: $('pay-holder'),
+  payStep1: $('pay-step1'),
+  payStep2: $('pay-step2'),
+  payStep3: $('pay-step3'),
+  payFile: $('pay-file'),
+  payUpload: $('pay-upload'),
+  payUploadLabel: $('pay-upload-label'),
+  payUploadHint: $('pay-upload-hint'),
+  payPreview: $('pay-preview'),
+  payOkLabel: $('pay-ok-label'),
+  payFileName: $('pay-file-name'),
+  payChange: $('pay-change'),
+  payReceiptErr: $('pay-receipt-err'),
+  payCashText: $('pay-cash-text'),
+  paySwitchAsk: $('pay-switch-ask'),
+  paySwitch: $('pay-switch'),
+  payFormError: $('pay-form-error'),
+  payFormErrorText: $('pay-form-error-text'),
   checkoutFoot: $('checkout-foot'),
   checkoutSubmit: $('checkout-submit'),
   checkoutThanks: $('checkout-thanks'),
@@ -1424,7 +1456,10 @@ function loadSiteConfig() {
   getJson('/api/site-config').then((config) => {
     if (!config || typeof config !== 'object') return;
     state.siteConfig = config;
-    if (state.checkoutOpen) renderCheckoutSummary();
+    if (state.checkoutOpen) {
+      renderCheckoutSummary();
+      renderSubmitButton();
+    }
   });
 }
 
@@ -1491,11 +1526,13 @@ function renderCheckout() {
   const c = s.checkout;
   const lead = state.checkoutMode === 'lead';
   const thanks = state.checkoutView === 'thanks';
-  els.checkoutTitle.textContent = lead ? c.leadTitle : c.title;
-  els.checkoutBack.setAttribute('aria-label', lead ? c.leadBack : c.back);
+  const pay = state.checkoutView === 'pay';
+  els.checkoutTitle.textContent = lead ? c.leadTitle : pay ? c.payTitle : c.title;
+  els.checkoutBack.setAttribute('aria-label', lead ? c.leadBack : pay ? c.payBack : c.back);
   els.checkoutBack.hidden = thanks;
   els.checkoutClose.setAttribute('aria-label', c.close);
-  els.checkoutForm.hidden = thanks;
+  els.checkoutForm.hidden = thanks || pay;
+  els.checkoutPay.hidden = !pay;
   els.checkoutFoot.hidden = thanks;
   els.checkoutThanks.hidden = !thanks;
 
@@ -1517,13 +1554,113 @@ function renderCheckout() {
   });
   renderSubmitButton();
   renderCheckoutSummary();
+  if (pay) renderPay();
   if (thanks) renderThanks();
+}
+
+/* ---------- Card transfer step (stage 5b, owner's variant C) ---------- */
+function cardForOrder() {
+  return state.checkoutMode === 'order' ? payCard(state.siteConfig) : null;
+}
+
+function renderPay() {
+  const s = t();
+  const c = s.checkout;
+  const card = cardForOrder();
+  const useCard = Boolean(card) && state.payMethod === 'card';
+  const sub = cartSubtotal();
+  const fee = previewFee(sub, state.deliveryMethod, state.siteConfig);
+  const sum = formatPrice(sub + (fee || 0), s.meta.currency);
+  els.payStep.textContent = c.payStep;
+  els.payAmountLabel.textContent = c.payAmount;
+  els.payAmount.textContent = sum;
+  els.payFeeNote.hidden = fee !== null;
+  els.payFeeNote.textContent = c.payFeeExtra;
+  els.payCardBlock.hidden = !useCard;
+  els.payCashText.hidden = useCard;
+  els.payCashText.textContent = c.pay;
+  if (card) {
+    els.payCardNumber.textContent = card.number;
+    els.payHolder.textContent = card.holder ? c.holder.replace('{name}', card.holder) : '';
+    els.payHolder.hidden = !card.holder;
+  }
+  els.payCopy.textContent = c.copy;
+  els.payStep1.textContent = c.step1;
+  els.payStep2.textContent = c.step2.replace('{sum}', sum);
+  els.payStep3.textContent = c.step3;
+  els.payUploadLabel.textContent = c.receiptAdd;
+  els.payUploadHint.textContent = c.receiptHint;
+  els.payOkLabel.textContent = c.receiptOk;
+  els.payChange.textContent = c.receiptChange;
+  const has = Boolean(state.receipt);
+  els.payUpload.hidden = has;
+  els.payPreview.hidden = !has;
+  els.payFileName.textContent = has ? state.receipt.name : '';
+  els.paySwitchAsk.textContent = useCard ? c.cashAsk : c.cardAsk;
+  els.paySwitch.textContent = useCard ? c.cashLink : c.cardLink;
+  els.paySwitch.parentElement.hidden = !card;
+}
+
+function showReceiptError(code) {
+  const e = t().checkout.errors;
+  els.payReceiptErr.textContent =
+    code === 'required' ? e.receiptRequired : code === 'size' ? e.receiptSize : code === 'type' ? e.receiptType : e.receiptBad;
+  els.payReceiptErr.hidden = false;
+  els.payUpload.setAttribute('aria-invalid', 'true');
+  els.payReceiptErr.scrollIntoView({ block: 'nearest' });
+}
+
+function clearPayErrors() {
+  els.payReceiptErr.hidden = true;
+  els.payReceiptErr.textContent = '';
+  els.payUpload.removeAttribute('aria-invalid');
+  els.payFormError.hidden = true;
+  els.payFormErrorText.textContent = '';
+}
+
+async function pickReceipt(file) {
+  clearPayErrors();
+  els.payFile.value = ''; // the same picture can be picked again
+  if (!file) return;
+  const problem = receiptProblem(file);
+  if (problem) {
+    showReceiptError(problem);
+    return;
+  }
+  const read = await readReceipt(file);
+  if (!read) {
+    showReceiptError('format');
+    return;
+  }
+  state.receiptSeq += 1;
+  state.receipt = { ...read, name: file.name || 'chek', id: state.receiptSeq };
+  renderPay();
+}
+
+function copyCardNumber() {
+  const card = cardForOrder();
+  if (!card) return;
+  const done = () => {
+    els.payCopy.textContent = t().checkout.copied;
+    setTimeout(() => {
+      if (state.checkoutView === 'pay') els.payCopy.textContent = t().checkout.copy;
+    }, 2000);
+  };
+  const digits = card.number.replace(/\D/g, '');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(digits).then(done, () => {});
 }
 
 function renderSubmitButton() {
   const c = t().checkout;
   els.checkoutSubmit.disabled = state.sending;
-  els.checkoutSubmit.textContent = state.sending ? c.sending : state.checkoutMode === 'lead' ? c.leadSubmit : c.submit;
+  const toPay = state.checkoutView === 'form' && Boolean(cardForOrder());
+  els.checkoutSubmit.textContent = state.sending
+    ? c.sending
+    : state.checkoutMode === 'lead'
+      ? c.leadSubmit
+      : toPay
+        ? c.toPay
+        : c.submit;
 }
 
 function renderCheckoutSummary() {
@@ -1579,6 +1716,16 @@ function clearAllErrors() {
 }
 
 function showFormError(message, withCartButton = false) {
+  if (state.checkoutView === 'pay' && !withCartButton) {
+    els.payFormErrorText.textContent = message;
+    els.payFormError.hidden = false;
+    els.payFormError.scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  if (state.checkoutView === 'pay') {
+    state.checkoutView = 'form'; // stock problems are fixed in the cart (owner's 5A)
+    renderCheckout();
+  }
   els.coFormErrorText.textContent = message;
   // stock problems: the customer fixes them in the cart (owner's variant 5A)
   els.coErrorCart.textContent = t().checkout.back;
@@ -1611,16 +1758,39 @@ async function submitCheckout() {
   const lead = state.checkoutMode === 'lead';
   const values = readCheckoutForm();
   clearAllErrors();
+  clearPayErrors();
   const errors = validateForm(values, lead ? 'lead' : 'order');
   if (Object.keys(errors).length) {
+    if (state.checkoutView === 'pay') {
+      state.checkoutView = 'form';
+      renderCheckout();
+    }
     showFieldErrors(errors);
+    return;
+  }
+  const card = cardForOrder();
+  if (card && state.checkoutView === 'form') {
+    // owner's variant C: the card and the receipt are a second step
+    state.checkoutView = 'pay';
+    renderCheckout();
+    els.checkoutPay.scrollTop = 0;
+    els.checkoutSheet.focus({ preventScroll: true });
+    return;
+  }
+  const useCard = Boolean(card) && state.checkoutView === 'pay' && state.payMethod === 'card';
+  if (useCard && !state.receipt) {
+    showReceiptError('required');
     return;
   }
   const keeper = orderKeysFor(lead ? 'lead' : 'order');
   const content = lead
     ? leadBody(state.leadCourseId, values, state.lang, '')
     : orderBody(state.cart, values, state.lang, '');
-  const body = { ...content, idempotencyKey: keeper.keyFor(content) };
+  if (useCard) content.payment = 'card_transfer';
+  // the key follows the picked picture (its number), not the megabytes of the picture itself
+  const keyContent = useCard ? { ...content, receipt: state.receipt.id } : content;
+  const body = { ...content, idempotencyKey: keeper.keyFor(keyContent) };
+  if (useCard) body.receipt = { type: state.receipt.type, data: state.receipt.data };
 
   state.sending = true;
   renderSubmitButton();
@@ -1649,6 +1819,8 @@ function handleCheckoutResult(res, keeper) {
       state.lastResult = { kind: 'lead' };
     }
     els.checkoutForm.reset();
+    state.receipt = null;
+    state.payMethod = 'card';
     state.checkoutView = 'thanks';
     renderCheckout();
     els.thanksTitle.focus({ preventScroll: true });
@@ -1660,7 +1832,18 @@ function handleCheckoutResult(res, keeper) {
   }
   if (res.status === 422 && data.error === 'validation') {
     const fields = data.fields || {};
-    if (fields.delivery === 'unavailable') showFormError(e.deliveryOff);
+    if (fields.payment === 'unavailable') {
+      // the owner turned the card off meanwhile: cash only from now on
+      if (state.siteConfig) state.siteConfig = { ...state.siteConfig, card: null };
+      renderCheckout();
+      showFormError(e.cardOff);
+    } else if (fields.receipt) {
+      if (state.checkoutView !== 'pay') {
+        state.checkoutView = 'pay';
+        renderCheckout();
+      }
+      showReceiptError(fields.receipt);
+    } else if (fields.delivery === 'unavailable') showFormError(e.deliveryOff);
     else if (!showFieldErrors(fields)) showFormError(e.generic);
     return;
   }
@@ -1730,7 +1913,7 @@ function renderThanks() {
   }
   lines.push(
     `<div><b>${escapeHtml(c.total)}</b><strong class="tabular-num">${escapeHtml(formatPrice(o.total, s.meta.currency))}</strong></div>`,
-    `<small>${escapeHtml(c.pay)}</small>`
+    `<small>${escapeHtml(o.paymentMethod === 'card_transfer' ? c.payCard : c.pay)}</small>`
   );
   els.thanksSummary.innerHTML = lines.join('');
   if (result.token) {
@@ -1991,10 +2174,25 @@ function wireEvents() {
     if (state.checkoutView !== 'thanks') closeCheckout();
   });
   els.checkoutBack.addEventListener('click', () => {
+    if (state.checkoutView === 'pay') {
+      state.checkoutView = 'form';
+      clearPayErrors();
+      renderCheckout();
+      return;
+    }
     const mode = state.checkoutMode;
     closeCheckout();
     if (mode === 'order') openCart();
     else if (state.leadCourseId) openCourseModal(state.leadCourseId);
+  });
+  els.payUpload.addEventListener('click', () => els.payFile.click());
+  els.payChange.addEventListener('click', () => els.payFile.click());
+  els.payFile.addEventListener('change', () => pickReceipt(els.payFile.files && els.payFile.files[0]));
+  els.payCopy.addEventListener('click', copyCardNumber);
+  els.paySwitch.addEventListener('click', () => {
+    state.payMethod = state.payMethod === 'card' ? 'cash' : 'card';
+    clearPayErrors();
+    renderPay();
   });
   els.checkoutForm.addEventListener('submit', (e) => {
     e.preventDefault();
