@@ -170,3 +170,15 @@ a.btn { display: grid; place-items: center; text-decoration: none; }
 .item-row { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
 .item-row .item { flex: 1; }
 .cat-form .item-row .qty { width: 56px; min-height: 44px; text-align: center; padding: 0; }
+
+/* settings */
+.set-block { margin-top: 18px; padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.set-block.cat-form { margin-top: 18px; }
+.set-title { margin: 0; font: 700 17px/1.3 var(--display); }
+div.set-block .set-title { margin-bottom: 6px; }
+.set-sub { display: grid; gap: 14px; }
+.add-staff { margin-top: 12px; }
+.pick-list { display: grid; gap: 8px; }
+.pick { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); text-align: left; }
+.pick .mono { margin-left: auto; }
+.pick[aria-checked="true"] { border-color: var(--ice); background: var(--ice-soft); }

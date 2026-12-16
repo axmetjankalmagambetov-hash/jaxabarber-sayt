@@ -7,6 +7,7 @@ import { h, requestJson } from '../account.js';
 import { formatPrice } from '../format.js';
 import { A, ADMIN_LANGS, adminLang } from './i18n.js';
 import { createCatalog } from './catalog.js';
+import { createSettings } from './settings.js';
 
 const LANG_KEY = 'jb-admin-lang';
 const TZ = 'Asia/Tashkent';
@@ -353,6 +354,7 @@ function route() {
   if (st.tab !== 'orders' || !number) closeSheet();
   if (st.tab !== 'catalog') catalog.close();
   if (st.tab !== 'masters') people.close();
+  if (st.tab !== 'settings') settings.close();
   render();
   if (st.tab === 'orders' && number && /^JB-\d{1,9}$/i.test(number)) openSheet(number.toUpperCase());
 }
@@ -360,7 +362,7 @@ function render() {
   if (!st.me) return renderLogin();
   if (!['owner', 'manager', 'master'].includes(st.me.role)) return renderNoAccess();
   renderTabbar();
-  if (st.tab === 'orders') { renderOrders(); if (st.orders === null) loadOrders(); } else if (st.tab === 'catalog') catalog.render(); else if (st.tab === 'masters') people.render(); else renderSoon();
+  if (st.tab === 'orders') { renderOrders(); if (st.orders === null) loadOrders(); } else if (st.tab === 'catalog') catalog.render(); else if (st.tab === 'masters') people.render(); else if (st.tab === 'settings') settings.render(); else renderSoon();
 }
 function autoRefresh() {
   clearInterval(st.timer);
@@ -385,6 +387,7 @@ async function boot() {
 
 const catDeps = { app: els.app, t, lang: () => st.lang, role: () => st.me && st.me.role, money, title, icon, toast };
 const catalog = createCatalog(catDeps, { kinds: ['products', 'bundles', 'courses', 'categories'], titleKey: 'catalog' });
+const settings = createSettings({ app: els.app, t, lang: () => st.lang, icon, toast });
 const people = createCatalog(catDeps, { kinds: ['masters', 'services', 'works'], titleKey: 'masters' });
 window.addEventListener('hashchange', route);
 document.addEventListener('keydown', (e) => {
