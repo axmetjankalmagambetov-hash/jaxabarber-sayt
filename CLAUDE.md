@@ -132,5 +132,8 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   part A1 server code done locally (migration 0010, `/api/admin/*` catalog/orders/reviews/staff/settings, `require_role`,
   audit, `payment_card` setting replaces the env vars). CI green on `test-admin` (`37936e8`, 461 tests, 2026-12-17).
   `gh` CLI is installed and logged in on his PC (read CI with `gh run view --log`).
-  Owner (2026-12-17): statistics = roles owner (him + Jaxa) and manager. Next: admin look variants (A2).
+  Owner (2026-12-17): statistics = roles owner (him + Jaxa) and manager.
+  A2: his pick = variant C (inbox list) + A's search and bulk bar. `/admin/` shell built (`js/admin/app.js`, `i18n.js`
+  qq/uz/ru, `styles/admin.css`): bot login, orders list/search/bulk, order sheet; CI green (`ec4ed88`, 462 tests).
+  Next: catalog / masters / settings screens, then A3 media (bucket needs his "ha") and B stats.
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.
