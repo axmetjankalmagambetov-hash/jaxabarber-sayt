@@ -69,8 +69,25 @@ async def list_orders(status: str = "", q: str = "", session: AsyncSession = Dep
             return invalid({"q": "format"})
     rows = (await session.execute(stmt.order_by(m.Order.id.desc()).limit(LIST_LIMIT))).all()
     counts = dict((await session.execute(select(m.Order.status, func.count()).group_by(m.Order.status))).all())
-    return admin_json({"items": [_order_row(o, c, False) for o, c in rows],
-                       "counts": {s: counts.get(s, 0) for s in ORDER_STATUSES}})
+    lines = await _first_lines(session, [o.id for o, _ in rows])
+    items = []
+    for o, c in rows:
+        first, count = lines.get(o.id, (None, 0))
+        items.append({**_order_row(o, c, False), "firstItem": first, "itemCount": count})
+    return admin_json({"items": items, "counts": {s: counts.get(s, 0) for s in ORDER_STATUSES}})
+
+
+async def _first_lines(session: AsyncSession, order_ids: list[int]) -> dict[int, tuple[Any, int]]:
+    """For the list rows: the first line's title (i18n dict) and how many lines each order has."""
+    out: dict[int, tuple[Any, int]] = {}
+    if not order_ids:
+        return out
+    rows = (await session.execute(select(m.OrderItem.order_id, m.OrderItem.title)
+                                  .where(m.OrderItem.order_id.in_(order_ids)).order_by(m.OrderItem.id))).all()
+    for order_id, title in rows:
+        first, count = out.get(order_id, (title, 0))
+        out[order_id] = (first, count + 1)
+    return out
 
 
 async def _order_by_number(session: AsyncSession, number: str) -> Optional[m.Order]:

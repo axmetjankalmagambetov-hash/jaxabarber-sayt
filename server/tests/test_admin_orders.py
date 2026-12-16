@@ -136,6 +136,13 @@ async def test_open_filter_and_counts(client, session):
     assert (await client.get("/api/admin/orders?status=lost", cookies=ck)).status_code == 422
 
 
+async def test_list_rows_show_first_item_and_count(client, session):
+    _, ck = await staff_cookie(session, "manager")
+    number = await new_order(client)
+    row = next(o for o in (await client.get(f"/api/admin/orders?q={number}", cookies=ck)).json()["items"])
+    assert row["itemCount"] >= 1 and isinstance(row["firstItem"], dict) and row["firstItem"].get("qq")
+
+
 async def test_course_application_status(client, session):
     _, ck = await staff_cookie(session, "manager")
     course = await id_of(session, m.Course, "course-skin-fade-pro")
