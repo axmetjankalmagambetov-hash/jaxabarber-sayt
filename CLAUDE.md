@@ -137,5 +137,7 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   qq/uz/ru, `styles/admin.css`): bot login, orders list/search/bulk, order sheet; CI green (`ec4ed88`, 462 tests).
   Catalog screen (products/bundles/courses/categories) + masters screen (masters/services/works; masters may list
   categories read-only) done, `js/admin/catalog.js`; CI green (`b0e252b`, 463 tests).
-  Next: settings screen (salon, delivery, card, staff), then A3 media (bucket needs his "ha") and B stats.
+  Settings screen (`js/admin/settings.js`: salon, delivery, card, staff, low-stock, legal) done. Delivery off = his
+  variant 4B on the site (greyed button + note, pickup only). CI green (`bbb5035`, 463 tests); site tests 81 green.
+  Next: A3 media upload + 360 spin (Livops bucket needs his "ha"), then B stats.
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.
