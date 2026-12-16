@@ -687,3 +687,19 @@ Egasi telefonda topdi va variantlardan tanladi:
   sizning "ha"ingiz bilan). Yo'naltirish **vaqtinchalik** turda: o'z domeningizga o'tganda brauzerlar eski manzilni
   yodlab qolmaydi.
 - Kod GitHub'ning `v2-dizayn` shoxchasiga yuborildi (Vercel undan o'zi yangilandi). Testlar yashil.
+
+## 2026-12-16 — 0.7.0 (kod qismi, hali chiqarilmadi) — 5b: kartaga o'tkazma va chek
+
+- **Mijoz uchun (siz tanlagan C variant):** buyurtma formasida "Tólewge ótiw" tugmasi. Keyingi oynada: to'lanadigan
+  summa, karta raqami va "Nusqalaw" tugmasi, 3 ta qadam, "Chek súwretin qosıń". Chek qo'shilmasa buyurtma ketmaydi.
+  Naqd to'lamoqchi bo'lsa, pastdagi "Naq aqsha menen" bosiladi.
+- **Sizga va menejerga Telegram'da:** buyurtma xabari, uning ostida chek rasmi. Xabarda "💳 Kartaga ötkazma — çek
+  tekşirilmoqda" va ikki tugma: "✅ Pul keldi" va "❌ Pul kelmadi". "Pul kelmadi" avval so'raydi, keyin buyurtma bekor
+  bo'ladi va tovar omborga qaytadi. Pul kelgach, odatdagi tugmalar (Qabul / Tayyor / Topshirildi) chiqadi.
+- **Mijozga** (botga ulangan bo'lsa): "to'lov tasdiqlandi" yoki "to'lov topilmadi, buyurtma bekor qilindi" xabari.
+- **Karta yoqilmaguncha** saytda hech narsa o'zgarmaydi: faqat naqd to'lov (bir qadam).
+- **Xavfsizlik:** chek rasmi qayta saqlanadi (telefon modeli, joy, vaqt kabi ma'lumotlar o'chadi), 8 MB dan katta yoki
+  rasm bo'lmagan fayl qabul qilinmaydi. Rasm Telegram'ga yetgach bazadan o'chiriladi.
+- **Kerak bo'ladi:** Livops'da `PAY_CARD_NUMBER` va `PAY_CARD_HOLDER` (qiymatini o'zingiz yozasiz), keyin qayta ishga tushirish.
+- **Testlar:** kompyuterda yashil (296 ta). Baza testlari GitHub'da yuradi (yuborilgach).
+
