@@ -114,3 +114,20 @@ async def test_0007_auth(session):
     indexes = {r[0] for r in await session.execute(text(
         "select indexname from pg_indexes where tablename = 'reviews'"))}
     assert {"uq_reviews_customer_product", "uq_reviews_customer_master"} <= indexes
+
+
+async def test_0010_admin(session):
+    assert "parts" in await _columns(session, "order_items")
+    assert "spin" in await _check_def(session, "product_media", "ck_product_media_kind")
+    indexes = {r[0] for r in await session.execute(text(
+        "select indexname from pg_indexes where tablename = 'audit_log'"))}
+    assert "ix_audit_log_created_at" in indexes
+
+
+async def test_new_bundle_order_line_keeps_its_parts(client, session):
+    from test_orders import order_body, post
+    r = await post(client, order_body(items=[{"kind": "bundle", "id": "bundle-fade-styling", "qty": 1}]))
+    parts = (await session.execute(text(
+        "select oi.parts from order_items oi join orders o on o.id = oi.order_id where o.number = :n"),
+        {"n": r.json()["number"]})).scalar_one()
+    assert len(parts) == 2 and all(qty == 1 for _, qty in parts)

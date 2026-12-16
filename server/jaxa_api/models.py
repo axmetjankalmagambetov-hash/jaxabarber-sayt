@@ -220,7 +220,7 @@ class Product(Base):
 
 class ProductMedia(Base):
     __tablename__ = "product_media"
-    __table_args__ = (CheckConstraint("kind in ('front','back','gallery')", name="kind"),)
+    __table_args__ = (CheckConstraint("kind in ('front','back','gallery','spin')", name="kind"),)
     id: Mapped[int] = pk()
     product_id: Mapped[int] = fk("products.id", ondelete="CASCADE")
     kind: Mapped[str] = mapped_column(Text, nullable=False)
@@ -404,6 +404,7 @@ class OrderItem(Base):
     unit_price: Mapped[int] = money()
     qty: Mapped[int] = mapped_column(Integer, nullable=False)
     line_total: Mapped[int] = money()
+    parts: Mapped[Optional[Any]] = mapped_column(JSONB)  # bundle lines: [[product_id, qty per unit], ...] at order time
     created_at: Mapped[datetime] = created()
 
 
@@ -577,7 +578,8 @@ class AuditLog(Base):
     entity: Mapped[str] = mapped_column(Text, nullable=False)
     entity_id: Mapped[Optional[str]] = mapped_column(Text)
     diff: Mapped[Optional[T]] = mapped_column(JSONB)
-    created_at: Mapped[datetime] = created()
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False,
+                                                 index=True)
 
 
 class RateLimit(Base):

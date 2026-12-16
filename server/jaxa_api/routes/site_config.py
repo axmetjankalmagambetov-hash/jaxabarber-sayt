@@ -1,10 +1,10 @@
 """GET /api/site-config: what the forms need besides the catalog. Answers even when the database is down
-(then delivery fee and legal facts are null, and the site shows "narxi kelishiladi" / "[...]")."""
+(then delivery fee and legal facts are null, and the site shows "narxi kelishiladi" / "[...]"; the card is off)."""
 from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
@@ -14,6 +14,7 @@ from .. import models as m
 from ..config import get_settings
 from ..db import get_engine
 from ..seed import LEGAL_KEYS
+from ..services.payment_card import grouped, payment_card
 
 log = logging.getLogger("jaxa_api")
 router = APIRouter(prefix="/api")
@@ -23,17 +24,9 @@ DB_TIMEOUT_S = 3.0
 async def _settings() -> dict[str, Any]:
     async with get_engine().connect() as conn:
         rows = await conn.execute(select(m.Setting.key, m.Setting.value).where(m.Setting.key.in_(("delivery", "legal"))))
-        return {key: value for key, value in rows}
-
-
-def _card() -> Optional[dict[str, str]]:
-    """The card for transfers (stage 5b), number grouped by 4; None when PAY_CARD_NUMBER is empty."""
-    settings = get_settings()
-    if not settings.card_on:
-        return None
-    digits = settings.card_digits
-    return {"number": " ".join(digits[i:i + 4] for i in range(0, len(digits), 4)),
-            "holder": settings.pay_card_holder.strip()}
+        values = {key: value for key, value in rows}
+        values["card"] = await payment_card(conn)
+        return values
 
 
 @router.get("/site-config")
@@ -42,7 +35,7 @@ async def site_config() -> JSONResponse:
         values = await asyncio.wait_for(_settings(), timeout=DB_TIMEOUT_S)
     except Exception as exc:  # noqa: BLE001
         log.warning("site-config: database read failed (%s)", type(exc).__name__)
-        values = {}
+        values = {}  # card off too: a transfer needs the card the database knows
     delivery = values.get("delivery") or {}
     legal = values.get("legal") or {}
     body = {
@@ -51,6 +44,6 @@ async def site_config() -> JSONResponse:
         "freeDeliveryThreshold": delivery.get("free_threshold"),
         "deliveryEnabled": delivery.get("enabled", True),
         "legal": {key: legal.get(key) for key in LEGAL_KEYS},
-        "card": _card(),
+        "card": grouped(values["card"]) if values.get("card") else None,
     }
     return JSONResponse(body, headers={"Cache-Control": "no-store"})

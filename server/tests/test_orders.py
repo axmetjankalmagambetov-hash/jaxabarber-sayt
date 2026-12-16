@@ -310,8 +310,10 @@ def card_on(monkeypatch, number: str = "8600123412341234") -> None:
 
     monkeypatch.setenv("PAY_CARD_NUMBER", number)
     monkeypatch.setenv("PAY_CARD_HOLDER", "NAMUNA EGASI")
+    from jaxa_api.services import payment_card
     settings = load_settings(_env_file=None)
     monkeypatch.setattr(svc, "get_settings", lambda: settings)
+    monkeypatch.setattr(payment_card, "get_settings", lambda: settings)  # no payment_card setting row: env vars
 
 
 def receipt() -> dict:

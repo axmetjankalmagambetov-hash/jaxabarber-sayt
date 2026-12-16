@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .. import models as m
 from ..config import get_settings
+from .payment_card import payment_card
 from .pricing import PricedCart, price_cart
 from .requests import OrderRequest
 
@@ -149,7 +150,7 @@ async def create_order(session: AsyncSession, req: OrderRequest, req_hash: str,
             await session.rollback()
             return 200, replay
         card = req.payment == "card_transfer"
-        if card and not get_settings().card_on:
+        if card and await payment_card(session) is None:
             raise PaymentUnavailable()
         free_used = False
         if req.method == "delivery":
@@ -172,7 +173,8 @@ async def create_order(session: AsyncSession, req: OrderRequest, req_hash: str,
             {"order_id": order_id, "kind": line.kind,
              "product_id": line.ref_id if line.kind == "product" else None,
              "bundle_id": line.ref_id if line.kind == "bundle" else None,
-             "title": line.title, "unit_price": line.unit_price, "qty": line.qty, "line_total": line.line_total}
+             "title": line.title, "unit_price": line.unit_price, "qty": line.qty, "line_total": line.line_total,
+             "parts": [list(p) for p in sorted(line.products)] if line.kind == "bundle" else None}
             for line in cart.lines
         ])
         await session.execute(insert(m.OrderFollow).values(

@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import Settings, get_settings
+from .routes import admin_catalog, admin_orders, admin_settings, admin_staff
 from .routes import auth as auth_routes
 from .routes import events, me, orders, public, reviews, site_config, tg_webhook
 from .security import media_host, security_headers
@@ -26,8 +27,12 @@ log = logging.getLogger("jaxa_api")
 MAX_BODY_BYTES = 64 * 1024
 MAX_ORDER_BODY_BYTES = 12 * 1024 * 1024  # POST /api/orders carries a card-transfer receipt picture (stage 5b)
 
-ERROR_CODES = {400: "bad_request", 403: "bad_origin", 404: "not_found", 405: "method_not_allowed", 413: "body_too_large",
+ERROR_CODES = {400: "bad_request", 401: "unauthorized", 403: "bad_origin", 404: "not_found", 405: "method_not_allowed",
+               413: "body_too_large",
                415: "json_required", 422: "invalid_input", 429: "too_many_requests"}
+
+ADMIN_ROUTERS = (admin_catalog.router, admin_orders.router, admin_staff.router, admin_settings.router)
+OWN_CODES = frozenset({"forbidden"})  # HTTPException(detail=...) codes that replace the status' default
 
 
 def create_app(settings: Optional[Settings] = None) -> FastAPI:
@@ -79,7 +84,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
-        code = ERROR_CODES.get(exc.status_code, "error")
+        code = exc.detail if exc.detail in OWN_CODES else ERROR_CODES.get(exc.status_code, "error")
         return JSONResponse({"error": code}, status_code=exc.status_code, headers=getattr(exc, "headers", None))
 
     @app.exception_handler(RequestValidationError)
@@ -99,6 +104,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     app.include_router(me.router)
     app.include_router(reviews.router)
     app.include_router(events.router)
+    for admin in ADMIN_ROUTERS:
+        app.include_router(admin)
     @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
     async def api_not_found(rest: str) -> JSONResponse:  # unknown /api/* is a JSON 404, never the site's 404 page
         return JSONResponse({"error": "not_found"}, status_code=404)

@@ -2,7 +2,7 @@
 once: one wins, the other gets changed=False and the fresh state), side effects, audit_log, customer notification.
 
 Cancel returns the reserved stock the same way stage 3 took it (order_items: a product line = its qty, a bundle line =
-the bundle's current composition x qty; bundles cannot be edited before stage 7) and cancels the pending payment.
+the composition snapshot `order_items.parts` x qty; old rows without it: the bundle's current composition) and cancels the pending payment.
 Delivered marks the cash payment paid."""
 from __future__ import annotations
 
@@ -39,10 +39,14 @@ class ChangeResult:
 async def _return_stock(session: AsyncSession, order_id: int) -> None:
     need: dict[int, int] = defaultdict(int)
     lines = (await session.execute(select(m.OrderItem.kind, m.OrderItem.product_id, m.OrderItem.bundle_id,
-                                          m.OrderItem.qty).where(m.OrderItem.order_id == order_id))).all()
-    for kind, product_id, bundle_id, qty in lines:
+                                          m.OrderItem.qty, m.OrderItem.parts)
+                                   .where(m.OrderItem.order_id == order_id))).all()
+    for kind, product_id, bundle_id, qty, parts in lines:
         if kind == "product" and product_id is not None:
             need[product_id] += qty
+        elif kind == "bundle" and parts:  # the composition reserved at order time (stage 7: bundles are editable)
+            for product_id_, per_unit in parts:
+                need[int(product_id_)] += int(per_unit) * qty
         elif kind == "bundle" and bundle_id is not None:
             parts = await session.execute(select(m.BundleItem.product_id, m.BundleItem.qty)
                                           .where(m.BundleItem.bundle_id == bundle_id))
