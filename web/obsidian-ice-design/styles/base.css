@@ -1257,3 +1257,20 @@ html.is-reduced-motion *::after {
   transition-duration: 0.01ms !important;
   animation-duration: 0.01ms !important;
 }
+
+/* "Jaqında": a master not connected in the Navbat bot yet (stage 6B). Same size as the live button, no action. */
+.pill-cta.is-soon {
+  cursor: default;
+  box-shadow: none;
+}
+
+.pill-cta.is-soon:hover,
+.pill-cta.is-soon:active {
+  transform: none;
+  border-color: var(--border);
+  background-color: var(--surface-2);
+}
+
+.pill-cta.is-soon::after {
+  display: none;
+}

@@ -71,7 +71,7 @@ async def catalog_payload(session: AsyncSession, media: Optional[str] = None) ->
         return {
             "id": x.slug, "name": x.name, "sample": x.sample, "badgeType": x.badge_type,
             "experienceYears": x.experience_years, "startingPrice": x.starting_price,
-            "rating": None if x.rating is None else f"{x.rating:.1f}", "bookingUrl": url(master_link(booking_bot, x.bot_slug)) or booking_url,
+            "rating": None if x.rating is None else f"{x.rating:.1f}", "bookingUrl": url(master_link(booking_bot, x.bot_slug)),
             "monogram": x.monogram, "avatar": url(x.avatar), "tint": x.tint, "schedule": x.schedule,
             "workIds": [work_slug[p.work_id] for p in portfolio if p.master_id == x.id and p.work_id in work_slug],
             "specialties": x.specialties, "role": x.role, "bio": x.bio,
@@ -105,7 +105,7 @@ async def catalog_payload(session: AsyncSession, media: Optional[str] = None) ->
     payload: dict[str, Any] = {
         "salon": {
             "slug": salon_s.get("slug"), "name": salon_s.get("name"), "address": salon_s.get("address"),
-            "hours": salon_s.get("hours"), "bookingUrl": booking_url, "botHandle": salon_s.get("bot_handle") or "",
+            "hours": salon_s.get("hours"), "bookingUrl": booking_url, "shopUrl": url(salon_s.get("shop_url")), "botHandle": salon_s.get("bot_handle") or "",
             "freeDeliveryThreshold": delivery.get("free_threshold"), "mediaHost": media,
         },
         "highlights": [{**h, "target": url(h.get("target"))} for h in settings.get("highlights") or []],

@@ -62,6 +62,7 @@ async def seed(session: AsyncSession, data: dict[str, Any]) -> dict[str, int]:
             "address": salon["address"],
             "hours": salon["hours"],
             "booking_url": salon["bookingUrl"],
+            "shop_url": salon.get("shopUrl"),
             "bot_handle": salon.get("botHandle") or "",
             "phone": None,
             "map": None,

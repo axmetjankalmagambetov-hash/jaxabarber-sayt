@@ -9,7 +9,8 @@
       "en": "Nukus city"
     },
     "hours": "09:00–21:00",
-    "bookingUrl": "https://t.me/jaxa_barber",
+    "bookingUrl": "https://t.me/salon_nawbet_bot",
+    "shopUrl": "https://t.me/jaxabarbersatiw_bot",
     "botHandle": "",
     "freeDeliveryThreshold": 200000,
     "mediaHost": null
@@ -101,7 +102,7 @@
       "experienceYears": 10,
       "startingPrice": 60000,
       "rating": "4.9",
-      "bookingUrl": "https://t.me/jaxa_barber",
+      "bookingUrl": null,
       "monogram": "JB",
       "avatar": "./assets/masters/jaxa.webp",
       "tint": "mint",
@@ -204,7 +205,7 @@
       "experienceYears": 5,
       "startingPrice": 50000,
       "rating": "4.8",
-      "bookingUrl": "https://t.me/jaxa_barber",
+      "bookingUrl": null,
       "monogram": "DW",
       "avatar": "./assets/masters/dawlet.webp",
       "tint": "sky",
@@ -1063,6 +1064,6 @@
       }
     }
   ],
-  "version": "063a17e80524beec",
-  "generatedAt": "2026-12-16T15:11:50Z"
+  "version": "1d733a656679d348",
+  "generatedAt": "2026-12-16T15:29:55Z"
 }

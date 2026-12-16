@@ -18,8 +18,8 @@ def test_uzbek_current_letters_on_request():
 
 
 def test_brand_names_and_links_are_never_respelled():
-    text = "Telegramda ochiladi: https://t.me/salon_jaziliw_bot, @jaxa_barber, Instagramda"
-    assert alifbo.uz(text, "2026") == "Telegramda oçiladi: https://t.me/salon_jaziliw_bot, @jaxa_barber, Instagramda"
+    text = "Telegramda ochiladi: https://t.me/salon_jaziliw_bot, @jaxabarbersatiw_bot, Instagramda"
+    assert alifbo.uz(text, "2026") == "Telegramda oçiladi: https://t.me/salon_jaziliw_bot, @jaxabarbersatiw_bot, Instagramda"
 
 
 def test_karakalpak_capital_of_dotless_i():

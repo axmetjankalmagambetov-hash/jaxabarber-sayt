@@ -13,7 +13,9 @@ export const SALON_INFO = {
     en: 'Nukus city',
   },
   hours: '09:00–21:00',
-  bookingUrl: 'https://t.me/jaxa_barber',
+  // General booking = the salon's Navbat bot; shop and course questions = the site's own sales bot (owner, 2026-12-16).
+  bookingUrl: 'https://t.me/salon_nawbet_bot',
+  shopUrl: 'https://t.me/jaxabarbersatiw_bot',
   botHandle: '',
   freeDeliveryThreshold: 200000,
 };
@@ -192,7 +194,7 @@ export const MASTERS = [
     experienceYears: 10,
     startingPrice: 60000,
     rating: '4.9',
-    bookingUrl: SALON_INFO.bookingUrl,
+    bookingUrl: null, // not connected in the Navbat bot yet: the button shows "Jaqında"
     monogram: 'JB',
     avatar: './assets/masters/jaxa.webp',
     tint: 'mint',
@@ -231,7 +233,7 @@ export const MASTERS = [
     experienceYears: 5,
     startingPrice: 50000,
     rating: '4.8',
-    bookingUrl: SALON_INFO.bookingUrl,
+    bookingUrl: null, // not connected in the Navbat bot yet: the button shows "Jaqında"
     monogram: 'DW',
     avatar: './assets/masters/dawlet.webp',
     tint: 'sky',

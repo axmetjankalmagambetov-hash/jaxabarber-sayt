@@ -123,12 +123,21 @@ async def test_snapshot_matches_api(client):
 async def test_connected_master_books_with_own_link(client):
     masters = {x["id"]: x for x in (await client.get("/api/catalog")).json()["masters"]}
     assert masters["azamat"]["bookingUrl"] == "https://t.me/salon_nawbet_bot?start=s_master-azamat_w"
-    assert masters["dawlet"]["bookingUrl"] == "https://t.me/jaxa_barber"  # not connected: the salon's link
+    assert masters["dawlet"]["bookingUrl"] is None  # not connected: the site shows "Jaqında"
+    assert masters["jaxa"]["bookingUrl"] is None
 
 
 @pytest.mark.db
-async def test_bad_bot_slug_falls_back_to_salon_link(client, session):
+async def test_salon_links_are_the_bots(client):
+    salon = (await client.get("/api/catalog")).json()["salon"]
+    assert salon["bookingUrl"] == "https://t.me/salon_nawbet_bot"
+    assert salon["shopUrl"] == "https://t.me/jaxabarbersatiw_bot"
+    assert "jaxa_barber" not in (await client.get("/api/catalog")).text  # a personal account: never on the site
+
+
+@pytest.mark.db
+async def test_bad_bot_slug_gives_null(client, session):
     await session.execute(update(m.Master).where(m.Master.slug == "azamat").values(bot_slug="x&start=evil"))
     await session.flush()
     masters = {x["id"]: x for x in (await client.get("/api/catalog")).json()["masters"]}
-    assert masters["azamat"]["bookingUrl"] == "https://t.me/jaxa_barber"
+    assert masters["azamat"]["bookingUrl"] is None

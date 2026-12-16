@@ -16,8 +16,8 @@ def test_rejects(url):
 
 
 @pytest.mark.parametrize("url", [
-    "./assets/a.webp", "/media/a.webp", "https://t.me/jaxa_barber", f"https://{MEDIA}/x.webp", "#masters",
-    "HTTPS://T.ME/jaxa_barber",
+    "./assets/a.webp", "/media/a.webp", "https://t.me/salon_nawbet_bot", f"https://{MEDIA}/x.webp", "#masters",
+    "HTTPS://T.ME/salon_nawbet_bot",
 ])
 def test_allows(url):
     assert safe_url(url, HOSTS) == url

@@ -75,6 +75,12 @@ function applyCatalog(data) {
     MASTERS.filter((m) => m.services.length).map((m) => [m.id, m.services[0].id])
   );
   catalogReady = true;
+  // index.html carries the same links as its no-JS fallback; the catalog (later: the admin) wins.
+  if (u(SALON_INFO.shopUrl)) els.footerCtaBtn.href = u(SALON_INFO.shopUrl);
+  if (u(SALON_INFO.bookingUrl)) {
+    els.heroBookCta.href = u(SALON_INFO.bookingUrl);
+    if (els.btabBookLink) els.btabBookLink.href = u(SALON_INFO.bookingUrl);
+  }
 }
 
 // Every href/src that comes from data goes through here: a bad URL becomes '' (attribute left empty).
@@ -199,6 +205,7 @@ const els = {
   heroSearchForm: $('hero-search-form'),
   heroSearchInput: $('hero-search-input'),
   heroSearchSubmit: $('hero-search-submit'),
+  heroBookCta: $('hero-book-cta'),
   heroBookLabel: $('hero-book-label'),
   heroShopLabel: $('hero-shop-label'),
   heroTrustExp: $('hero-trust-exp'),
@@ -268,6 +275,7 @@ const els = {
   flinkDelivery: $('flink-delivery'),
   footerAddress: $('footer-address'),
   footerHours: $('footer-hours'),
+  footerCtaBtn: $('footer-cta-btn'),
   footerCtaLabel: $('footer-cta-label'),
   footerCopyright: $('footer-copyright'),
   footerOffer: $('footer-offer'),
@@ -275,6 +283,7 @@ const els = {
   btabHome: $('btab-home'),
   btabMasters: $('btab-masters'),
   btabBook: $('btab-book'),
+  btabBookLink: document.querySelector('[data-bottom-tab="book"]'),
   btabWorks: $('btab-works'),
   btabShop: $('btab-shop'),
   // Nav Drawer
@@ -816,7 +825,7 @@ function renderMasters() {
         <button type="button" class="master-profile-trigger" data-open-master-btn="${escapeHtml(m.id)}">
           <span>${escapeHtml(s.masters.profileBtn)}</span>
         </button>
-        <a
+        ${u(m.bookingUrl) ? `<a
           class="pill-cta pill-cta-primary master-book-btn"
           href="${escapeHtml(u(m.bookingUrl))}"
           target="_blank"
@@ -824,7 +833,9 @@ function renderMasters() {
           data-stop-card
         >
           ${escapeHtml(s.masters.bookBtn)}
-        </a>
+        </a>` : `<span class="pill-cta pill-cta-ghost master-book-btn is-soon" role="button" aria-disabled="true" data-stop-card>
+          ${escapeHtml(s.masters.soonBtn)}
+        </span>`}
       </div>
     </article>`;
   }).join('');
@@ -1189,6 +1200,18 @@ function closeMasterModal() {
   syncBodyLock();
 }
 
+// A master not connected in the Navbat bot yet: the button stays, says "Jaqında" and goes nowhere (owner, 2026-12-16).
+function setBookLink(a, href, label, soonLabel) {
+  a.textContent = href ? label : soonLabel;
+  if (href) a.href = href;
+  else a.removeAttribute('href');
+  a.classList.toggle('is-soon', !href);
+  a.classList.toggle('pill-cta-primary', Boolean(href));
+  a.classList.toggle('pill-cta-ghost', !href);
+  if (href) a.removeAttribute('aria-disabled');
+  else a.setAttribute('aria-disabled', 'true');
+}
+
 function renderMasterModal() {
   if (!state.masterModalId) return;
   const m = MASTERS.find((x) => x.id === state.masterModalId);
@@ -1212,8 +1235,7 @@ function renderMasterModal() {
   els.masterModalBio.textContent = m.bio[state.lang];
   els.masterModalServicesHeading.textContent = s.masters.modalServices;
   els.masterModalWorksHeading.textContent = s.masters.modalWorks;
-  els.masterModalBookBtn.textContent = s.masters.modalBookCta;
-  els.masterModalBookBtn.href = u(m.bookingUrl);
+  setBookLink(els.masterModalBookBtn, u(m.bookingUrl), s.masters.modalBookCta, s.masters.soonBtn);
 
   const selId = state.selectedServices[m.id] || m.services[0].id;
   const selSvc = m.services.find((sv) => sv.id === selId) || m.services[0];
@@ -1337,7 +1359,7 @@ function renderBundleModal() {
   els.bundleModalIncludesHeading.textContent = s.shop.bundleIncludes;
   els.bundleModalAddBtn.textContent = s.shop.addBtn;
   els.bundleModalOrderBtn.textContent = s.shop.orderBtn;
-  els.bundleModalOrderBtn.href = u(SALON_INFO.bookingUrl);
+  els.bundleModalOrderBtn.href = u(SALON_INFO.shopUrl);
 
   const items = b.productIds.map((pid) => PRODUCTS.find((p) => p.id === pid)).filter(Boolean);
   els.bundleModalItems.innerHTML = items
@@ -1397,7 +1419,7 @@ function renderLightbox() {
   els.lightboxTitle.textContent = w.title[state.lang];
   els.lightboxDesc.textContent = w.desc[state.lang];
   els.lightboxBookBtn.textContent = s.works.bookThisStyle;
-  els.lightboxBookBtn.href = u(master ? master.bookingUrl : SALON_INFO.bookingUrl);
+  els.lightboxBookBtn.href = u(master && master.bookingUrl) || u(SALON_INFO.bookingUrl);
 
   if (prod) {
     els.lightboxProductWrap.hidden = false;
@@ -1491,7 +1513,7 @@ function renderProductModal() {
   els.modalAddCartBtn.textContent = s.shop.addBtn;
   els.modalAddCartBtn.disabled = !p.inStock;
   els.modalOrderLink.textContent = s.shop.orderBtn;
-  els.modalOrderLink.href = u(SALON_INFO.bookingUrl);
+  els.modalOrderLink.href = u(SALON_INFO.shopUrl);
   els.modalFavBtn.classList.toggle('is-fav', state.favorites.has(p.id));
 }
 
@@ -2344,7 +2366,7 @@ function wireEvents() {
         navigator.clipboard.writeText(msg).catch(() => {});
       }
       showToast(s.cart.orderCopied);
-      window.open(u(SALON_INFO.bookingUrl) || './', '_blank', 'noopener,noreferrer');
+      window.open(u(SALON_INFO.shopUrl) || './', '_blank', 'noopener,noreferrer');
     });
   }
 
