@@ -106,6 +106,7 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   `docs/superpowers/plans/2026-12-16-bosqich-05b.md`, no tag yet): migration 0006 (`payment_receipts`, payment_status
   `checking`), receipt cleaned to JPEG in a worker thread after the rate limit, photo to staff (file_id reuse, bytes
   dropped), "Pul keldi / Pul kelmadi" buttons, site pay step = his variant C. Env `PAY_CARD_NUMBER` / `PAY_CARD_HOLDER`
-  (empty = cash only). Next: push to `test-*` for DB tests (his "ha"), push `test-sotuv-boti`, he types the card vars,
-  restart, phone check, tag `v0.7.0`. Later versions shift: login 0.8.0, admin 0.9.0, quality 0.10.0.
+  (empty = cash only). CI green (`test-karta-tolov` = `8a682e3`); LIVE on Livops 2026-12-16 (deploy `ea76b2f9`, DB at
+  0006), card still off. Next: he types the card vars in "Umumiy", restart, phone check (card order + receipt + both
+  buttons), then tag `v0.7.0`. Later versions shift: login 0.8.0, admin 0.9.0, quality 0.10.0.
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.
