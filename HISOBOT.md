@@ -677,7 +677,7 @@ Egasi telefonda topdi va variantlardan tanladi:
   etilardi. Endi server yonganda Telegram'ga manzilini o'zi aytadi — `set_webhook.py` ni ishga tushirish shart emas.
 - **Bilib qo'ying:** kompyuter brauzerida t.me sahifasi chiqsa, Telegram ilovasi ochilib, pastdagi START bosilishi kerak.
   Telefonda havola Telegram'ni darhol ochadi.
-- **Testlar:** kompyuterda 200 ta yashil (+ 79 ta baza testi GitHub'da).
+- **Testlar:** kompyuterda 252 ta yashil (+ 79 ta baza testi faqat GitHub'da ishlaydi).
 - **Hali qilinmagan:** Vercel'dagi eski saytni yangi manzilga yo'naltirish yoki yopish (sizning "ha"ingiz bilan);
   o'z domeningiz (9-bosqich); menejerni /xodim bilan qo'shish; bir odamga so'rov chegarasi Livops'da to'g'ri IP
   bo'yicha ishlashini mobil internetdan tekshirish.
