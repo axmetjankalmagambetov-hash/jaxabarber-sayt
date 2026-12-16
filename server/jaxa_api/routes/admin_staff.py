@@ -91,8 +91,9 @@ async def add_staff(request: Request, session: AsyncSession = Depends(get_sessio
     row = (await session.execute(select(m.Staff).where(m.Staff.tg_id == customer.tg_id).with_for_update())
            ).scalar_one_or_none()
     if row is not None and row.active:
+        item = _row(row)  # before the rollback: it expires the row
         await session.rollback()
-        return admin_json({"error": "already_staff", "item": _row(row)}, 409)
+        return admin_json({"error": "already_staff", "item": item}, 409)
     if row is None:
         row = m.Staff(tg_id=customer.tg_id, name=name, role=role, master_id=master_id)
         session.add(row)

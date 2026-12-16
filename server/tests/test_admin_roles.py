@@ -72,8 +72,10 @@ MATRIX = [
     ("GET", "/api/admin/settings", None, {O}),
     ("PUT", "/api/admin/settings/delivery", {"enabled": True}, {O}),
 ]
-# rows of another master answer 404 to a master (no hint they exist), not 403
-SCOPE_404 = {("PATCH", "/api/admin/masters/{other}"), ("PATCH", "/api/admin/services/{svc_other}"),
+# rows of another master answer 404 to a master (no hint they exist), not 403: azamat's rows for the other
+# master, dawlet's rows for both masters
+SCOPE_404 = {("PATCH", "/api/admin/masters/{own}"), ("PATCH", "/api/admin/services/{svc_own}"),
+             ("PATCH", "/api/admin/masters/{other}"), ("PATCH", "/api/admin/services/{svc_other}"),
              ("PATCH", "/api/admin/works/{work_other}")}
 
 
@@ -114,7 +116,7 @@ async def test_matrix(client, session, method, path, body, allowed):
         else:
             expected = {403}
         if expected is None:
-            assert resp.status_code not in (401, 403), (role, resp.status_code, resp.text)
+            assert resp.status_code not in (401, 403) and resp.status_code < 500, (role, resp.status_code, resp.text)
         else:
             assert resp.status_code in expected, (role, resp.status_code, resp.text)
 
