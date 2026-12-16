@@ -135,5 +135,7 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   Owner (2026-12-17): statistics = roles owner (him + Jaxa) and manager.
   A2: his pick = variant C (inbox list) + A's search and bulk bar. `/admin/` shell built (`js/admin/app.js`, `i18n.js`
   qq/uz/ru, `styles/admin.css`): bot login, orders list/search/bulk, order sheet; CI green (`ec4ed88`, 462 tests).
-  Next: catalog / masters / settings screens, then A3 media (bucket needs his "ha") and B stats.
+  Catalog screen (products/bundles/courses/categories) + masters screen (masters/services/works; masters may list
+  categories read-only) done, `js/admin/catalog.js`; CI green (`b0e252b`, 463 tests).
+  Next: settings screen (salon, delivery, card, staff), then A3 media (bucket needs his "ha") and B stats.
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.
