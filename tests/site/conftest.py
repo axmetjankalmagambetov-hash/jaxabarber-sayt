@@ -53,6 +53,11 @@ def site_url():
 def _api_stand_in(ctx, api):
     if api == "real":
         return
+    # stage 6A routes need the database: logged out, events accepted, no reviews (tests add their own routes later)
+    ctx.route("**/api/me", lambda route: route.fulfill(status=200, json={"loggedIn": False}))
+    ctx.route("**/api/events", lambda route: route.fulfill(status=204, body=""))
+    ctx.route("**/api/reviews?*", lambda route: route.fulfill(
+        status=200, json={"reviews": [], "count": 0, "average": None}))
     if api == "down":
         ctx.route("**/api/catalog", lambda route: route.fulfill(status=500, json={"error": "internal"}))
         return

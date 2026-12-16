@@ -110,3 +110,13 @@ def test_scanner_catches_a_raw_value():
     src = "el.innerHTML = `<b>${escapeHtml(a)}</b><img src=\"${p.image}\">${x ? `<i>${y}</i>` : ''}`;"
     exprs = innerhtml_expressions(src)
     assert [e for e in exprs if not _allowed(e)] == ["p.image", "y"]
+
+
+def test_account_and_reviews_build_with_text_only():
+    """Stage 6A files build every element with textContent; the one innerHTML is a fixed icon constant."""
+    js_dir = APP_JS.parent
+    for name in ("account.js", "reviews.js"):
+        src = (js_dir / name).read_text(encoding="utf-8")
+        uses = re.findall(r"\.innerHTML\s*=\s*([^;]+);", src)
+        assert all(u.split("//")[0].strip() == "TG_ICON" for u in uses), (name, uses)
+        assert "insertAdjacentHTML" not in src and "outerHTML" not in src

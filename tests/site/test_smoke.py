@@ -156,9 +156,8 @@ def test_no_password_storage(page_at):
         "localStorage.setItem('jaxa_barber_session_v1', '{\"name\":\"a\",\"login\":\"a\"}');"
     )
     page.reload(wait_until="load")
-    page.click("#header-account-btn")  # owner's pick (variant B): the button stays, the modal says "coming soon"
-    assert page.locator("#account-soon-view").is_visible()
-    assert page.text_content("#account-soon-badge") == "JAQÍNDA"
+    page.click("#header-account-btn")  # stage 6A: login through the sales bot (his variant A), no password field
+    page.wait_for_selector("#account-modal:not([hidden]) #acc-code-link")
     page.keyboard.press("Escape")
     store = json.loads(page.evaluate("JSON.stringify(Object.assign({}, localStorage))"))
     assert not [k for k in store if "users" in k or "session" in k]

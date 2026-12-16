@@ -836,25 +836,18 @@
   <div id="account-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" hidden>
     <div class="modal-card account-modal-card">
       <div class="modal-header">
+        <button type="button" id="account-back" class="icon-circle-btn icon-circle-sm" aria-label="Artqa" hidden>
+          <span aria-hidden="true">←</span>
+        </button>
         <h2 id="account-modal-title" class="drawer-title">Jeke kabinet</h2>
         <button type="button" id="account-modal-close" class="icon-circle-btn icon-circle-sm" aria-label="Jabıw">
           <span aria-hidden="true">×</span>
         </button>
       </div>
 
-      <!-- Until stage 6 (sign in with Telegram): a "coming soon" note, no login form, nothing stored -->
-      <div id="account-soon-view" class="account-modal-body account-soon">
-        <span id="account-soon-badge" class="sample-badge">JAQÍNDA</span>
-        <strong id="account-soon-title" class="account-soon-title">Jaqında: Telegram arqalı kiriw</strong>
-        <p id="account-soon-text" class="account-soon-text">Kabinet tez arada iske túsedi. Házirshe jazılıw hám buyırtpa Telegram arqalı islenedi.</p>
-        <a
-          id="account-book-tg"
-          class="pill-cta pill-cta-primary pill-cta-full"
-          href="https://t.me/jaxa_barber"
-          target="_blank"
-          rel="noopener noreferrer"
-        >Telegram arqalı jazılıw</a>
-      </div>
+      <!-- Stage 6A: login through the sales bot (his variant A) and the cabinet (his variant C); js/account.js -->
+      <div id="account-body" class="account-modal-body acc-body"></div>
+      <div id="account-foot" class="acc-foot" hidden></div>
     </div>
   </div>
 
@@ -1099,6 +1092,12 @@
 
         <div class="modal-right-info">
           <h2 id="product-modal-title" class="modal-product-title"></h2>
+          <!-- Stage 6A: details / reviews tabs (his variant C) -->
+          <div class="rv-tabs" role="tablist">
+            <button type="button" id="rv-tab-info" class="rv-tab is-on" role="tab" aria-selected="true" aria-controls="modal-info-pane">Maǵlıwmat</button>
+            <button type="button" id="rv-tab-reviews" class="rv-tab" role="tab" aria-selected="false" aria-controls="modal-reviews-pane">Pikirler</button>
+          </div>
+          <div id="modal-info-pane" role="tabpanel" aria-labelledby="rv-tab-info">
           <p id="modal-product-desc" class="modal-product-desc"></p>
 
           <div class="modal-price-bar">
@@ -1124,6 +1123,8 @@
               <strong id="modal-product-deliv">Nókis / Salon</strong>
             </div>
           </div>
+          </div>
+          <div id="modal-reviews-pane" class="rv-pane" role="tabpanel" aria-labelledby="rv-tab-reviews" hidden></div>
 
           <div class="modal-actions-row">
             <button type="button" id="modal-fav-btn" class="icon-circle-btn modal-fav-btn" aria-label="Sevimlilarǵa qosıw">

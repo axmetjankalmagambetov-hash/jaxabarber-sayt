@@ -62,7 +62,7 @@ async def _role(session: AsyncSession, tg_id: int) -> str:
 
 
 async def _profile(session: AsyncSession, c: m.Customer) -> dict[str, Any]:
-    return {"name": c.name, "phone": c.phone, "phoneMasked": mask_phone(c.phone), "lang": c.lang or "qq",
+    return {"loggedIn": True, "name": c.name, "phone": c.phone, "phoneMasked": mask_phone(c.phone), "lang": c.lang or "qq",
             "role": await _role(session, c.tg_id)}
 
 
@@ -71,8 +71,8 @@ async def _profile(session: AsyncSession, c: m.Customer) -> dict[str, Any]:
 @router.get("")
 async def me(session: AsyncSession = Depends(get_session),
              customer: Optional[m.Customer] = Depends(current_customer)) -> JSONResponse:
-    if customer is None:
-        return _json(UNAUTHORIZED, 401)
+    if customer is None:  # 200, not 401: the site asks on every page load (no red line in the browser console)
+        return _json({"loggedIn": False})
     return _json(await _profile(session, customer))
 
 

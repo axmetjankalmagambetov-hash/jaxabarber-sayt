@@ -9,7 +9,7 @@
  *    Minimal Product Cards -> True 3D Front & Back Product Modal (Three.js)
  *  - Creative 3-Step Delivery Timeline + Structured Footer + Subtle Cursor Glow
  */
-import { LANGS, HTML_LANG, STRINGS } from '../data/i18n.js';
+import { LANGS, HTML_LANG, LANG_NAMES, STRINGS } from '../data/i18n.js';
 import { WHY_US } from '../data/catalog.js';
 import { loadCatalog } from './data-source.js';
 import { formatPrice } from './format.js';
@@ -22,6 +22,8 @@ import {
   readReceipt,
 } from './checkout.js';
 import { initMacroClipper } from './macro-clipper.js';
+import { api as accountApi, createAccount, sendEvent } from './account.js';
+import { createReviews } from './reviews.js';
 // three.js (~670 KB) is loaded lazily: the hero chair after the page has loaded and gone idle, the product
 // viewer on the first product modal. The first screen on a phone no longer waits for it.
 
@@ -316,10 +318,13 @@ const els = {
   accountModal: $('account-modal'),
   accountModalTitle: $('account-modal-title'),
   accountModalClose: $('account-modal-close'),
-  accountSoonBadge: $('account-soon-badge'),
-  accountSoonTitle: $('account-soon-title'),
-  accountSoonText: $('account-soon-text'),
-  accountBookTg: $('account-book-tg'),
+  accountBody: $('account-body'),
+  accountFoot: $('account-foot'),
+  accountBack: $('account-back'),
+  rvTabInfo: $('rv-tab-info'),
+  rvTabReviews: $('rv-tab-reviews'),
+  modalInfoPane: $('modal-info-pane'),
+  modalReviewsPane: $('modal-reviews-pane'),
   // Master Profile Modal
   masterModalBackdrop: $('master-modal-backdrop'),
   masterModal: $('master-modal'),
@@ -545,7 +550,111 @@ function setLangDropdown(open) {
   els.langDropdownMenu.hidden = !state.langDropdownOpen;
 }
 
-/* ---------- Cabinet: "coming soon" until stage 6 (sign in with Telegram) ---------- */
+/* ---------- Cabinet: login through the sales bot + the cabinet (stage 6A, js/account.js) ---------- */
+let account = null;
+let reviews = null;
+
+function setupAccount() {
+  account = createAccount({
+    body: els.accountBody,
+    foot: els.accountFoot,
+    title: els.accountModalTitle,
+    back: els.accountBack,
+    t,
+    langs: LANGS,
+    langNames: LANG_NAMES,
+    getLang: () => state.lang,
+    setLang: (lang) => {
+      if (!LANGS.includes(lang) || lang === state.lang) return;
+      state.lang = lang;
+      applyLanguage();
+    },
+    formatPrice: (n) => formatPrice(n, t().meta.currency),
+    products: () => PRODUCTS.map((p) => ({ id: p.id, name: p.name[state.lang], price: p.price })),
+    openProduct: (slug) => {
+      closeAccountModal();
+      openProductModal(slug);
+    },
+    showToast,
+    onSession: onAccountSession,
+  });
+  reviews = createReviews({
+    pane: els.modalReviewsPane,
+    tabInfo: els.rvTabInfo,
+    tabReviews: els.rvTabReviews,
+    infoPane: els.modalInfoPane,
+    t,
+    loggedIn: () => Boolean(account && account.profile),
+    openLogin: () => {
+      closeProductModal();
+      openAccountModal();
+    },
+    showToast,
+  });
+  els.accountBack.addEventListener('click', () => account.back());
+}
+
+let favsMerged = false;
+async function onAccountSession(profile) {
+  els.headerAccountBtn.classList.toggle('is-logged-in', Boolean(profile));
+  if (!profile) {
+    favsMerged = false;
+    return;
+  }
+  if (!favsMerged) {
+    favsMerged = true; // the favourites kept in this tab join the server's list once after login
+    const r = await accountApi.mergeFavs(Array.from(state.favorites));
+    if (r.ok && r.data && Array.isArray(r.data.slugs)) {
+      state.favorites = new Set(r.data.slugs);
+      account.setFavs(r.data.slugs);
+      renderFavoritesUI();
+      if (catalogReady) renderShopGrid();
+    }
+  }
+  if (state.productModalId && reviews) reviews.reload();
+}
+
+function toggleFavorite(pid) {
+  const adding = !state.favorites.has(pid);
+  if (adding) state.favorites.add(pid);
+  else state.favorites.delete(pid);
+  if (account && account.profile) {
+    (adding ? accountApi.putFav(pid) : accountApi.delFav(pid)).then((r) => {
+      if (r.ok) {
+        account.setFavs(Array.from(state.favorites));
+        return;
+      }
+      if (adding) state.favorites.delete(pid); // not saved: show the real state
+      else state.favorites.add(pid);
+      renderFavoritesUI();
+      renderShopGrid();
+      if (state.productModalId) els.modalFavBtn.classList.toggle('is-fav', state.favorites.has(state.productModalId));
+      showToast(t().account.netError);
+    });
+  }
+}
+
+function bookingClick(e) {
+  const a = e.target.closest('a[href]');
+  if (!a || !catalogReady) return;
+  const href = a.getAttribute('href');
+  if (!href) return;
+  const master = MASTERS.find((m) => m.bookingUrl && u(m.bookingUrl) === href);
+  if (master || href === u(SALON_INFO.bookingUrl)) {
+    sendEvent('booking_click', { masterSlug: master ? master.id : undefined, lang: state.lang });
+  }
+}
+
+async function prefillCheckout() {
+  if (!account || !account.profile) return;
+  const p = account.profile;
+  if (!els.coName.value.trim() && p.name) els.coName.value = p.name;
+  if (!els.coPhone.value.trim() && p.phone) els.coPhone.value = p.phone;
+  if (els.coAddress && !els.coAddress.value.trim()) {
+    const list = await account.loadAddresses();
+    if (list.length && !els.coAddress.value.trim()) els.coAddress.value = list[0].text;
+  }
+}
 function wipeOldAccounts() {
   try {
     OLD_ACCOUNT_KEYS.forEach((k) => localStorage.removeItem(k));
@@ -561,19 +670,13 @@ function renderAccountHeaderUI() {
 }
 
 function renderAccountModal() {
-  const s = t();
-  els.accountModalTitle.textContent = s.account.title;
-  els.accountSoonBadge.textContent = s.account.soonBadge;
-  els.accountSoonTitle.textContent = s.account.soonTitle;
-  els.accountSoonText.textContent = s.account.soonText;
-  els.accountBookTg.textContent = s.account.bookQuickBtn;
-  els.accountBookTg.href = u(SALON_INFO.bookingUrl);
+  if (account) account.render();
 }
 
 function openAccountModal() {
   if (state.drawerOpen) closeDrawer();
   state.accountOpen = true;
-  renderAccountModal();
+  account.open();
   els.accountModalBackdrop.hidden = false;
   els.accountModal.hidden = false;
   els.headerAccountBtn.setAttribute('aria-expanded', 'true');
@@ -582,6 +685,7 @@ function openAccountModal() {
 
 function closeAccountModal() {
   state.accountOpen = false;
+  if (account) account.close();
   els.accountModalBackdrop.hidden = true;
   els.accountModal.hidden = true;
   els.headerAccountBtn.setAttribute('aria-expanded', 'false');
@@ -1322,6 +1426,7 @@ function openProductModal(productId) {
     tab.classList.toggle('is-active', tab.getAttribute('data-modal-angle') === 'front');
   });
   renderProductModal(); // shows the product photo until the 3D viewer is ready
+  if (reviews) reviews.open(productId);
 
   if (!product3dViewer) {
     loadProduct3DViewer().then((mod) => {
@@ -1510,6 +1615,7 @@ function openCheckout(mode, courseId = null) {
   syncBodyLock();
   followKeyboard(true);
   loadSiteConfig();
+  prefillCheckout();
 }
 
 function closeCheckout() {
@@ -2080,6 +2186,7 @@ function renderCatalogSections() {
   if (state.bundleModalId) renderBundleModal();
   if (state.lightboxWorkId) renderLightbox();
   if (state.productModalId) renderProductModal();
+  if (reviews) reviews.render();
   if (clipperController) clipperController.refresh();
 }
 
@@ -2265,8 +2372,7 @@ function wireEvents() {
   });
   els.modalFavBtn.addEventListener('click', () => {
     if (!state.productModalId) return;
-    if (state.favorites.has(state.productModalId)) state.favorites.delete(state.productModalId);
-    else state.favorites.add(state.productModalId);
+    toggleFavorite(state.productModalId);
     renderFavoritesUI();
     renderShopGrid();
     els.modalFavBtn.classList.toggle('is-fav', state.favorites.has(state.productModalId));
@@ -2363,9 +2469,7 @@ function wireEvents() {
     const favBtn = e.target.closest('[data-toggle-fav]');
     if (favBtn) {
       e.stopPropagation();
-      const pid = favBtn.getAttribute('data-toggle-fav');
-      if (state.favorites.has(pid)) state.favorites.delete(pid);
-      else state.favorites.add(pid);
+      toggleFavorite(favBtn.getAttribute('data-toggle-fav'));
       renderFavoritesUI();
       renderShopGrid();
       return;
@@ -2487,7 +2591,11 @@ async function boot() {
 
   wipeOldAccounts();
   const catalogLoad = loadCatalog(); // starts now; the static parts of the page render meanwhile
+  setupAccount();
   wireEvents();
+  document.addEventListener('click', bookingClick, true);
+  account.refresh();
+  sendEvent('page_view', { lang: state.lang });
   applyLanguage();
 
   // Interactive 3D Barber Chair on the hero's right side: loaded after the first screen (lazy three.js)

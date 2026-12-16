@@ -24,9 +24,11 @@ async def login(session, tg_id: int, name: str = "Aziz Valiyev", phone: str = "+
 
 
 async def test_me_needs_login(client):
-    for path in ("/api/me", "/api/me/orders", "/api/me/favorites", "/api/me/addresses"):
+    for path in ("/api/me/orders", "/api/me/favorites", "/api/me/addresses"):
         assert (await client.get(path)).status_code == 401
-    assert (await client.get("/api/me", cookies={"jb_session": "nope"})).status_code == 401
+    for cookies in ({}, {"jb_session": "nope"}):
+        r = await client.get("/api/me", cookies=cookies)
+        assert r.status_code == 200 and r.json() == {"loggedIn": False}
 
 
 async def test_me_profile_masked_and_full_phone(client, session):
@@ -34,6 +36,7 @@ async def test_me_profile_masked_and_full_phone(client, session):
     body = (await client.get("/api/me", cookies=ck)).json()
     assert body["name"] == "Aziz Valiyev" and body["phone"] == "+998901112233"
     assert body["phoneMasked"] == "+998 ** *** 22 33" and body["lang"] == "qq" and body["role"] == "customer"
+    assert body["loggedIn"] is True
 
 
 async def test_me_role_staff(client, session):
