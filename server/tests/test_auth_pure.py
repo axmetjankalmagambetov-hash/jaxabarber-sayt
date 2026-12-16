@@ -38,3 +38,8 @@ def test_mask_phone():
     assert mask_phone("+998901112233") == "+998 ** *** 22 33"
     assert mask_phone("+71234567890") == "+7********90"
     assert mask_phone(None) is None
+
+
+def test_review_short_name():
+    from jaxa_api.routes.reviews import short_name
+    assert short_name("Aziz Valiyev") == "Aziz V." and short_name("Aziz") == "Aziz" and short_name(None) == "—"
