@@ -79,7 +79,8 @@ async def load_order_card(session: AsyncSession, order_id: int) -> Optional[bt.O
         total=order.total, delivery_method=order.delivery_method,
         address=contact.address if contact else None, comment=order.comment,
         name=contact.name if contact else "—", phone=contact.phone if contact else "—",
-        status=order.status, lang=order.lang)
+        status=order.status, lang=order.lang, payment_method=order.payment_method,
+        payment_status=order.payment_status)
 
 
 async def load_lead_card(session: AsyncSession, app_id: int) -> Optional[bt.LeadCard]:
@@ -180,7 +181,8 @@ async def deliver(session: AsyncSession, client: TelegramClient, kind: str, payl
             return Outcome(sent=True)
         text_out = await _to_staff(session, client, "order", order_card.order_id, bt.render_order(order_card, lang),
                                    bt.order_keyboard(order_card.order_id, order_card.status,
-                                                     order_card.delivery_method, lang))
+                                                     order_card.delivery_method, lang,
+                                                     payment_status=order_card.payment_status))
         if not text_out.sent:
             return text_out  # text first: the photo follows the order message
         return await _receipt_to_staff(session, client, order_card.order_id, order_card.number)

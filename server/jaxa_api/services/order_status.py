@@ -116,3 +116,41 @@ async def change_lead_status(session: AsyncSession, app_id: int, target: str, st
     except Exception:
         await session.rollback()
         raise
+
+
+async def confirm_payment(session: AsyncSession, order_id: int, ok: bool, staff_id: int) -> ChangeResult:
+    """Card transfer (stage 5b): 'Pul keldi' -> payment paid; 'Pul kelmadi' -> the order is cancelled (stock back,
+    payment cancelled). Only while payment_status = 'checking'; a second press sees the fresh state."""
+    try:
+        order = (await session.execute(select(m.Order).where(m.Order.id == order_id).with_for_update()
+                                       .execution_options(populate_existing=True))).scalar_one_or_none()
+        if order is None:
+            await session.rollback()
+            return ChangeResult(False, None, None)
+        old = order.payment_status
+        if old != "checking" or order.status not in ORDER_FLOW["cancelled"]:
+            await session.rollback()
+            return ChangeResult(False, old, old)
+        if ok:
+            await session.execute(update(m.Payment).where(m.Payment.order_id == order_id,
+                                                          m.Payment.status == "pending")
+                                  .values(status="paid", performed_at=func.now()))
+            await session.execute(update(m.Order).where(m.Order.id == order_id).values(payment_status="paid"))
+            new, event = "paid", "payment_ok"
+        else:
+            await _return_stock(session, order_id)
+            await session.execute(update(m.Payment).where(m.Payment.order_id == order_id,
+                                                          m.Payment.status == "pending")
+                                  .values(status="cancelled", cancelled_at=func.now()))
+            await session.execute(update(m.Order).where(m.Order.id == order_id).values(
+                status="cancelled", payment_status="cancelled", status_changed_at=func.now()))
+            new, event = "cancelled", "payment_rejected"
+        await _audit(session, staff_id, "order", order_id, old, new)
+        if order.customer_id is not None:
+            await session.execute(insert(m.NotifyOutbox).values(
+                kind="order_status", payload={"orderId": order_id, "status": event}))
+        await session.commit()
+        return ChangeResult(True, old, new)
+    except Exception:
+        await session.rollback()
+        raise

@@ -138,3 +138,43 @@ def test_greeting_has_shop_button():
 
 def test_money():
     assert bt.money(265000) == "265 000 so'm" and bt.money(0) == "0 so'm"
+
+
+# --------------------------------------------------------------------------- stage 5b: card transfer
+
+def test_render_order_card_line():
+    checking = bt.render_order(card(payment_method="card_transfer", payment_status="checking"), "uz")
+    assert "💳" in checking and "kartaga" in checking and "(naqd)" not in checking
+    assert "💳" not in bt.render_order(card(), "uz")
+    assert "💳" in bt.render_order(card(payment_method="card_transfer", payment_status="checking"), "qq")
+
+
+def test_checking_shows_payment_buttons():
+    kb = bt.order_keyboard(12, "new", "pickup", "uz", payment_status="checking")
+    assert [(b["text"], b["callback_data"]) for row in kb for b in row] == [
+        ("✅ Pul keldi", "o:12:paid"), ("❌ Pul kelmadi", "o:12:nopay")]
+
+
+def test_nopay_asks_confirm():
+    kb = bt.order_keyboard(12, "new", "pickup", "uz", payment_status="checking", confirm_nopay=True)
+    assert [b["callback_data"] for row in kb for b in row] == ["o:12:nopayok", "o:12:back"]
+    text = bt.render_order(card(payment_method="card_transfer", payment_status="checking"), "uz", confirm_nopay=True)
+    assert "omborga qaytadi" in text
+
+
+def test_paid_shows_normal_buttons():
+    kb = bt.order_keyboard(12, "new", "pickup", "uz", payment_status="paid")
+    assert [b["callback_data"] for row in kb for b in row] == ["o:12:preparing", "o:12:cancel"]
+
+
+def test_payment_actions_parse():
+    for action in ("paid", "nopay", "nopayok"):
+        assert bt.parse_callback(f"o:5:{action}") == ("o", 5, action)
+
+
+@pytest.mark.parametrize("lang", ["qq", "uz", "ru", "en"])
+@pytest.mark.parametrize("status", ["payment_ok", "payment_rejected"])
+def test_customer_payment_messages(lang, status):
+    for method in ("pickup", "delivery"):
+        text = bt.customer_status_text(status, "JB-00012", method, lang)
+        assert "JB-00012" in text and len(text) < 200

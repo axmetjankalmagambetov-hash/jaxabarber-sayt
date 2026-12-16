@@ -17,7 +17,7 @@ LANGS = ("qq", "uz", "ru", "en")
 STAFF_LANGS = ("uz", "qq")
 Keyboard = list[list[dict[str, str]]]
 
-ORDER_ACTIONS = ("open", "preparing", "ready", "delivered", "cancel", "cancelled", "back")
+ORDER_ACTIONS = ("open", "preparing", "ready", "delivered", "cancel", "cancelled", "back", "paid", "nopay", "nopayok")
 LEAD_ACTIONS = ("open", "contacted", "enrolled", "rejected")
 STAFF_ACTIONS = ("del", "delok", "back")
 _CALLBACK = re.compile(r"^([ocs]):([1-9]\d{0,11}):([a-z]{3,9})$")
@@ -39,6 +39,8 @@ class OrderCard:
     phone: str
     status: str
     lang: Optional[str]
+    payment_method: str = "cash"  # cash | card_transfer (stage 5b)
+    payment_status: str = "unpaid"  # unpaid | checking | paid | cancelled
 
 
 @dataclass
@@ -59,6 +61,14 @@ STAFF: dict[str, dict[str, str]] = {
     "uz": {
         "order_new": "🛒 Yangi buyurtma {number}",
         "total": "💰 Jami: {total} (naqd)",
+        "total_card": "💰 Jami: {total} (kartaga)",
+        "pay_checking": "💳 Kartaga ötkazma — çek tekşirilmoqda",
+        "pay_paid": "💳 Kartaga ötkazma — ✅ pul keldi",
+        "pay_cancelled": "💳 Kartaga ötkazma — ❌ pul kelmadi",
+        "paid": "✅ Pul keldi",
+        "nopay": "❌ Pul kelmadi",
+        "confirm_nopay": "Pul kelmadimi? Buyurtma bekor böladi, tovar omborga qaytadi.",
+        "yes_nopay": "Ha, pul kelmadi",
         "fee": "🚚 Yetkazib beriş narxi: {fee}",
         "pickup": "🏪 Olib ketiş (salondan)",
         "delivery": "🚚 Yetkazib beriş: {address}",
@@ -95,6 +105,14 @@ STAFF: dict[str, dict[str, str]] = {
     "qq": {
         "order_new": "🛒 Jańa buyırtpa {number}",
         "total": "💰 Jámi: {total} (naq)",
+        "total_card": "💰 Jámi: {total} (kartaǵa)",
+        "pay_checking": "💳 Kartaǵa awdarma — chek tekserilmekte",
+        "pay_paid": "💳 Kartaǵa awdarma — ✅ pul keldi",
+        "pay_cancelled": "💳 Kartaǵa awdarma — ❌ pul kelmedi",
+        "paid": "✅ Pul keldi",
+        "nopay": "❌ Pul kelmedi",
+        "confirm_nopay": "Pul kelmedi me? Buyırtpa biykar boladı, tovar skladqa qaytadı.",
+        "yes_nopay": "Awa, pul kelmedi",
         "fee": "🚚 Jetkerip beriw bahası: {fee}",
         "pickup": "🏪 Alıp ketiw (salonnan)",
         "delivery": "🚚 Jetkerip beriw: {address}",
@@ -156,6 +174,8 @@ LANG_NAMES: dict[str, dict[str, str]] = {
 
 CUSTOMER: dict[str, dict[str, str]] = {
     "qq": {
+        "payment_ok": "💳 {n} buyırtpańız ushın tólem tastıyıqlandı. Raxmet!",
+        "payment_rejected": "❌ {n} buyırtpańız ushın tólem tabılmadı, buyırtpa biykar etildi. Sorawıńız bolsa, salonǵa qońıraw etiń.",
         "preparing": "✅ {n} buyırtpańız qabıl etildi. Tayın bolǵanda xabar beremiz.",
         "preparing_d": "✅ {n} buyırtpańız qabıl etildi. Jolǵa shıqqanda xabar beremiz.",
         "ready": "📦 {n} tayın! Salonǵa kelip alıp ketiwińiz múmkin.",
@@ -171,6 +191,8 @@ CUSTOMER: dict[str, dict[str, str]] = {
         "shop": "🛍 Dúkandı ashıw",
     },
     "uz": {
+        "payment_ok": "💳 {n} buyurtmangiz uçun tölov tasdiqlandi. Rahmat!",
+        "payment_rejected": "❌ {n} buyurtmangiz uçun tölov topilmadi, buyurtma bekor qilindi. Savol bölsa, salonga qönğiroq qiling.",
         "preparing": "✅ {n} buyurtmangiz qabul qilindi. Tayyor bölganda xabar beramiz.",
         "preparing_d": "✅ {n} buyurtmangiz qabul qilindi. Yölga çiqqanda xabar beramiz.",
         "ready": "📦 {n} tayyor! Salonga kelib olib ketişingiz mumkin.",
@@ -186,6 +208,8 @@ CUSTOMER: dict[str, dict[str, str]] = {
         "shop": "🛍 Dökonni oçiş",
     },
     "ru": {
+        "payment_ok": "💳 Оплата заказа {n} подтверждена. Спасибо!",
+        "payment_rejected": "❌ Оплата заказа {n} не найдена, заказ отменён. Если есть вопросы, позвоните в салон.",
         "preparing": "✅ Заказ {n} принят. Сообщим, когда будет готов.",
         "preparing_d": "✅ Заказ {n} принят. Сообщим, когда отправим.",
         "ready": "📦 Заказ {n} готов! Можно забрать в салоне.",
@@ -201,6 +225,8 @@ CUSTOMER: dict[str, dict[str, str]] = {
         "shop": "🛍 Открыть магазин",
     },
     "en": {
+        "payment_ok": "💳 Payment for order {n} is confirmed. Thank you!",
+        "payment_rejected": "❌ We could not find the payment for order {n}, so it was cancelled. Questions? Call the salon.",
         "preparing": "✅ Order {n} is confirmed. We'll let you know when it's ready.",
         "preparing_d": "✅ Order {n} is confirmed. We'll let you know when it's on the way.",
         "ready": "📦 Order {n} is ready! You can pick it up at the salon.",
@@ -271,13 +297,17 @@ def _fit(head: list[str], comment_line: Optional[str], tail: list[str]) -> str:
 # --------------------------------------------------------------------------- staff messages
 
 def render_order(order: OrderCard, lang: str, actor: Optional[str] = None, at: Optional[datetime] = None,
-                 confirm_cancel: bool = False) -> str:
+                 confirm_cancel: bool = False, confirm_nopay: bool = False) -> str:
     s = STAFF[staff_lang(lang)]
     head = [s["order_new"].format(number=order.number), "🕒 " + local_time(order.created_at), ""]
     head += [f"• {pick(title, lang)} × {qty} — {money(total)}" for title, qty, total in order.items]
     if order.delivery_fee:
         head.append(s["fee"].format(fee=money(order.delivery_fee)))
-    head += [s["total"].format(total=money(order.total)), ""]
+    card = order.payment_method == "card_transfer"
+    head.append(s["total_card" if card else "total"].format(total=money(order.total)))
+    if card:
+        head.append(s.get("pay_" + order.payment_status, s["pay_checking"]))
+    head.append("")
     head.append(s["delivery"].format(address=order.address or "—") if order.delivery_method == "delivery"
                 else s["pickup"])
     comment = s["comment"].format(comment=order.comment) if order.comment else None
@@ -287,13 +317,22 @@ def render_order(order: OrderCard, lang: str, actor: Optional[str] = None, at: O
     tail = ["", "👤 " + order.name, "📞 " + order.phone, "", s["status"].format(label=label)]
     if confirm_cancel:
         tail.append(s["confirm_cancel"])
+    if confirm_nopay:
+        tail.append(s["confirm_nopay"])
     return _fit(head, comment, tail)
 
 
-def order_keyboard(order_id: int, status: str, method: str, lang: str, confirm_cancel: bool = False) -> Keyboard:
+def order_keyboard(order_id: int, status: str, method: str, lang: str, confirm_cancel: bool = False,
+                   payment_status: str = "unpaid", confirm_nopay: bool = False) -> Keyboard:
     s, b = STAFF[staff_lang(lang)], STAFF_BUTTON[staff_lang(lang)]
     if status in ("delivered", "cancelled"):
         return []
+    if payment_status == "checking":  # card transfer: the money first, then the usual steps
+        if confirm_nopay:
+            return [[{"text": s["yes_nopay"], "callback_data": f"o:{order_id}:nopayok"},
+                     {"text": s["back"], "callback_data": f"o:{order_id}:back"}]]
+        return [[{"text": s["paid"], "callback_data": f"o:{order_id}:paid"},
+                 {"text": s["nopay"], "callback_data": f"o:{order_id}:nopay"}]]
     if confirm_cancel:
         return [[{"text": s["yes_cancel"], "callback_data": f"o:{order_id}:cancelled"},
                  {"text": s["back"], "callback_data": f"o:{order_id}:back"}]]

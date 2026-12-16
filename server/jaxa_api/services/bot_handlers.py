@@ -20,7 +20,7 @@ from .. import models as m
 from ..config import Settings
 from . import bot_texts as bt
 from .notify import active_staff, load_lead_card, load_order_card, staff_lang, store_copy
-from .order_status import change_lead_status, change_order_status
+from .order_status import change_lead_status, change_order_status, confirm_payment
 from .telegram import TelegramClient
 
 _TOKEN = re.compile(r"^[A-Za-z0-9_-]{20,64}$")
@@ -225,14 +225,16 @@ async def on_callback(session: AsyncSession, client: TelegramClient, settings: S
 async def _order_button(session: AsyncSession, client: TelegramClient, staff: m.Staff, order_id: int, action: str,
                         pressed: tuple[int, int], lang: str, cq_id: str) -> None:
     s = bt.STAFF[lang]
-    if action in ("open", "cancel", "back"):
+    if action in ("open", "cancel", "back", "nopay"):
         card = await load_order_card(session, order_id)
         if card is None:
             await client.answer_callback_query(cq_id, s["stale"])
             return
         confirm = action == "cancel" and card.status in OPEN_STATUSES
-        body = bt.render_order(card, lang, confirm_cancel=confirm)
-        keyboard = bt.order_keyboard(order_id, card.status, card.delivery_method, lang, confirm_cancel=confirm)
+        confirm_nopay = action == "nopay" and card.payment_status == "checking" and card.status in OPEN_STATUSES
+        body = bt.render_order(card, lang, confirm_cancel=confirm, confirm_nopay=confirm_nopay)
+        keyboard = bt.order_keyboard(order_id, card.status, card.delivery_method, lang, confirm_cancel=confirm,
+                                     payment_status=card.payment_status, confirm_nopay=confirm_nopay)
         if action == "open":
             res = await client.send_message(pressed[0], body, keyboard or None)
             if res.ok and res.message_id is not None:
@@ -242,14 +244,18 @@ async def _order_button(session: AsyncSession, client: TelegramClient, staff: m.
             await client.edit_message_text(pressed[0], pressed[1], body, keyboard)
         await client.answer_callback_query(cq_id)
         return
-    result = await change_order_status(session, order_id, action, staff.id)
+    if action in ("paid", "nopayok"):
+        result = await confirm_payment(session, order_id, action == "paid", staff.id)
+    else:
+        result = await change_order_status(session, order_id, action, staff.id)
     card = await load_order_card(session, order_id)
     if card is None:
         await client.answer_callback_query(cq_id, s["stale"])
         return
     actor_at = (staff.name, datetime.now(timezone.utc)) if result.changed else (None, None)
     await _edit_copies(session, client, "order", order_id, bt.render_order(card, lang, *actor_at),
-                       bt.order_keyboard(order_id, card.status, card.delivery_method, lang), pressed)
+                       bt.order_keyboard(order_id, card.status, card.delivery_method, lang,
+                                         payment_status=card.payment_status), pressed)
     await client.answer_callback_query(cq_id, s["changed"] if result.changed else s["stale"])
 
 
