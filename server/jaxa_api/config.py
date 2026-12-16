@@ -38,7 +38,9 @@ class Settings(BaseSettings):
     sales_bot_username: str = ""  # without @
     tg_webhook_secret: str = ""  # >= 32 chars; Telegram sends it in X-Telegram-Bot-Api-Secret-Token
     api_public_url: str = ""  # the API's https origin (webhook address)
-    owner_tg_id: Optional[int] = None  # the first owner; others are invited from the bot
+    owner_tg_id: Optional[int] = None
+    pay_card_number: str = ""  # card for transfers (stage 5b); empty = the card option is off (cash only)
+    pay_card_holder: str = ""  # the first owner; others are invited from the bot
     serve_static: bool = False  # SERVE_STATIC=1: this app also serves web/obsidian-ice-design at / (local, Livops)
     trusted_ip_header: str = "x-real-ip"  # the header the host puts the client IP in (Vercel: x-real-ip)
     git_sha: Optional[str] = None  # set by the host if it has one; /api/health shows it
@@ -46,6 +48,14 @@ class Settings(BaseSettings):
     @property
     def sales_bot_on(self) -> bool:
         return bool(self.sales_bot_token.strip())
+
+    @property
+    def card_digits(self) -> str:
+        return "".join(ch for ch in self.pay_card_number if ch.isdigit())
+
+    @property
+    def card_on(self) -> bool:
+        return len(self.card_digits) >= 12
 
     @property
     def async_database_url(self) -> str:

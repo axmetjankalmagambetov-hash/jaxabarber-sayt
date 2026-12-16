@@ -29,6 +29,10 @@ class OutOfStock(Exception):
         self.slugs = slugs
 
 
+class PaymentUnavailable(Exception):
+    """Card transfer was chosen but PAY_CARD_NUMBER is empty (the owner turned the card off)."""
+
+
 class IdempotencyConflict(Exception):
     pass
 
@@ -143,6 +147,9 @@ async def create_order(session: AsyncSession, req: OrderRequest, req_hash: str) 
         if replay is not None:
             await session.rollback()
             return 200, replay
+        card = req.payment == "card_transfer"
+        if card and not get_settings().card_on:
+            raise PaymentUnavailable()
         free_used = False
         if req.method == "delivery":
             await lock_key(session, "phone", req.phone)  # two parallel orders of one customer: one free delivery
@@ -154,7 +161,7 @@ async def create_order(session: AsyncSession, req: OrderRequest, req_hash: str) 
             insert(m.Order).values(
                 delivery_method=req.method, subtotal=cart.subtotal, discount_total=cart.discount_total,
                 delivery_fee=cart.delivery_fee, total=cart.total, free_delivery=cart.free_delivery,
-                payment_method="cash", payment_status="unpaid",
+                payment_method=req.payment, payment_status="checking" if card else "unpaid",
                 lang=req.lang, comment=req.comment, view_token_hash=token_hash(token),
                 idempotency_key=req.idempotency_key, request_hash=req_hash,
             ).returning(m.Order.id, m.Order.number))).one()
@@ -170,7 +177,10 @@ async def create_order(session: AsyncSession, req: OrderRequest, req_hash: str) 
         await session.execute(insert(m.OrderFollow).values(
             order_id=order_id, token_hash=token_hash(follow_token(req.idempotency_key))))
         await session.execute(insert(m.Payment).values(
-            order_id=order_id, provider="cash", amount=cart.total, status="pending"))
+            order_id=order_id, provider=req.payment, amount=cart.total, status="pending"))
+        if card and req.receipt is not None:
+            await session.execute(insert(m.PaymentReceipt).values(
+                order_id=order_id, image=req.receipt, mime="image/jpeg", size=len(req.receipt)))
         await session.execute(insert(m.NotifyOutbox).values(kind="order_new", payload={
             "orderId": order_id, "number": number, "total": cart.total,
             "itemCount": sum(line.qty for line in cart.lines)}))

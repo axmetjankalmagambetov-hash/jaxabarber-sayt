@@ -71,6 +71,8 @@ async def post_order(request: Request, session: AsyncSession = Depends(get_sessi
         return _json({"error": "item_unavailable", "items": err.slugs}, 422)
     except DeliveryDisabled:
         return _json({"error": "validation", "fields": {"delivery": "unavailable"}}, 422)
+    except svc.PaymentUnavailable:
+        return _json({"error": "validation", "fields": {"payment": "unavailable"}}, 422)
     except svc.OutOfStock as err:
         return _json({"error": "out_of_stock", "items": err.slugs}, 409)
     return _json(body, status)

@@ -301,3 +301,59 @@ async def test_no_follow_url_when_bot_off(client, monkeypatch):
     bot_on(monkeypatch, on=False)
     r = await post(client, order_body())
     assert r.status_code == 201 and "followUrl" not in r.json()
+
+
+# --------------------------------------------------------------------------- stage 5b: card transfer with a receipt
+
+def card_on(monkeypatch, number: str = "8600123412341234") -> None:
+    from jaxa_api.config import load_settings
+
+    monkeypatch.setenv("PAY_CARD_NUMBER", number)
+    monkeypatch.setenv("PAY_CARD_HOLDER", "NAMUNA EGASI")
+    settings = load_settings(_env_file=None)
+    monkeypatch.setattr(svc, "get_settings", lambda: settings)
+
+
+def receipt() -> dict:
+    import base64
+    import io
+
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (300, 500), "white").save(buf, "PNG")
+    return {"type": "image/png", "data": base64.b64encode(buf.getvalue()).decode()}
+
+
+async def test_card_order_stores_receipt_and_checking(client, session, monkeypatch):
+    card_on(monkeypatch)
+    outbox_before = await count(session, m.NotifyOutbox)
+    r = await post(client, order_body(payment="card_transfer", receipt=receipt()))
+    assert r.status_code == 201, r.text
+    assert (r.json()["paymentMethod"], r.json()["paymentStatus"]) == ("card_transfer", "checking")
+    order = (await session.execute(select(m.Order).where(m.Order.number == r.json()["number"]))).scalar_one()
+    payment = (await session.execute(select(m.Payment).where(m.Payment.order_id == order.id))).scalar_one()
+    assert (payment.provider, payment.amount, payment.status) == ("card_transfer", order.total, "pending")
+    rec = (await session.execute(select(m.PaymentReceipt).where(m.PaymentReceipt.order_id == order.id))).scalar_one()
+    assert rec.image.startswith(b"\xff\xd8") and rec.mime == "image/jpeg" and rec.size == len(rec.image)
+    assert await count(session, m.NotifyOutbox) == outbox_before + 1
+
+
+async def test_card_order_replay_same_receipt(client, session, monkeypatch):
+    card_on(monkeypatch)
+    body = order_body(payment="card_transfer", receipt=receipt())
+    first = await post(client, body)
+    again = await post(client, body)
+    assert (first.status_code, again.status_code) == (201, 200)
+    assert again.json()["number"] == first.json()["number"]
+    order_id = (await session.execute(select(m.Order.id).where(m.Order.number == first.json()["number"]))).scalar_one()
+    n = (await session.execute(select(func.count()).select_from(m.PaymentReceipt)
+                               .where(m.PaymentReceipt.order_id == order_id))).scalar_one()
+    assert n == 1
+
+
+async def test_card_off_rejected(client, session, monkeypatch):
+    card_on(monkeypatch, number="")
+    before = await stock(session, "carbon-shampoo")
+    r = await post(client, order_body(payment="card_transfer", receipt=receipt()))
+    assert r.status_code == 422 and r.json()["fields"] == {"payment": "unavailable"}
+    assert await stock(session, "carbon-shampoo") == before

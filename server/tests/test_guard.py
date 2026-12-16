@@ -71,6 +71,7 @@ async def test_site_config_db_down(plain_client):
     assert r.json() == {
         "testMode": True, "deliveryFee": None, "freeDeliveryThreshold": None, "deliveryEnabled": True,
         "legal": {"businessName": None, "ownerForm": None, "address": None, "taxId": None, "phone": None},
+        "card": None,
     }
 
 

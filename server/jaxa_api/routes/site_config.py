@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Any
+from typing import Any, Optional
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
@@ -26,6 +26,16 @@ async def _settings() -> dict[str, Any]:
         return {key: value for key, value in rows}
 
 
+def _card() -> Optional[dict[str, str]]:
+    """The card for transfers (stage 5b), number grouped by 4; None when PAY_CARD_NUMBER is empty."""
+    settings = get_settings()
+    if not settings.card_on:
+        return None
+    digits = settings.card_digits
+    return {"number": " ".join(digits[i:i + 4] for i in range(0, len(digits), 4)),
+            "holder": settings.pay_card_holder.strip()}
+
+
 @router.get("/site-config")
 async def site_config() -> JSONResponse:
     try:
@@ -41,5 +51,6 @@ async def site_config() -> JSONResponse:
         "freeDeliveryThreshold": delivery.get("free_threshold"),
         "deliveryEnabled": delivery.get("enabled", True),
         "legal": {key: legal.get(key) for key in LEGAL_KEYS},
+        "card": _card(),
     }
     return JSONResponse(body, headers={"Cache-Control": "no-store"})
