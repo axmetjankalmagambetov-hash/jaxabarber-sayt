@@ -18,7 +18,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .config import Settings, get_settings
 from .routes import orders, public, site_config, tg_webhook
 from .security import media_host, security_headers
-from .services import notify
+from .services import notify, webhook_autoset
 from .static_site import mount_site
 
 log = logging.getLogger("jaxa_api")
@@ -35,6 +35,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         task = asyncio.create_task(notify.sender_loop(settings)) if notify.should_run_sender(settings) else None
+        if webhook_autoset.should_set(settings):
+            hook = asyncio.create_task(webhook_autoset.set_own_webhook(settings))  # never blocks startup
+            hook.add_done_callback(lambda t: t.cancelled() or t.exception())  # an error is logged, not raised
         try:
             yield
         finally:
