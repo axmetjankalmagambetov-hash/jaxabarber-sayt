@@ -334,6 +334,10 @@ const els = {
   rvTabReviews: $('rv-tab-reviews'),
   modalInfoPane: $('modal-info-pane'),
   modalReviewsPane: $('modal-reviews-pane'),
+  mrvTabInfo: $('mrv-tab-info'),
+  mrvTabReviews: $('mrv-tab-reviews'),
+  masterInfoPane: $('master-info-pane'),
+  masterReviewsPane: $('master-reviews-pane'),
   // Master Profile Modal
   masterModalBackdrop: $('master-modal-backdrop'),
   masterModal: $('master-modal'),
@@ -562,6 +566,7 @@ function setLangDropdown(open) {
 /* ---------- Cabinet: login through the sales bot + the cabinet (stage 6A, js/account.js) ---------- */
 let account = null;
 let reviews = null;
+let masterReviews = null;
 
 function setupAccount() {
   account = createAccount({
@@ -600,6 +605,21 @@ function setupAccount() {
     },
     showToast,
   });
+  masterReviews = createReviews({
+    target: 'master',
+    idPrefix: 'mrv',
+    pane: els.masterReviewsPane,
+    tabInfo: els.mrvTabInfo,
+    tabReviews: els.mrvTabReviews,
+    infoPane: els.masterInfoPane,
+    t,
+    loggedIn: () => Boolean(account && account.profile),
+    openLogin: () => {
+      closeMasterModal();
+      openAccountModal();
+    },
+    showToast,
+  });
   els.accountBack.addEventListener('click', () => account.back());
 }
 
@@ -621,6 +641,7 @@ async function onAccountSession(profile) {
     }
   }
   if (state.productModalId && reviews) reviews.reload();
+  if (state.masterModalId && masterReviews) masterReviews.reload();
 }
 
 function toggleFavorite(pid) {
@@ -1188,6 +1209,7 @@ function openMasterModal(masterId) {
   if (!m) return;
   state.masterModalId = masterId;
   renderMasterModal();
+  if (masterReviews) masterReviews.open(masterId);
   els.masterModalBackdrop.hidden = false;
   els.masterModal.hidden = false;
   syncBodyLock();
@@ -2209,6 +2231,7 @@ function renderCatalogSections() {
   if (state.lightboxWorkId) renderLightbox();
   if (state.productModalId) renderProductModal();
   if (reviews) reviews.render();
+  if (masterReviews) masterReviews.render();
   if (clipperController) clipperController.refresh();
 }
 

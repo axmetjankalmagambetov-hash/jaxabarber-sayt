@@ -730,3 +730,19 @@ Egasi telefonda topdi va variantlardan tanladi:
 - **Keyinga:** ustaga sharh (navbat botida 6b: "bu mijoz shu ustaga kelganmi" tekshiruvi).
 - **Testlar:** kompyuterda va GitHub'da yashil (`0e3c96d`). Havolani siz telefonda ochib ko'rdingiz.
 - **Ishga tushdi (2026-12-16):** Livops'da, baza 0008 da.
+
+## 2026-12-16 — 0.8.1 — 6B: "Jazılıw" tugmalari botga, ustaga sharh
+
+- **Shaxsiy akkaunt olib tashlandi:** t.me/jaxa_barber saytda endi hech qayerda yo'q (sizning talabingiz).
+  Ustaga yozilish (bosh ekran, pastki menyu, ish rasmi, 404 sahifa) — salon boti @salon_nawbet_bot.
+  Mahsulot, to'plam, kurs va "Baylanıs" — sotuv boti @jaxabarbersatiw_bot.
+- **Ustalar:** Azamat tugmasi Navbat botida to'g'ridan-to'g'ri uni ochadi. Jaxa va Dawlet botga ulanmagan:
+  tugmada "Jaqında", bosilmaydi (siz tanladingiz). Ular botda ro'yxatdan o'tgach ulanadi.
+  Azamatning xizmatlari hozircha alohida bog'lanmadi: har qanday xizmat botda ustani ochadi (siz tanladingiz).
+- **Ustaga sharh (siz tanlagan A):** usta oynasida "Profil | Pikirler". Sharhni faqat Navbat boti "shu ustaga
+  botdan yozilib kelgan" deb tasdiqlagan mijoz yozadi, bir ustaga bitta. Bot javob bermasa — "keyinroq urinib ko'ring".
+- **Bot tomoni** (alohida papkada, oldin qilingan): 4-bosqich — ustalar havolasi va `/sayt_links`; 6b — maxfiy kalit bilan
+  "mijoz shu ustaga kelganmi" savoli. Ikkalasi botda ishlayapti.
+- **Kerak bo'ladi (Livops, sayt serveri):** `BOT_API_URL` (Navbat bot manzili) va `BOT_SHARED_SECRET`
+  (botdagi `SITE_SHARED_SECRET` bilan bir xil). Bazaga 0008 o'zgarishi chiqarishda o'zi qo'llanadi.
+- **Testlar:** kompyuterda yashil (257 server + 76 sayt). Baza testlari GitHub'da yuradi (yuborilgach). Hali chiqarilmadi.

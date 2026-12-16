@@ -1,5 +1,5 @@
 /**
- * Product reviews in the product modal (stage 6A, his variant C: "Details | Reviews" tabs).
+ * Reviews with "Details | Reviews" tabs: products (stage 6A, his variant C) and masters (stage 6B, his variant A).
  * Built with createElement + textContent only. Reviews start empty: no sample reviews are shown.
  */
 import { api, fill, h } from './account.js';
@@ -10,11 +10,17 @@ function stars(n) {
 }
 
 /**
- * deps: { pane, tabInfo, tabReviews, infoPane, t: () => strings, loggedIn: () => bool, openLogin(), showToast(msg) }
+ * deps: { pane, tabInfo, tabReviews, infoPane, t: () => strings, loggedIn: () => bool, openLogin(), showToast(msg),
+ *         target?: 'product' | 'master', idPrefix?: 'rv' }   (master texts override from strings.reviews.master)
  */
 export function createReviews(deps) {
+  const target = deps.target === 'master' ? 'master' : 'product';
+  const id = deps.idPrefix || 'rv';
   const st = { slug: null, data: null, tab: 'info', rating: 0, busy: false, failed: false };
-  const s = () => deps.t().reviews;
+  const s = () => {
+    const x = deps.t().reviews;
+    return target === 'master' ? { ...x, ...x.master } : x;
+  };
 
   function setTab(tab) {
     st.tab = tab;
@@ -40,7 +46,7 @@ export function createReviews(deps) {
     st.failed = false;
     st.rating = 0;
     labels();
-    const r = await api.reviews(slug);
+    const r = await api.reviews(slug, target);
     if (st.slug !== slug) return;
     if (r.ok && r.data && Array.isArray(r.data.reviews)) st.data = r.data;
     else st.failed = true;
@@ -74,9 +80,9 @@ export function createReviews(deps) {
         'aria-checked': i === st.rating ? 'true' : 'false', 'aria-label': fill(x.starAria, i), 'data-rv-star': i, text: '★',
         onclick: () => { st.rating = i; render(); } }));
     }
-    const area = h('textarea', { id: 'rv-text', class: 'acc-input rv-area', maxlength: '1000', placeholder: x.textPlaceholder,
+    const area = h('textarea', { id: `${id}-text`, class: 'acc-input rv-area', maxlength: '1000', placeholder: x.textPlaceholder,
       'aria-label': x.textPlaceholder });
-    const el = h('form', { id: 'rv-form', class: 'acc-form', novalidate: true },
+    const el = h('form', { id: `${id}-form`, class: 'acc-form', novalidate: true },
       h('p', { class: 'acc-label', text: x.yourRating }), pick, area, msg,
       h('button', { type: 'submit', class: 'pill-cta pill-cta-primary pill-cta-full', text: x.send }));
     el.addEventListener('submit', async (e) => {
@@ -85,14 +91,15 @@ export function createReviews(deps) {
       if (!st.rating) { msg.textContent = x.pickRating; msg.hidden = false; return; }
       st.busy = true;
       const slug = st.slug;
-      const r = await api.postReview(slug, st.rating, area.value.trim());
+      const r = await api.postReview(slug, st.rating, area.value.trim(), target);
       st.busy = false;
       if (r.ok) {
         deps.showToast(x.sent);
         await load(slug);
         return;
       }
-      msg.textContent = r.status === 409 ? x.reviewed : r.status === 403 ? x.notEligible : x.error;
+      msg.textContent = r.status === 409 ? x.reviewed : r.status === 403 ? x.notEligible
+        : r.status === 503 ? x.checkFailed : x.error;
       msg.hidden = false;
     });
     return el;
@@ -109,9 +116,11 @@ export function createReviews(deps) {
     else deps.pane.append(h('p', { class: 'acc-empty', text: x.empty }));
     if (!deps.loggedIn()) {
       deps.pane.append(h('div', { class: 'rv-note' }, h('span', { text: x.loginToReview }),
-        h('button', { type: 'button', class: 'pill-cta pill-cta-ghost', id: 'rv-login', text: x.loginBtn, onclick: deps.openLogin })));
+        h('button', { type: 'button', class: 'pill-cta pill-cta-ghost', id: `${id}-login`, text: x.loginBtn, onclick: deps.openLogin })));
     } else if (d.mine && d.mine.canReview) {
       deps.pane.append(form());
+    } else if (d.mine && d.mine.checkFailed) {
+      deps.pane.append(h('p', { class: 'acc-mut rv-note', text: x.checkFailed }));
     } else if (d.mine && d.mine.reviewed) {
       deps.pane.append(h('p', { class: 'acc-mut rv-note', text: x.reviewed }));
     } else if (d.count) {

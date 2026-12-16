@@ -866,6 +866,12 @@
       </div>
 
       <div class="master-modal-body">
+        <!-- Profile | Reviews tabs (stage 6B, his variant A; js/reviews.js) -->
+        <div class="rv-tabs" role="tablist">
+          <button type="button" id="mrv-tab-info" class="rv-tab is-on" role="tab" aria-selected="true" aria-controls="master-info-pane">Profil</button>
+          <button type="button" id="mrv-tab-reviews" class="rv-tab" role="tab" aria-selected="false" aria-controls="master-reviews-pane">Pikirler</button>
+        </div>
+        <div id="master-info-pane" role="tabpanel" aria-labelledby="mrv-tab-info">
         <!-- Top Identity & Working Hours Band -->
         <div class="master-profile-top">
           <div id="master-modal-ava" class="master-modal-ava">
@@ -899,6 +905,8 @@
           <h3 id="master-modal-works-heading" class="master-subhead">Ustanıń isleri</h3>
           <div id="master-modal-works" class="master-works-strip"></div>
         </div>
+        </div>
+        <div id="master-reviews-pane" class="rv-pane" role="tabpanel" aria-labelledby="mrv-tab-reviews" hidden></div>
       </div>
 
       <div class="master-modal-footer">

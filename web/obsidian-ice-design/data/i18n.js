@@ -126,6 +126,13 @@ export const STRINGS = {
       error: 'Pikir jiberilmedi. Qaytadan urınıń.',
       starAria: '{n} juldız',
       loadError: 'Pikirler júklenbedi.',
+      checkFailed: 'Házir tekserip bolmadı. Keyinirek qaytadan urınıń.',
+      master: {
+        tabInfo: 'Profil',
+        empty: 'Ele pikir joq. Usı ustaǵa barǵannan keyin pikir qaldıra alasız.',
+        notEligible: 'Usı ustaǵa bottan jazılıp barǵannan keyin pikir qaldıra alasız.',
+        reviewed: 'Siz bul ustaǵa pikir qaldırdıńız.',
+      },
     },
     hero: {
       atelierTag: 'NÓKIS · BARBER ATELIER',
@@ -474,6 +481,13 @@ export const STRINGS = {
       error: 'Fikr yuborilmadi. Qayta urining.',
       starAria: '{n} yulduz',
       loadError: 'Fikrlar yuklanmadi.',
+      checkFailed: 'Hozir tekşirib bölmadi. Keyinroq qayta urinib köring.',
+      master: {
+        tabInfo: 'Profil',
+        empty: 'Hali fikr yöq. Bu ustaga borgandan keyin fikr qoldira olasiz.',
+        notEligible: 'Bu ustaga botdan yozilib borgandan keyin fikr qoldira olasiz.',
+        reviewed: 'Siz bu ustaga fikr qoldirgansiz.',
+      },
     },
     hero: {
       atelierTag: 'NUKUS · BARBER ATELIER',
@@ -822,6 +836,13 @@ export const STRINGS = {
       error: 'Отзыв не отправлен. Попробуйте ещё раз.',
       starAria: '{n} из 5',
       loadError: 'Отзывы не загрузились.',
+      checkFailed: 'Сейчас не удалось проверить. Попробуйте позже.',
+      master: {
+        tabInfo: 'Профиль',
+        empty: 'Отзывов пока нет. Оставить отзыв можно после визита к этому мастеру.',
+        notEligible: 'Оставить отзыв можно после визита к этому мастеру по записи через бота.',
+        reviewed: 'Вы уже оставили отзыв этому мастеру.',
+      },
     },
     hero: {
       atelierTag: 'НУКУС · BARBER ATELIER',
@@ -1170,6 +1191,13 @@ export const STRINGS = {
       error: 'The review was not sent. Please try again.',
       starAria: '{n} stars',
       loadError: 'Reviews did not load.',
+      checkFailed: 'Could not check right now. Please try again later.',
+      master: {
+        tabInfo: 'Profile',
+        empty: 'No reviews yet. You can leave one after a visit to this barber.',
+        notEligible: 'You can leave a review after a visit booked through the bot.',
+        reviewed: 'You have already reviewed this barber.',
+      },
     },
     hero: {
       atelierTag: 'NUKUS · BARBER ATELIER',

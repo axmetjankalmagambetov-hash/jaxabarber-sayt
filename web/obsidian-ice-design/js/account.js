@@ -47,8 +47,10 @@ export const api = {
   addresses: () => requestJson('GET', '/api/me/addresses'),
   addAddress: (text, label) => requestJson('POST', '/api/me/addresses', label ? { text, label } : { text }),
   delAddress: (id) => requestJson('DELETE', `/api/me/addresses/${encodeURIComponent(id)}`, {}),
-  reviews: (slug) => requestJson('GET', `/api/reviews?target=product&slug=${encodeURIComponent(slug)}`),
-  postReview: (slug, rating, text) => requestJson('POST', '/api/reviews', { target: 'product', slug, rating, text }),
+  reviews: (slug, target = 'product') =>
+    requestJson('GET', `/api/reviews?target=${target === 'master' ? 'master' : 'product'}&slug=${encodeURIComponent(slug)}`),
+  postReview: (slug, rating, text, target = 'product') =>
+    requestJson('POST', '/api/reviews', { target: target === 'master' ? 'master' : 'product', slug, rating, text }),
 };
 
 /** Anonymous page view / booking click (no cookie read on the server). Never throws, never waits. */

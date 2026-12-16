@@ -3754,3 +3754,18 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Master Profile | Reviews tabs (stage 6B, his variant A): the profile pane keeps the body's column rhythm. */
+#master-info-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#master-info-pane[hidden] {
+  display: none;
+}
+
+.master-modal-body > .rv-tabs {
+  margin: 0;
+}

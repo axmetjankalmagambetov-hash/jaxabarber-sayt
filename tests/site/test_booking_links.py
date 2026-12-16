@@ -47,3 +47,17 @@ def test_general_links_and_no_personal_account(page_at):
     hrefs = page.evaluate("[...document.querySelectorAll('[href]')].map((a) => a.getAttribute('href'))")
     assert not [h for h in hrefs if "jaxa_barber" in h]
     assert p.errors == []
+
+
+def test_master_reviews_tab(page_at):
+    p = page_at(390)
+    page = p.page
+    page.locator("#masters [data-open-master-btn='azamat']").click()
+    assert page.locator("#master-info-pane").is_visible()
+    page.click("#mrv-tab-reviews")
+    assert page.locator("#master-reviews-pane").is_visible() and not page.locator("#master-info-pane").is_visible()
+    page.wait_for_selector("#mrv-login")  # logged out: a login button, no form
+    assert page.locator("#mrv-form").count() == 0
+    page.click("#mrv-tab-info")
+    assert page.locator("#master-info-pane").is_visible()
+    assert p.errors == []
