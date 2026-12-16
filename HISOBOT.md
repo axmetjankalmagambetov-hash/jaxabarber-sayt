@@ -719,3 +719,14 @@ Egasi telefonda topdi va variantlardan tanladi:
 - **Keyinga (6B):** "Jazılıw" tugmasi ustaga to'g'ri olib borishi va ustaga sharh. Navbat botida ish kerak.
 - **Testlar:** kompyuterda yashil, baza testlari GitHub'da yashil (`test-kirish` = `4c134a3`).
 - **Ishga tushdi (2026-12-16):** Livops'da, baza 0007 da. Siz telefondan kirib ko'rdingiz: kabinet ishlayapti.
+
+## 2026-12-16 — 0.8.1 — 6B boshlandi: Azamatning "Jazılıw" tugmasi botdagi Master Azamatga olib boradi
+
+- **Nima:** saytdagi Azamat kartasi (ismi, rasmi, NAMUNA belgisi o'zgarmadi) endi navbat botidagi haqiqiy
+  "Master Azamat"ni ochadi: `https://t.me/salon_nawbet_bot?start=s_master-azamat_w`. Jaxa va Dawlet tugmalari hozircha
+  salonning umumiy havolasida. Qolgan ustalar botga ulanganda xuddi shunday qo'shiladi.
+- **Bilib qo'ying:** saytdagi Azamatning xizmat va narxlari hali namuna; botda uning bitta xizmati bor ("Soch olish",
+  30 daqiqa, 50 000 so'm).
+- **Keyinga:** ustaga sharh (navbat botida 6b: "bu mijoz shu ustaga kelganmi" tekshiruvi).
+- **Testlar:** kompyuterda va GitHub'da yashil (`0e3c96d`). Havolani siz telefonda ochib ko'rdingiz.
+- **Ishga tushdi (2026-12-16):** Livops'da, baza 0008 da.

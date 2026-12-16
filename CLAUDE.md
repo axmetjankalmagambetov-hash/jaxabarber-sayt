@@ -115,4 +115,8 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   (tabs C). `GET /api/me` = 200 `{loggedIn:false}` when logged out. Cookies `__Host-jb_session` / `__Host-jb_login` in
   production. LIVE on Livops 2026-12-16 (deploy `2d32428d`, `4c134a3`, DB at 0007); owner logged in on his phone.
   Next: 6B (booking buttons + master reviews, needs bot stages 4/6b), or stage 7 admin (0.9.0).
+- 0.8.1 (tag `v0.8.1`, local; LIVE 2026-12-16, `0e3c96d`, DB 0008): 6B started with one real master. A master with
+  `bot_slug` books via `t.me/<settings.booking.bot_username>?start=s_<slug>_w` (`booking_links.py`); catalog.js keeps
+  that link in the master's `bookingUrl` (seed parses it). Azamat (sample card) = bot business `master-azamat`, bot
+  `salon_nawbet_bot`. Master reviews wait for bot stage 6b (`SITE_SHARED_SECRET` not set on the bot yet).
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.
