@@ -119,11 +119,11 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   `bot_slug` books via `t.me/<settings.booking.bot_username>?start=s_<slug>_w` (`booking_links.py`); catalog.js keeps
   that link in the master's `bookingUrl` (seed parses it). Azamat (sample card) = bot business `master-azamat`, bot
   `salon_nawbet_bot`. Master reviews wait for bot stage 6b (`SITE_SHARED_SECRET` not set on the bot yet).
-- Stage 6B DONE locally = 0.8.1 (tag `v0.8.1`, not pushed): t.me/jaxa_barber REMOVED (owner: personal account, never on
+- 0.8.1 (live): Azamat's own bot link, migration 0008. Stage 6B DONE locally = 0.8.2 (tag `v0.8.2`, not pushed): t.me/jaxa_barber REMOVED (owner: personal account, never on
   the site); general booking = `https://t.me/salon_nawbet_bot`, shop/course/footer = sales bot (`SALON_INFO.shopUrl`,
   settings `salon.shop_url`); master `bookingUrl` = own `s_<bot_slug>_w` link or null ("Jaqında", disabled). Azamat =
   `master-azamat` (no per-service links yet, his choice); Jaxa/Dawlet connect after they register in the bot. Migration
-  0008 (data). Master reviews: `services/visited.py` (signed `/site/visited`, `path` in body, 10 min cache),
+  0009 (data: salon links). Master reviews: `services/visited.py` (signed `/site/visited`, `path` in body, 10 min cache),
   `routes/reviews.py` target=master, modal tabs "Profil | Pikirler" (his A). Needs `BOT_API_URL` + `BOT_SHARED_SECRET`
-  on Livops; DB tests for 0008/master reviews not yet run on CI.
+  on Livops; DB tests for 0009/master reviews not yet run on CI.
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.

@@ -731,7 +731,7 @@ Egasi telefonda topdi va variantlardan tanladi:
 - **Testlar:** kompyuterda va GitHub'da yashil (`0e3c96d`). Havolani siz telefonda ochib ko'rdingiz.
 - **Ishga tushdi (2026-12-16):** Livops'da, baza 0008 da.
 
-## 2026-12-16 — 0.8.1 — 6B: "Jazılıw" tugmalari botga, ustaga sharh
+## 2026-12-16 — 0.8.2 — 6B: shaxsiy havola olib tashlandi, ustaga sharh
 
 - **Shaxsiy akkaunt olib tashlandi:** t.me/jaxa_barber saytda endi hech qayerda yo'q (sizning talabingiz).
   Ustaga yozilish (bosh ekran, pastki menyu, ish rasmi, 404 sahifa) — salon boti @salon_nawbet_bot.
@@ -744,5 +744,5 @@ Egasi telefonda topdi va variantlardan tanladi:
 - **Bot tomoni** (alohida papkada, oldin qilingan): 4-bosqich — ustalar havolasi va `/sayt_links`; 6b — maxfiy kalit bilan
   "mijoz shu ustaga kelganmi" savoli. Ikkalasi botda ishlayapti.
 - **Kerak bo'ladi (Livops, sayt serveri):** `BOT_API_URL` (Navbat bot manzili) va `BOT_SHARED_SECRET`
-  (botdagi `SITE_SHARED_SECRET` bilan bir xil). Bazaga 0008 o'zgarishi chiqarishda o'zi qo'llanadi.
+  (botdagi `SITE_SHARED_SECRET` bilan bir xil). Bazaga 0009 o'zgarishi (salon havolalari) chiqarishda o'zi qo'llanadi.
 - **Testlar:** kompyuterda yashil (257 server + 76 sayt). Baza testlari GitHub'da yuradi (yuborilgach). Hali chiqarilmadi.
