@@ -47,3 +47,11 @@ def client_key(request: Request, scope: str) -> str:
     """scope + ':' + 16 hex chars of sha256(SESSION_SECRET + ip). The raw IP is never stored."""
     digest = hashlib.sha256((get_settings().session_secret + client_ip(request)).encode("utf-8")).hexdigest()
     return f"{scope}:{digest[:16]}"
+
+
+async def count_of(session: AsyncSession, key: str, window_s: int, now: datetime | None = None) -> int:
+    """The current window's count for key, without counting this call."""
+    now = now or datetime.now(timezone.utc)
+    row = await session.execute(text("SELECT count FROM rate_limits WHERE key = :key AND window_start = :start"),
+                                {"key": key, "start": window_start(now, window_s)})
+    return int(row.scalar_one_or_none() or 0)

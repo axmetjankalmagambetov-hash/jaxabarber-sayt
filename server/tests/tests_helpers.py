@@ -51,3 +51,16 @@ class FakeTelegram:
     async def set_webhook(self, url, secret):
         self.webhooks.append((url, secret))
         return self.TgResult(ok=True)
+
+
+def use_env(monkeypatch, **env):
+    """Set env vars for one test and reload the cached settings; call the returned function at teardown."""
+    from jaxa_api.config import get_settings
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    get_settings.cache_clear()
+
+    def done():
+        monkeypatch.undo()
+        get_settings.cache_clear()
+    return done

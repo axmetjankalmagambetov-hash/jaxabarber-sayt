@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import Settings, get_settings
+from .routes import auth as auth_routes
 from .routes import orders, public, site_config, tg_webhook
 from .security import media_host, security_headers
 from .services import notify, webhook_autoset
@@ -94,6 +95,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     app.include_router(site_config.router)
     app.include_router(orders.router)
     app.include_router(tg_webhook.router)
+    app.include_router(auth_routes.router)
     @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
     async def api_not_found(rest: str) -> JSONResponse:  # unknown /api/* is a JSON 404, never the site's 404 page
         return JSONResponse({"error": "not_found"}, status_code=404)
