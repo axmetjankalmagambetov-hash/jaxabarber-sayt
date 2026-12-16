@@ -133,15 +133,57 @@ async def _to_staff(session: AsyncSession, client: TelegramClient, kind: str, re
     return Outcome(sent=True)
 
 
+async def _receipt_to_staff(session: AsyncSession, client: TelegramClient, order_id: int, number: str) -> Outcome:
+    """The card-transfer receipt photo under the order message, once per staff chat. The first chat gets the bytes,
+    the next ones Telegram's file_id; when every chat has it the bytes are dropped (only file_id stays)."""
+    rec = (await session.execute(select(m.PaymentReceipt).where(m.PaymentReceipt.order_id == order_id)
+                                 .execution_options(populate_existing=True))).scalar_one_or_none()
+    if rec is None or (rec.image is None and rec.tg_file_id is None):
+        return Outcome(sent=True)
+    done = {r[0] for r in await session.execute(select(m.TgMessage.chat_id).where(
+        m.TgMessage.kind == "receipt", m.TgMessage.ref_id == order_id))}
+    retry_after: Optional[int] = None
+    error: Optional[str] = None
+    for chat_id in await staff_chats(session):
+        if chat_id in done:
+            continue
+        photo: bytes | str = rec.tg_file_id or rec.image  # type: ignore[assignment]
+        res = await client.send_photo(chat_id, photo, "🧾 " + number)
+        if res.ok:
+            if res.file_id and rec.tg_file_id is None:
+                rec.tg_file_id = res.file_id
+            await store_copy(session, "receipt", order_id, chat_id, res.message_id or 0)
+            await session.commit()
+        elif res.blocked:
+            continue
+        elif res.retry_after is not None:
+            retry_after = max(retry_after or 0, res.retry_after)
+            break
+        else:
+            error = res.error or "error"
+    if retry_after is not None:
+        return Outcome(sent=False, retry_after=retry_after)
+    if error is not None:
+        return Outcome(sent=False, error=error)
+    if rec.image is not None and rec.tg_file_id is not None:
+        rec.image = None
+        rec.sent_at = datetime.now(timezone.utc)
+        await session.commit()
+    return Outcome(sent=True)
+
+
 async def deliver(session: AsyncSession, client: TelegramClient, kind: str, payload: dict[str, Any]) -> Outcome:
     lang = await staff_lang(session)
     if kind == "order_new":
         order_card = await load_order_card(session, int(payload["orderId"]))
         if order_card is None:
             return Outcome(sent=True)
-        return await _to_staff(session, client, "order", order_card.order_id, bt.render_order(order_card, lang),
-                               bt.order_keyboard(order_card.order_id, order_card.status, order_card.delivery_method,
-                                                 lang))
+        text_out = await _to_staff(session, client, "order", order_card.order_id, bt.render_order(order_card, lang),
+                                   bt.order_keyboard(order_card.order_id, order_card.status,
+                                                     order_card.delivery_method, lang))
+        if not text_out.sent:
+            return text_out  # text first: the photo follows the order message
+        return await _receipt_to_staff(session, client, order_card.order_id, order_card.number)
     if kind == "course_application":
         lead = await load_lead_card(session, int(payload["applicationId"]))
         if lead is None:

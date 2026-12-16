@@ -98,3 +98,20 @@ async def test_answer_callback_query():
 async def test_token_never_in_repr():
     tg, _ = client_with(lambda r: ok(True))
     assert TOKEN not in repr(tg)
+
+
+async def test_send_photo_multipart_and_file_id():
+    result = {"message_id": 9, "photo": [{"file_id": "small", "width": 90}, {"file_id": "big", "width": 1280}]}
+    tg, seen = client_with(lambda r: ok(result))
+    res = await tg.send_photo(5, b"\xff\xd8jpegbytes", "🧾 JB-00001")
+    assert res.ok and res.file_id == "big" and res.message_id == 9
+    assert seen[0].url.path == f"/bot{TOKEN}/sendPhoto"
+    assert seen[0].headers["content-type"].startswith("multipart/form-data")
+    raw = seen[0].content
+    assert b"\xff\xd8jpegbytes" in raw and b'name="chat_id"' in raw and "🧾 JB-00001".encode() in raw
+
+
+async def test_send_photo_by_file_id_is_json():
+    tg, seen = client_with(lambda r: ok({"message_id": 10, "photo": [{"file_id": "big"}]}))
+    res = await tg.send_photo(6, "big", "🧾 JB-00001")
+    assert res.ok and json.loads(seen[0].content)["photo"] == "big"

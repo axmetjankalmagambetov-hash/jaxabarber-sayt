@@ -174,3 +174,70 @@ async def test_owner_seeded_once(session, monkeypatch):
     await notify.seed_owner(session, settings)
     owners = (await session.execute(select(m.Staff).where(m.Staff.role == "owner", m.Staff.active.is_(True))))
     assert [s.tg_id for s in owners.scalars()] == [7999]
+
+
+# --------------------------------------------------------------------------- stage 5b: receipt photo to staff
+
+async def card_order(client, session, monkeypatch) -> tuple[str, int]:
+    from test_orders import card_on, receipt
+    card_on(monkeypatch)
+    number, _ = await make_order(client, payment="card_transfer", receipt=receipt())
+    oid = await order_id_of(session, number)
+    await only_this_order_due(session, oid)
+    return number, oid
+
+
+async def receipt_row(session, oid: int) -> m.PaymentReceipt:
+    return (await session.execute(select(m.PaymentReceipt).where(m.PaymentReceipt.order_id == oid)
+                                  .execution_options(populate_existing=True))).scalar_one()
+
+
+@pytest.mark.db
+async def test_card_order_sends_text_then_photo(client, session, monkeypatch):
+    await add_staff(session, OWNER, "owner")
+    await add_staff(session, MANAGER)
+    number, oid = await card_order(client, session, monkeypatch)
+    tg = FakeTelegram()
+    await notify.process_due(session, tg)
+    assert sorted(c for c, text, _ in tg.sent if number in text) == [OWNER, MANAGER]
+    assert sorted(c for c, _, cap in tg.photos) == [OWNER, MANAGER]
+    assert all(cap == "🧾 " + number for _, _, cap in tg.photos)
+    assert (await outbox_row(session, oid)).status == "sent"
+
+
+@pytest.mark.db
+async def test_photo_reuses_file_id_for_second_chat(client, session, monkeypatch):
+    await add_staff(session, OWNER, "owner")
+    await add_staff(session, MANAGER)
+    _, oid = await card_order(client, session, monkeypatch)
+    tg = FakeTelegram()
+    await notify.process_due(session, tg)
+    kinds = [type(photo) for _, photo, _ in tg.photos]
+    assert kinds == [bytes, str] and tg.photos[1][1] == "FILE-1"
+
+
+@pytest.mark.db
+async def test_receipt_bytes_cleared_when_all_chats_have_photo(client, session, monkeypatch):
+    await add_staff(session, OWNER, "owner")
+    _, oid = await card_order(client, session, monkeypatch)
+    await notify.process_due(session, FakeTelegram())
+    rec = await receipt_row(session, oid)
+    assert rec.image is None and rec.tg_file_id == "FILE-1" and rec.sent_at is not None
+
+
+@pytest.mark.db
+async def test_photo_retry_keeps_bytes(client, session, monkeypatch):
+    await add_staff(session, OWNER, "owner")
+    await add_staff(session, MANAGER)
+    number, oid = await card_order(client, session, monkeypatch)
+    tg = FakeTelegram()
+    tg.photo_script = {MANAGER: [TgResult(ok=False, retry_after=5, error="rate_limited")]}
+    now = datetime.now(timezone.utc)
+    await notify.process_due(session, tg, now=now)
+    assert (await outbox_row(session, oid)).status == "pending"
+    assert (await receipt_row(session, oid)).image is not None
+    await notify.process_due(session, tg, now=now + timedelta(minutes=2))
+    assert [c for c, text, _ in tg.sent if number in text].count(OWNER) == 1  # text not re-sent
+    assert sorted(c for c, _, _ in tg.photos).count(OWNER) == 1
+    assert (await outbox_row(session, oid)).status == "sent"
+    assert (await receipt_row(session, oid)).image is None

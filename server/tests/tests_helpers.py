@@ -13,6 +13,8 @@ class FakeTelegram:
         self.edited: list[tuple[int, int, str, object]] = []
         self.answered: list[tuple[str, object]] = []
         self.webhooks: list[tuple[str, str]] = []
+        self.photos: list[tuple[int, object, str]] = []
+        self.photo_script: dict = {}  # chat_id -> TgResult (or a list consumed one per call)
         self.next_id = 1000
 
     def _result(self, chat_id):
@@ -35,6 +37,16 @@ class FakeTelegram:
     async def answer_callback_query(self, callback_id, text=None):
         self.answered.append((callback_id, text))
         return self.TgResult(ok=True)
+
+    async def send_photo(self, chat_id, photo, caption):
+        self.photos.append((chat_id, photo, caption))
+        res = self.photo_script.get(chat_id)
+        if isinstance(res, list):
+            res = res.pop(0) if res else None
+        if res is None:
+            self.next_id += 1
+            return self.TgResult(ok=True, message_id=self.next_id, file_id="FILE-1")
+        return res
 
     async def set_webhook(self, url, secret):
         self.webhooks.append((url, secret))

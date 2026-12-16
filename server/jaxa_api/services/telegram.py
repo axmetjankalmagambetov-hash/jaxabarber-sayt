@@ -13,6 +13,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)  # httpx INFO lines print t
 logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 TIMEOUT_S = 5.0
+PHOTO_TIMEOUT_S = 20.0  # uploading a receipt picture takes longer
 API_BASE = "https://api.telegram.org"
 Keyboard = list[list[dict[str, str]]]
 
@@ -24,6 +25,7 @@ class TgResult:
     blocked: bool = False
     retry_after: Optional[int] = None
     error: Optional[str] = None  # short code ('network', 'http_500', 'bad_request'), never the response text
+    file_id: Optional[str] = None  # sendPhoto: the largest size's file_id (reused for the next chats)
 
 
 class TelegramClient:
@@ -37,9 +39,15 @@ class TelegramClient:
     async def aclose(self) -> None:
         await self._http.aclose()
 
-    async def _call(self, method: str, payload: dict[str, Any]) -> tuple[TgResult, Any]:
+    async def _call(self, method: str, payload: dict[str, Any],
+                    files: Optional[dict[str, tuple[str, bytes, str]]] = None) -> tuple[TgResult, Any]:
+        url = f"{API_BASE}/bot{self._token}/{method}"
         try:
-            resp = await self._http.post(f"{API_BASE}/bot{self._token}/{method}", json=payload, timeout=TIMEOUT_S)
+            if files:  # multipart: plain form fields + the file
+                resp = await self._http.post(url, data={k: str(v) for k, v in payload.items()}, files=files,
+                                             timeout=PHOTO_TIMEOUT_S)
+            else:
+                resp = await self._http.post(url, json=payload, timeout=TIMEOUT_S)
         except httpx.HTTPError:
             return TgResult(ok=False, error="network"), None
         try:
@@ -73,6 +81,21 @@ class TelegramClient:
                                                        **self._markup(keyboard)})
         if res.ok and isinstance(result, dict) and isinstance(result.get("message_id"), int):
             res.message_id = result["message_id"]
+        return res
+
+    async def send_photo(self, chat_id: int, photo: bytes | str, caption: str) -> TgResult:
+        """photo = JPEG bytes (uploaded) or a file_id from an earlier send (no upload)."""
+        if isinstance(photo, bytes):
+            res, result = await self._call("sendPhoto", {"chat_id": chat_id, "caption": caption},
+                                           files={"photo": ("chek.jpg", photo, "image/jpeg")})
+        else:
+            res, result = await self._call("sendPhoto", {"chat_id": chat_id, "photo": photo, "caption": caption})
+        if res.ok and isinstance(result, dict):
+            if isinstance(result.get("message_id"), int):
+                res.message_id = result["message_id"]
+            sizes = [p for p in result.get("photo") or [] if isinstance(p, dict) and isinstance(p.get("file_id"), str)]
+            if sizes:
+                res.file_id = sizes[-1]["file_id"]  # Telegram lists sizes small -> large
         return res
 
     async def edit_message_text(self, chat_id: int, message_id: int, text: str,
