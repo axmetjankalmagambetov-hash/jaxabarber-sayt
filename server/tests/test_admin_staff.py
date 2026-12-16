@@ -26,12 +26,12 @@ async def test_cannot_remove_last_owner(client, session):
     sid, ck = await staff_cookie(session, "owner")
     await deactivate_other_owners(session, sid)
     row = next(s for s in (await client.get("/api/admin/staff", cookies=ck)).json()["items"] if s["id"] == sid)
-    assert (await client.delete(f"/api/admin/staff/{sid}", headers=H, cookies=ck)).json() == {"error": "last_owner"}
+    assert (await client.request("DELETE", f"/api/admin/staff/{sid}", json={}, headers=H, cookies=ck)).json() == {"error": "last_owner"}
     r = await client.patch(f"/api/admin/staff/{sid}", json={"role": "manager", "updatedAt": row["updatedAt"]},
                            headers=H, cookies=ck)
     assert r.status_code == 409 and r.json() == {"error": "last_owner"}
     second, _ = await staff_cookie(session, "owner")
-    assert (await client.delete(f"/api/admin/staff/{sid}", headers=H, cookies=ck)).status_code == 200
+    assert (await client.request("DELETE", f"/api/admin/staff/{sid}", json={}, headers=H, cookies=ck)).status_code == 200
     assert (await client.get("/api/admin/staff", cookies=ck)).status_code == 403  # he removed himself
     assert second
 
@@ -60,7 +60,7 @@ async def test_add_master_staff_and_reactivate(client, session):
     again = await client.post("/api/admin/staff", json={"customerId": cid, "role": "manager"}, headers=H, cookies=ck)
     assert again.status_code == 409
     sid = r.json()["id"]
-    assert (await client.delete(f"/api/admin/staff/{sid}", headers=H, cookies=ck)).json()["active"] is False
+    assert (await client.request("DELETE", f"/api/admin/staff/{sid}", json={}, headers=H, cookies=ck)).json()["active"] is False
     back = await client.post("/api/admin/staff", json={"customerId": cid, "role": "manager"}, headers=H, cookies=ck)
     assert back.status_code == 201 and back.json()["id"] == sid and back.json()["masterId"] is None
     staff = (await session.execute(select(m.Staff).where(m.Staff.id == sid)

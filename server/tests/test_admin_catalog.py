@@ -36,7 +36,7 @@ async def test_create_edit_deactivate_product_reaches_catalog(client, session):
     assert r.status_code == 200 and r.json()["price"] == 47000
     etag2, data = await catalog(client)
     assert etag2 != etag1 and next(p for p in data["products"] if p["id"] == "sinov-shampun")["price"] == 47000
-    r = await client.delete(f"/api/admin/products/{row['id']}", headers=H, cookies=ck)
+    r = await client.request("DELETE", f"/api/admin/products/{row['id']}", json={}, headers=H, cookies=ck)
     assert r.status_code == 200 and r.json()["active"] is False
     _, data = await catalog(client)
     assert all(p["id"] != "sinov-shampun" for p in data["products"])
@@ -117,7 +117,7 @@ async def test_master_cannot_touch_other_master(client, session):
     assert r.status_code == 201 and r.json()["masterId"] == own
     other_svc = (await session.execute(m.MasterService.__table__.select().where(
         m.MasterService.master_id == other).limit(1))).first().id
-    r = await client.delete(f"/api/admin/services/{other_svc}", headers=H, cookies=ck)
+    r = await client.request("DELETE", f"/api/admin/services/{other_svc}", json={}, headers=H, cookies=ck)
     assert r.status_code == 404
     assert (await client.post("/api/admin/masters", json={"slug": "x", "name": "X"}, headers=H,
                               cookies=ck)).status_code == 403
@@ -126,7 +126,7 @@ async def test_master_cannot_touch_other_master(client, session):
 async def test_inactive_hidden_from_public(client, session):
     _, ck = await staff_cookie(session, "owner")
     mid = await id_of(session, m.Master, "dawlet")
-    assert (await client.delete(f"/api/admin/masters/{mid}", headers=H, cookies=ck)).status_code == 200
+    assert (await client.request("DELETE", f"/api/admin/masters/{mid}", json={}, headers=H, cookies=ck)).status_code == 200
     _, data = await catalog(client)
     assert all(x["id"] != "dawlet" for x in data["masters"])
 
@@ -151,4 +151,4 @@ async def test_validation_messages(client, session):
 async def test_category_in_use_cannot_be_hidden(client, session):
     _, ck = await staff_cookie(session, "manager")
     cat = await id_of(session, m.Category, "shampun")
-    assert (await client.delete(f"/api/admin/categories/{cat}", headers=H, cookies=ck)).json() == {"error": "in_use"}
+    assert (await client.request("DELETE", f"/api/admin/categories/{cat}", json={}, headers=H, cookies=ck)).json() == {"error": "in_use"}
