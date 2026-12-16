@@ -178,3 +178,21 @@ def test_customer_payment_messages(lang, status):
     for method in ("pickup", "delivery"):
         text = bt.customer_status_text(status, "JB-00012", method, lang)
         assert "JB-00012" in text and len(text) < 200
+
+
+def test_customer_texts_same_keys_in_every_language():
+    keys = set(bt.CUSTOMER["qq"])
+    for lang in bt.LANGS:
+        assert set(bt.CUSTOMER[lang]) == keys, lang
+
+
+def test_login_texts_exist():
+    for lang in bt.LANGS:
+        for key in ("ask_phone", "phone_button", "login_ok", "login_bad", "code", "foreign_contact"):
+            assert bt.CUSTOMER[lang][key].strip()
+        assert "{code}" in bt.CUSTOMER[lang]["code"]
+
+
+def test_contact_keyboard_shape():
+    kb = bt.contact_keyboard("qq")
+    assert kb["keyboard"][0][0]["request_contact"] is True and kb["one_time_keyboard"] and kb["resize_keyboard"]

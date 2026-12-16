@@ -26,8 +26,8 @@ class FakeTelegram:
             return self.TgResult(ok=True, message_id=self.next_id)
         return res
 
-    async def send_message(self, chat_id, text, keyboard=None):
-        self.sent.append((chat_id, text, keyboard))
+    async def send_message(self, chat_id, text, keyboard=None, reply_markup=None):
+        self.sent.append((chat_id, text, reply_markup if reply_markup is not None else keyboard))
         return self._result(chat_id)
 
     async def edit_message_text(self, chat_id, message_id, text, keyboard=None):

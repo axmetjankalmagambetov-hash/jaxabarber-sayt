@@ -75,10 +75,12 @@ class TelegramClient:
     def _markup(keyboard: Optional[Keyboard]) -> dict[str, Any]:
         return {"reply_markup": {"inline_keyboard": keyboard}} if keyboard is not None else {}
 
-    async def send_message(self, chat_id: int, text: str, keyboard: Optional[Keyboard] = None) -> TgResult:
+    async def send_message(self, chat_id: int, text: str, keyboard: Optional[Keyboard] = None,
+                           reply_markup: Optional[dict[str, Any]] = None) -> TgResult:
+        """keyboard = inline buttons; reply_markup = any other markup (a contact keyboard, remove_keyboard)."""
+        markup = {"reply_markup": reply_markup} if reply_markup is not None else self._markup(keyboard)
         res, result = await self._call("sendMessage", {"chat_id": chat_id, "text": text,
-                                                       "link_preview_options": {"is_disabled": True},
-                                                       **self._markup(keyboard)})
+                                                       "link_preview_options": {"is_disabled": True}, **markup})
         if res.ok and isinstance(result, dict) and isinstance(result.get("message_id"), int):
             res.message_id = result["message_id"]
         return res

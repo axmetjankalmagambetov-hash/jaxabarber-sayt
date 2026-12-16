@@ -189,6 +189,12 @@ CUSTOMER: dict[str, dict[str, str]] = {
         "greeting": "👋 Assalawma áleykum!\n💈 Bul Jaxa Barber dúkanınıń botı.\n"
                     "🔔 Buyırtpa berseńiz, onıń halatı usı jerge keledi.",
         "shop": "🛍 Dúkandı ashıw",
+        "ask_phone": "📱 Saytqa kiriw ushın telefon nomerińizdi jiberiń: tómendegi túymeni basıń.",
+        "phone_button": "📱 Nomerdi jiberiw",
+        "login_ok": "✅ Saytqa kirdińiz! Endi saytqa qaytıń.",
+        "login_bad": "⚠️ Kiriw siltewi qáte yamasa múddeti ótken. Saytta «Telegram arqalı kiriw» túymesin qaytadan basıń.",
+        "code": "🔑 Saytqa kiriw kodı: {code}\nKod 5 minut isleydi. Onı hesh kimge aytpań.",
+        "foreign_contact": "⚠️ Tek óz nomerińizdi jiberiń: tómendegi túymeni basıń.",
     },
     "uz": {
         "payment_ok": "💳 {n} buyurtmangiz uçun tölov tasdiqlandi. Rahmat!",
@@ -206,6 +212,12 @@ CUSTOMER: dict[str, dict[str, str]] = {
         "greeting": "👋 Assalomu alaykum!\n💈 Bu Jaxa Barber dökonining boti.\n"
                     "🔔 Buyurtma bersangiz, uning holati şu yerga keladi.",
         "shop": "🛍 Dökonni oçiş",
+        "ask_phone": "📱 Saytga kiriş uçun telefon raqamingizni yuboring: pastdagi tugmani bosing.",
+        "phone_button": "📱 Raqamni yuboriş",
+        "login_ok": "✅ Saytga kirdingiz! Endi saytga qayting.",
+        "login_bad": "⚠️ Kiriş havolasi notöğri yoki eskirgan. Saytda «Telegram orqali kiriş» tugmasini qayta bosing.",
+        "code": "🔑 Saytga kiriş kodi: {code}\nKod 5 daqiqa işlaydi. Uni heç kimga aytmang.",
+        "foreign_contact": "⚠️ Faqat öz raqamingizni yuboring: pastdagi tugmani bosing.",
     },
     "ru": {
         "payment_ok": "💳 Оплата заказа {n} подтверждена. Спасибо!",
@@ -223,6 +235,12 @@ CUSTOMER: dict[str, dict[str, str]] = {
         "greeting": "👋 Здравствуйте!\n💈 Это бот магазина Jaxa Barber.\n"
                     "🔔 Оформите заказ — его статус будет приходить сюда.",
         "shop": "🛍 Открыть магазин",
+        "ask_phone": "📱 Чтобы войти на сайт, отправьте свой номер телефона: нажмите кнопку ниже.",
+        "phone_button": "📱 Отправить номер",
+        "login_ok": "✅ Вы вошли на сайт! Вернитесь на сайт.",
+        "login_bad": "⚠️ Ссылка для входа неверная или устарела. Нажмите «Войти через Telegram» на сайте ещё раз.",
+        "code": "🔑 Код для входа на сайт: {code}\nКод действует 5 минут. Никому его не сообщайте.",
+        "foreign_contact": "⚠️ Отправьте только свой номер: нажмите кнопку ниже.",
     },
     "en": {
         "payment_ok": "💳 Payment for order {n} is confirmed. Thank you!",
@@ -240,6 +258,12 @@ CUSTOMER: dict[str, dict[str, str]] = {
         "greeting": "👋 Hello!\n💈 This is the Jaxa Barber shop bot.\n"
                     "🔔 Place an order and its status will arrive here.",
         "shop": "🛍 Open the shop",
+        "ask_phone": "📱 To log in to the site, send your phone number: tap the button below.",
+        "phone_button": "📱 Send my number",
+        "login_ok": "✅ You are logged in! Go back to the site.",
+        "login_bad": "⚠️ The login link is wrong or expired. Tap «Log in with Telegram» on the site again.",
+        "code": "🔑 Your site login code: {code}\nIt works for 5 minutes. Do not share it with anyone.",
+        "foreign_contact": "⚠️ Please send your own number: tap the button below.",
     },
 }
 
@@ -379,6 +403,15 @@ def customer_text(key: str, lang: Optional[str], **kw: str) -> str:
 
 def customer_status_text(status: str, number: str, method: str, lang: Optional[str]) -> str:
     return customer_text(_d(status, method), lang, n=number)
+
+
+REMOVE_KEYBOARD: dict = {"remove_keyboard": True}
+
+
+def contact_keyboard(lang: Optional[str]) -> dict:
+    """A one-tap "send my number" reply keyboard (Telegram sends the user's own contact)."""
+    return {"keyboard": [[{"text": customer_text("phone_button", lang), "request_contact": True}]],
+            "one_time_keyboard": True, "resize_keyboard": True}
 
 
 def greeting(lang: str, site_url: str) -> tuple[str, Optional[Keyboard]]:

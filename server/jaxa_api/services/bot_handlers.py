@@ -1,6 +1,8 @@
 """What the sales bot does with one Telegram update (private chats only).
 
-Staff (active owner/manager, re-read on every update): status buttons, /buyurtmalar, /arizalar; the owner also
+Login (stage 6A, before the staff branch so staff can log in too): /start login_<token> confirms a site login or
+asks for the user's own contact first; a contact message (own only) saves the phone and confirms the waiting login, or
+sends a 6-digit code; /kod sends a code. Staff (active owner/manager, re-read on every update): status buttons, /buyurtmalar, /arizalar; the owner also
 /xodim (one-time manager invite) and /xodimlar (list, remove with a confirm step). Customers: /start greeting,
 /start o_<token> links them to an order so they get its status messages. Callback data carries ids only and is parsed
 by bot_texts.parse_callback. Nothing personal is logged."""
@@ -18,8 +20,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .. import models as m
 from ..config import Settings
+from . import auth
 from . import bot_texts as bt
 from .notify import active_staff, load_lead_card, load_order_card, staff_lang, store_copy
+from .requests import normalize_phone
 from .order_status import change_lead_status, change_order_status, confirm_payment
 from .telegram import TelegramClient
 
@@ -62,6 +66,12 @@ async def on_message(session: AsyncSession, client: TelegramClient, settings: Se
     cmd = words[0].split("@")[0].lower() if words else ""
     arg = words[1].strip() if len(words) > 1 else ""
 
+    if isinstance(msg.get("contact"), dict):
+        return await on_contact(session, client, user, msg["contact"])
+    if cmd == "/start" and arg.startswith("login_"):
+        return await login_link(session, client, user, arg[6:])
+    if cmd == "/kod":
+        return await send_code(session, client, user)
     if cmd == "/start" and arg.startswith("o_"):
         return await follow_order(session, client, user, arg[2:])
     if cmd == "/start" and arg.startswith("staff_"):
@@ -114,6 +124,74 @@ async def follow_order(session: AsyncSession, client: TelegramClient, user: dict
     status_text = (bt.customer_text("new", order_lang, n=row.number) if row.status == "new"
                    else bt.customer_status_text(row.status, row.number, row.delivery_method, order_lang))
     await client.send_message(tg_id, bt.customer_text("linked", order_lang, n=row.number) + "\n\n" + status_text)
+
+
+# --------------------------------------------------------------------------- login (stage 6A)
+
+async def _customer(session: AsyncSession, tg_id: int) -> Optional[m.Customer]:
+    return (await session.execute(select(m.Customer).where(m.Customer.tg_id == tg_id)
+                                  .execution_options(populate_existing=True))).scalar_one_or_none()
+
+
+async def login_link(session: AsyncSession, client: TelegramClient, user: dict[str, Any], token: str) -> None:
+    tg_id, lang = user["id"], bt.lang_from_telegram(user.get("language_code"))
+    req = await auth.pending_request(session, token)
+    if req is None:
+        await session.rollback()
+        await client.send_message(tg_id, bt.customer_text("login_bad", lang))
+        return
+    customer = await _customer(session, tg_id)
+    if customer is not None and customer.phone:
+        req.status, req.customer_id = "confirmed", customer.id
+        await session.commit()
+        await client.send_message(tg_id, bt.customer_text("login_ok", customer.lang or lang),
+                                  reply_markup=bt.REMOVE_KEYBOARD)
+        return
+    req.tg_id = tg_id  # waits for this user's contact
+    await session.commit()
+    await client.send_message(tg_id, bt.customer_text("ask_phone", lang), reply_markup=bt.contact_keyboard(lang))
+
+
+def _contact_phone(raw: Any) -> Optional[str]:
+    """+998... for Uzbek numbers; other countries as + and 7-15 digits; anything else None."""
+    if not isinstance(raw, str):
+        return None
+    uz = normalize_phone(raw)
+    if uz:
+        return uz
+    digits = re.sub(r"\D", "", raw)
+    return "+" + digits if 7 <= len(digits) <= 15 else None
+
+
+async def on_contact(session: AsyncSession, client: TelegramClient, user: dict[str, Any],
+                     contact: dict[str, Any]) -> None:
+    tg_id, lang = user["id"], bt.lang_from_telegram(user.get("language_code"))
+    phone = _contact_phone(contact.get("phone_number"))
+    if contact.get("user_id") != tg_id or phone is None:  # a forwarded or typed-in contact: someone else's number
+        await client.send_message(tg_id, bt.customer_text("foreign_contact", lang), reply_markup=bt.contact_keyboard(lang))
+        return
+    stmt = pg_insert(m.Customer).values(tg_id=tg_id, name=_name(user), phone=phone, lang=lang)
+    customer_id = (await session.execute(stmt.on_conflict_do_update(index_elements=["tg_id"], set_={
+        "phone": stmt.excluded.phone, "updated_at": func.now(),
+        "name": func.coalesce(m.Customer.name, stmt.excluded.name),
+        "lang": func.coalesce(m.Customer.lang, stmt.excluded.lang)}).returning(m.Customer.id))).scalar_one()
+    await session.commit()
+    if await auth.confirm_waiting(session, tg_id, customer_id):
+        await client.send_message(tg_id, bt.customer_text("login_ok", lang), reply_markup=bt.REMOVE_KEYBOARD)
+        return
+    code = await auth.issue_code(session, customer_id)
+    await client.send_message(tg_id, bt.customer_text("code", lang, code=code), reply_markup=bt.REMOVE_KEYBOARD)
+
+
+async def send_code(session: AsyncSession, client: TelegramClient, user: dict[str, Any]) -> None:
+    tg_id, lang = user["id"], bt.lang_from_telegram(user.get("language_code"))
+    customer = await _customer(session, tg_id)
+    if customer is None or not customer.phone:
+        await session.rollback()
+        await client.send_message(tg_id, bt.customer_text("ask_phone", lang), reply_markup=bt.contact_keyboard(lang))
+        return
+    code = await auth.issue_code(session, customer.id)
+    await client.send_message(tg_id, bt.customer_text("code", customer.lang or lang, code=code))
 
 
 async def accept_invite(session: AsyncSession, client: TelegramClient, user: dict[str, Any], token: str) -> None:

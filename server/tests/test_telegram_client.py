@@ -115,3 +115,9 @@ async def test_send_photo_by_file_id_is_json():
     tg, seen = client_with(lambda r: ok({"message_id": 10, "photo": [{"file_id": "big"}]}))
     res = await tg.send_photo(6, "big", "🧾 JB-00001")
     assert res.ok and json.loads(seen[0].content)["photo"] == "big"
+
+
+async def test_send_with_reply_markup():
+    tg, seen = client_with(lambda r: ok({"message_id": 2}))
+    await tg.send_message(5, "Nomer", reply_markup={"remove_keyboard": True})
+    assert json.loads(seen[0].content)["reply_markup"] == {"remove_keyboard": True}
