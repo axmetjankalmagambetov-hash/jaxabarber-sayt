@@ -483,3 +483,36 @@ def test_no_card_config_keeps_one_step(page_at):
     page.click("#checkout-submit")
     page.wait_for_selector("#checkout-thanks:not([hidden])")
     assert "payment" not in api.calls[0]
+
+
+def test_delivery_off_greys_the_button_with_a_note(page_at):
+    """Owner's variant 4B: delivery turned off in the admin = greyed button + note, pickup only, no free-ship bar."""
+    p = page_at(390, path="?lang=uz", init_script=SEED_CART)
+    api = Api(p.page.context, config={**CONFIG, "deliveryEnabled": False})
+    page = p.page
+    page.click("#cart-btn")
+    page.wait_for_selector("#dmethod-off-note:not([hidden])")
+    assert page.locator("#dmethod-off-note").inner_text() == "Yetkaziş vaqtinça işlamayapti: salondan olib keting"
+    assert page.locator("#dmethod-delivery").is_disabled() and page.locator("#free-ship-box").is_hidden()
+    page.click("#cart-checkout-btn")
+    page.wait_for_selector("#checkout-sheet:not([hidden])")
+    assert page.locator('#co-method-group [data-delivery-method="delivery"]').is_disabled()
+    assert page.locator("#co-method-off-note").is_visible() and page.locator("#co-address-field").is_hidden()
+    fill(page)
+    page.click("#checkout-submit")
+    page.wait_for_selector("#checkout-thanks:not([hidden])")
+    assert api.calls[0]["delivery"] == {"method": "pickup"}
+
+
+def test_delivery_turned_off_meanwhile_switches_to_pickup(page_at):
+    p = page_at(390, path="?lang=uz", init_script=SEED_CART)
+    off = (422, {"error": "validation", "fields": {"delivery": "unavailable"}})
+    Api(p.page.context, responses=[off, (201, ORDER)])
+    page = p.page
+    open_checkout(page)
+    page.locator('#co-method-group [data-delivery-method="delivery"]').click()
+    fill(page)
+    page.fill("#co-address", "Nukus, NAMUNA kocha 1")
+    page.click("#checkout-submit")
+    page.wait_for_selector("#co-method-off-note:not([hidden])")
+    assert page.locator('#co-method-group [data-delivery-method="delivery"]').is_disabled()

@@ -3769,3 +3769,7 @@
 .master-modal-body > .rv-tabs {
   margin: 0;
 }
+
+/* delivery turned off in the admin (owner's variant 4B) */
+.dmethod-btn.is-off { opacity: .45; cursor: not-allowed; }
+.dmethod-off-note { margin: 8px 0 0; color: #F5A642; font-size: 13.5px; line-height: 1.35; }

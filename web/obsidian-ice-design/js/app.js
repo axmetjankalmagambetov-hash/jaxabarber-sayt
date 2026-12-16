@@ -318,6 +318,8 @@ const els = {
   dmethodBtns: Array.from(document.querySelectorAll('[data-delivery-method]')),
   dmethodPickup: $('dmethod-pickup'),
   dmethodDelivery: $('dmethod-delivery'),
+  dmethodOffNotes: [$('dmethod-off-note'), $('co-method-off-note')],
+  freeShipBox: $('free-ship-box'),
   cartSubtotalLabel: $('cart-subtotal-label'),
   cartSubtotalValue: $('cart-subtotal-value'),
   cartCheckoutBtn: $('cart-checkout-btn'),
@@ -1142,7 +1144,18 @@ function renderCart() {
   els.cartSubtotalValue.textContent = formatPrice(sub, s.meta.currency);
   els.cartCheckoutBtn.disabled = state.cart.length === 0;
 
+  // owner's variant 4B: delivery turned off in the admin = the button stays, greyed, with a note under it
+  const off = deliveryOff();
+  if (off) state.deliveryMethod = 'pickup';
+  els.freeShipBox.hidden = off;
+  els.dmethodOffNotes.forEach((n) => {
+    n.hidden = !off || (n.id === 'co-method-off-note' && state.checkoutMode !== 'order');
+    n.textContent = off ? s.cart.deliveryOffNote : '';
+  });
   els.dmethodBtns.forEach((b) => {
+    const isDelivery = b.getAttribute('data-delivery-method') === 'delivery';
+    b.disabled = off && isDelivery;
+    b.classList.toggle('is-off', off && isDelivery);
     const active = b.getAttribute('data-delivery-method') === state.deliveryMethod;
     b.classList.toggle('is-active', active);
     b.setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -1600,11 +1613,16 @@ function refreshCatalog() {
     .catch(() => {});
 }
 
+function deliveryOff() {
+  return Boolean(state.siteConfig && state.siteConfig.deliveryEnabled === false);
+}
+
 function loadSiteConfig() {
   if (state.siteConfig) return;
   getJson('/api/site-config').then((config) => {
     if (!config || typeof config !== 'object') return;
     state.siteConfig = config;
+    renderCart();
     if (state.checkoutOpen) {
       renderCheckoutSummary();
       renderSubmitButton();
@@ -1993,7 +2011,13 @@ function handleCheckoutResult(res, keeper) {
         renderCheckout();
       }
       showReceiptError(fields.receipt);
-    } else if (fields.delivery === 'unavailable') showFormError(e.deliveryOff);
+    } else if (fields.delivery === 'unavailable') {
+      // the owner turned delivery off meanwhile: pickup only from now on (variant 4B)
+      state.siteConfig = { ...(state.siteConfig || {}), deliveryEnabled: false };
+      renderCart();
+      renderCheckout();
+      showFormError(e.deliveryOff);
+    }
     else if (!showFieldErrors(fields)) showFormError(e.generic);
     return;
   }
@@ -2306,7 +2330,7 @@ function wireEvents() {
   });
 
   // Cart Drawer
-  els.cartBtn.addEventListener('click', openCart);
+  els.cartBtn.addEventListener('click', () => { loadSiteConfig(); openCart(); });
   els.cartCloseBtn.addEventListener('click', closeCart);
   els.cartBackdrop.addEventListener('click', closeCart);
   els.dmethodBtns.forEach((btn) => {
