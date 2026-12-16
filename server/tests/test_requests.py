@@ -140,3 +140,69 @@ def test_course_application():
         ("fade-course", "Ali", "+998901234567", None, "uz")
     assert set(errors({"courseId": "", "name": "A", "phone": "1", "lang": "uz", "consent": True,
                        "idempotencyKey": KEY}, parse_course_application)) == {"courseId", "name", "phone"}
+
+
+# --------------------------------------------------------------------------- stage 5b: payment and receipt
+
+def _receipt(color="white") -> dict:
+    import base64
+    import io
+
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (120, 80), color).save(buf, "PNG")
+    return {"type": "image/png", "data": base64.b64encode(buf.getvalue()).decode()}
+
+
+def test_payment_defaults_to_cash():
+    req = parse_order(GOOD)
+    assert req.payment == "cash" and req.receipt is None
+
+
+def test_unknown_payment_is_format():
+    assert errors(body(payment="bitcoin"))["payment"] == "format"
+
+
+def test_card_requires_receipt():
+    assert errors(body(payment="card_transfer"))["receipt"] == "required"
+
+
+def test_card_with_receipt_parses():
+    b = body(payment="card_transfer")
+    b["receipt"] = _receipt()
+    req = parse_order(b)
+    assert req.payment == "card_transfer" and req.receipt.startswith(b"\xff\xd8")
+
+
+def test_receipt_ignored_for_cash():
+    b = body()
+    b["receipt"] = _receipt()
+    assert parse_order(b).receipt is None
+
+
+def test_bad_receipt_maps_to_field():
+    b = body(payment="card_transfer")
+    b["receipt"] = {"type": "image/png", "data": "%%%"}
+    assert errors(b)["receipt"] == "format"
+    b["receipt"] = "not an object"
+    assert errors(b)["receipt"] == "format"
+
+
+def test_hash_changes_with_receipt():
+    one, two = body(payment="card_transfer"), body(payment="card_transfer")
+    one["receipt"], two["receipt"] = _receipt("white"), _receipt("black")
+    assert request_hash(parse_order(one)) == request_hash(parse_order(one))
+    assert request_hash(parse_order(one)) != request_hash(parse_order(two))
+
+
+def test_cash_hash_unchanged_by_stage_5b():
+    import hashlib
+    import json
+    req = parse_order(GOOD)
+    old = {"items": [vars(i) if hasattr(i, "__dict__") else i for i in req.items]}
+    from dataclasses import asdict
+    data = asdict(req)
+    for k in ("idempotency_key", "payment", "receipt"):
+        data.pop(k)
+    expected = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    assert request_hash(req) == expected and old

@@ -33,3 +33,19 @@ async def test_unknown_route_is_json_error(plain_client):
 async def test_big_body_refused(plain_client):
     r = await plain_client.post("/api/catalog", content=b"x" * (64 * 1024 + 1))
     assert r.status_code == 413 and r.json() == {"error": "body_too_large"}
+
+
+async def test_orders_accepts_10mb_body(plain_client):
+    r = await plain_client.post("/api/orders", content=b"x" * (10 * 1024 * 1024),
+                                headers={"content-type": "text/plain"})
+    assert r.status_code != 413  # the body limit lets it through; the JSON guard answers instead
+
+
+async def test_orders_refuses_over_12mb(plain_client):
+    r = await plain_client.post("/api/orders", content=b"x" * (12 * 1024 * 1024 + 1))
+    assert r.status_code == 413
+
+
+async def test_other_routes_keep_64kb(plain_client):
+    r = await plain_client.post("/api/course-applications", content=b"x" * (70 * 1024))
+    assert r.status_code == 413

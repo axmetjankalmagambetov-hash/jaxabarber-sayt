@@ -23,6 +23,7 @@ from .static_site import mount_site
 
 log = logging.getLogger("jaxa_api")
 MAX_BODY_BYTES = 64 * 1024
+MAX_ORDER_BODY_BYTES = 12 * 1024 * 1024  # POST /api/orders carries a card-transfer receipt picture (stage 5b)
 
 ERROR_CODES = {400: "bad_request", 403: "bad_origin", 404: "not_found", 405: "method_not_allowed", 413: "body_too_large",
                415: "json_required", 422: "invalid_input", 429: "too_many_requests"}
@@ -57,7 +58,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.middleware("http")
     async def limit_body(request: Request, call_next):  # type: ignore[no-untyped-def]
         length = request.headers.get("content-length")
-        if length is not None and (not length.isdigit() or int(length) > MAX_BODY_BYTES):
+        limit = MAX_ORDER_BODY_BYTES if (request.method == "POST" and request.url.path == "/api/orders") \
+            else MAX_BODY_BYTES
+        if length is not None and (not length.isdigit() or int(length) > limit):
             return JSONResponse({"error": "body_too_large"}, status_code=413)
         return await call_next(request)
 

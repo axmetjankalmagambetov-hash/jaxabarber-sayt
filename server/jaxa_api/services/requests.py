@@ -14,6 +14,7 @@ from dataclasses import asdict, dataclass
 from typing import Any, Optional
 
 from .pricing import CartItem
+from .receipts import ReceiptError, decode_receipt
 
 LANGS = ("qq", "uz", "ru", "en")
 MAX_ITEMS = 30
@@ -22,6 +23,7 @@ NAME_MIN, NAME_MAX = 2, 60
 ADDRESS_MIN, ADDRESS_MAX = 5, 200
 COMMENT_MAX = 500
 NAME_MARKS = " 'ʻʼ’‘-"
+PAYMENTS = ("cash", "card_transfer")
 
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 _UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
@@ -44,6 +46,8 @@ class OrderRequest:
     comment: Optional[str]
     lang: str
     idempotency_key: str
+    payment: str = "cash"  # 'cash' | 'card_transfer' (stage 5b)
+    receipt: Optional[bytes] = None  # clean JPEG, only for card_transfer
 
 
 @dataclass(frozen=True)
@@ -167,10 +171,32 @@ def parse_order(body: Any) -> OrderRequest:
             elif len(address) < ADDRESS_MIN:
                 errs["address"] = "length"
     comment = _optional_text(body.get("comment"), "comment", COMMENT_MAX, errs)
+    payment, receipt = _payment(body, errs)
     lang, key = _common(body, errs)
     if errs:
         raise FieldErrors(errs)
-    return OrderRequest(items, name, phone, str(method), address, comment, lang, key)
+    return OrderRequest(items, name, phone, str(method), address, comment, lang, key, payment, receipt)
+
+
+def _payment(body: dict, errs: dict[str, str]) -> tuple[str, Optional[bytes]]:
+    payment = body.get("payment", "cash")
+    if payment not in PAYMENTS:
+        errs["payment"] = "format"
+        return "cash", None
+    if payment != "card_transfer":
+        return str(payment), None
+    receipt = body.get("receipt")
+    if receipt is None:
+        errs["receipt"] = "required"
+        return str(payment), None
+    if not isinstance(receipt, dict) or not isinstance(receipt.get("data"), str):
+        errs["receipt"] = "format"
+        return str(payment), None
+    try:
+        return str(payment), decode_receipt(receipt["data"], str(receipt.get("type", "")))
+    except ReceiptError as err:
+        errs["receipt"] = err.code
+        return str(payment), None
 
 
 def parse_course_application(body: Any) -> CourseApplicationRequest:
@@ -193,4 +219,9 @@ def request_hash(req: OrderRequest | CourseApplicationRequest) -> str:
     """sha256 of the validated request without its idempotency key: same key + other hash = a conflict."""
     data = asdict(req)
     data.pop("idempotency_key")
+    if data.get("payment") == "cash":  # cash orders hash exactly as before stage 5b (replays across the deploy)
+        data.pop("payment")
+        data.pop("receipt")
+    elif data.get("receipt") is not None:
+        data["receipt"] = hashlib.sha256(data["receipt"]).hexdigest()
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
