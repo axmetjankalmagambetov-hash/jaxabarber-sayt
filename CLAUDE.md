@@ -109,4 +109,10 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   (empty = cash only). CI green (`test-karta-tolov` = `8a682e3`); LIVE on Livops 2026-12-16 (deploy `ea76b2f9`, DB at
   0006). Card vars set by him; phone check passed (JB-00006, 2026-12-16); tag `v0.7.0` (local). Delivery fee stays null
   ("kelishiladi", his choice) until the stage-7 admin; the card also becomes an admin setting there. Later versions shift: login 0.8.0, admin 0.9.0, quality 0.10.0.
+- Stage 6A DONE = 0.8.0 (tag `v0.8.0`, local; plan `docs/superpowers/plans/2026-12-16-bosqich-06a.md`): migration 0007
+  (login_requests, login_codes, sessions, one review per target), `services/auth.py`, `routes/auth.py|me.py|reviews.py|
+  events.py`, bot `/start login_`, own contact only, `/kod`; site `js/account.js` (login A, cabinet C) + `js/reviews.js`
+  (tabs C). `GET /api/me` = 200 `{loggedIn:false}` when logged out. Cookies `__Host-jb_session` / `__Host-jb_login` in
+  production. LIVE on Livops 2026-12-16 (deploy `2d32428d`, `4c134a3`, DB at 0007); owner logged in on his phone.
+  Next: 6B (booking buttons + master reviews, needs bot stages 4/6b), or stage 7 admin (0.9.0).
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.

@@ -705,3 +705,17 @@ Egasi telefonda topdi va variantlardan tanladi:
 - **Ishga tushdi (2026-12-16):** Livops'da yoqildi, karta Livops'ga yozildi. Telefondan sinov buyurtmasi JB-00006:
   chek Telegram'ga keldi, "Pul keldi" va odatdagi tugmalar ishladi (siz tekshirdingiz). Yetkazib berish narxi hozircha
   "kelishiladi" (sizning qaroringiz), keyin admin paneldan qo'yiladi.
+
+## 2026-12-16 — 0.8.0 — 6A: Telegram orqali kirish, kabinet, mahsulot sharhlari
+
+- **Kirish (siz tanlagan A):** "Kabinet" → "Telegram arqalı kiriw" → botda Start. Birinchi marta bot telefon raqamini
+  so'raydi (faqat o'z raqami qabul qilinadi). Kompyuterda: botga `/kod` yozib, 6 xonali kod bilan kirish (5 daqiqa,
+  5 marta xato bo'lsa 15 daqiqa kutiladi). Parol yo'q. Bir havola faqat uni so'ragan brauzerni kiritadi.
+- **Kabinet (siz tanlagan C):** ism va yashirilgan raqam, "Buyırtpalarım", "Saylanǵanlar", "Mánzillerim" (5 tagacha),
+  "Til", "Shıǵıw". Kirgan mijozning buyurtmasi kabinetiga yoziladi, formaga ismi, telefoni, manzili o'zi tushadi.
+- **Sharhlar (siz tanlagan C):** mahsulot oynasida "Maǵlıwmat | Pikirler". Sharhni faqat shu mahsulotni olgan
+  (topshirilgan buyurtmasi bor) mijoz qoldiradi, bir mahsulotga bitta. Boshida sharh yo'q (namuna sharh qo'yilmadi).
+- **Hisob:** sahifa ochilishi va "Jazılıw" bosilishi sanaladi (kim ekani yozilmaydi): 7-bosqichdagi admin uchun.
+- **Keyinga (6B):** "Jazılıw" tugmasi ustaga to'g'ri olib borishi va ustaga sharh. Navbat botida ish kerak.
+- **Testlar:** kompyuterda yashil, baza testlari GitHub'da yashil (`test-kirish` = `4c134a3`).
+- **Ishga tushdi (2026-12-16):** Livops'da, baza 0007 da. Siz telefondan kirib ko'rdingiz: kabinet ishlayapti.
