@@ -102,11 +102,11 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   Owner has created the sales bot in BotFather (2026-12-15); token goes to Livops env with stage 2's server.
 - Jaxa and his masters have not connected to `nawbet_bot` yet (2026-12-15); a video guide exists in the bot.
 - Owner's admin look reference for stage 7: `promptlar/ilhom/admin-geosales-dashboard.md` (remind him when stage 7 starts).
-- Stage 5b (card transfer + receipt) code DONE locally = 0.7.0 (branch `bosqich/05-sotuv-boti`, plan
+- Stage 5b (card transfer + receipt) DONE = 0.7.0 (branch `bosqich/05-sotuv-boti`, plan
   `docs/superpowers/plans/2026-12-16-bosqich-05b.md`, no tag yet): migration 0006 (`payment_receipts`, payment_status
   `checking`), receipt cleaned to JPEG in a worker thread after the rate limit, photo to staff (file_id reuse, bytes
   dropped), "Pul keldi / Pul kelmadi" buttons, site pay step = his variant C. Env `PAY_CARD_NUMBER` / `PAY_CARD_HOLDER`
   (empty = cash only). CI green (`test-karta-tolov` = `8a682e3`); LIVE on Livops 2026-12-16 (deploy `ea76b2f9`, DB at
-  0006), card still off. Next: he types the card vars in "Umumiy", restart, phone check (card order + receipt + both
-  buttons), then tag `v0.7.0`. Later versions shift: login 0.8.0, admin 0.9.0, quality 0.10.0.
+  0006). Card vars set by him; phone check passed (JB-00006, 2026-12-16); tag `v0.7.0` (local). Delivery fee stays null
+  ("kelishiladi", his choice) until the stage-7 admin; the card also becomes an admin setting there. Later versions shift: login 0.8.0, admin 0.9.0, quality 0.10.0.
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.

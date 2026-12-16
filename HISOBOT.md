@@ -702,4 +702,6 @@ Egasi telefonda topdi va variantlardan tanladi:
   rasm bo'lmagan fayl qabul qilinmaydi. Rasm Telegram'ga yetgach bazadan o'chiriladi.
 - **Kerak bo'ladi:** Livops'da `PAY_CARD_NUMBER` va `PAY_CARD_HOLDER` (qiymatini o'zingiz yozasiz), keyin qayta ishga tushirish.
 - **Testlar:** kompyuterda yashil (296 ta). Baza testlari GitHub'da yuradi (yuborilgach).
-
+- **Ishga tushdi (2026-12-16):** Livops'da yoqildi, karta Livops'ga yozildi. Telefondan sinov buyurtmasi JB-00006:
+  chek Telegram'ga keldi, "Pul keldi" va odatdagi tugmalar ishladi (siz tekshirdingiz). Yetkazib berish narxi hozircha
+  "kelishiladi" (sizning qaroringiz), keyin admin paneldan qo'yiladi.
