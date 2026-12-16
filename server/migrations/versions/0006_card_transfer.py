@@ -25,7 +25,7 @@ def _checks(providers: str, pay_status: str, tg_kinds: str) -> None:
         ("orders", "ck_orders_payment_status", f"payment_status in {pay_status}"),
         ("tg_messages", "ck_tg_messages_kind", f"kind in {tg_kinds}"),
     ):
-        op.drop_constraint(name, table, type_="check")
+        op.drop_constraint(op.f(name), table, type_="check")
         op.create_check_constraint(op.f(name), table, expr)
 
 
