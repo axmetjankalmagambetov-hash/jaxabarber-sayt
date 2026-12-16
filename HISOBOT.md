@@ -745,4 +745,7 @@ Egasi telefonda topdi va variantlardan tanladi:
   "mijoz shu ustaga kelganmi" savoli. Ikkalasi botda ishlayapti.
 - **Kerak bo'ladi (Livops, sayt serveri):** `BOT_API_URL` (Navbat bot manzili) va `BOT_SHARED_SECRET`
   (botdagi `SITE_SHARED_SECRET` bilan bir xil). Bazaga 0009 o'zgarishi (salon havolalari) chiqarishda o'zi qo'llanadi.
-- **Testlar:** kompyuterda yashil (257 server + 76 sayt). Baza testlari GitHub'da yuradi (yuborilgach). Hali chiqarilmadi.
+- **Testlar:** kompyuterda yashil (257 server + 76 sayt), baza testlari GitHub'da yashil (`test-6b` = `7acf263`).
+- **Ishga tushdi (2026-12-16):** Livops'da (sizning "ha"ingiz bilan), baza 0009 da. Tekshirildi: saytda t.me/jaxa_barber
+  yo'q, Jaxa/Dawlet — "Jaqında", Azamat — botga. Maxfiy kalit botda yoqildi (siz yozdingiz).
+  Qoldi: telefonda usta sharhini sinash (avval botdan yozilib, usta "keldi" deb belgilashi kerak).
