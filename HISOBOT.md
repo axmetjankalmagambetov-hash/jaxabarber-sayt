@@ -663,5 +663,21 @@ Egasi telefonda topdi va variantlardan tanladi:
 3. **Livops'da sayt serveri sozlamalariga** shu nomlar bilan qiymat yozing:
    `SALES_BOT_TOKEN` (token), `SALES_BOT_USERNAME` (username, @ siz), `TG_WEBHOOK_SECRET` (kamida 32 ta tasodifiy
    belgi), `API_PUBLIC_URL` (serverning https manzili), `OWNER_TG_ID` (sizning ID).
-4. **Bir marta:** `.venv\Scripts\python server\scripts\set_webhook.py` — "ok" chiqishi kerak.
+4. ~~Bir marta `set_webhook.py`~~ — endi kerak emas (16-dekabrdan): server yonganda Telegram'ga manzilini o'zi aytadi.
 5. **Menejer:** botga /xodim yozing → havolani menejerga yuboring → u bosadi va qo'shiladi.
+
+## 2026-12-16 — 0.6.0 — 2- va 5-bosqich ishga tushdi: sayt Livops'da, sotuv boti ishlayapti
+
+- **Sayt va server Livops'da (Toshkent):** https://jaxabarber-v9ec.livops.app (siz tanlagan B: butun sayt Livops'da).
+  "jaxabarber" manzili band edi. Narx ~29 000 so'm/oy (Pro kreditidan). Vercel'dagi eski sayt hozircha o'zgarmadi.
+- **Baza:** 0003–0005 jadvallar qo'shildi (jami 30). Har yangilanishda jadvallar o'zi yangilanadi.
+- **Sotuv boti** (@jaxabarbersatiw_bot) ishlayapti: sinov buyurtmasi Telegram'ga keldi, tugmalar holatni o'zgartirdi,
+  telefonda "Telegram'da kuzatiş" → START → mijozga holat xabarlari keldi (siz tekshirdingiz).
+- **Tuzatish:** qo'lda yozilgan ikkinchi maxfiy kalit Livops'dagi bilan farq qilgani uchun Telegram xabarlari rad
+  etilardi. Endi server yonganda Telegram'ga manzilini o'zi aytadi — `set_webhook.py` ni ishga tushirish shart emas.
+- **Bilib qo'ying:** kompyuter brauzerida t.me sahifasi chiqsa, Telegram ilovasi ochilib, pastdagi START bosilishi kerak.
+  Telefonda havola Telegram'ni darhol ochadi.
+- **Testlar:** kompyuterda 200 ta yashil (+ 79 ta baza testi GitHub'da).
+- **Hali qilinmagan:** Vercel'dagi eski saytni yangi manzilga yo'naltirish yoki yopish (sizning "ha"ingiz bilan);
+  o'z domeningiz (9-bosqich); menejerni /xodim bilan qo'shish; bir odamga so'rov chegarasi Livops'da to'g'ri IP
+  bo'yicha ishlashini mobil internetdan tekshirish.

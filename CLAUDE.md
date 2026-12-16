@@ -71,9 +71,15 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   rate limiter (migration 0003, not applied on Livops yet). Site tests run against the API app with `/api/catalog`
   stubbed from the snapshot. **Snapshot rule:** after any catalog change run
   `.venv\Scripts\python server\scripts\make_snapshot.py` (`--from-catalog-js` without a DB) until stage 7's admin.
-- Left for stage 2: open the Livops API server (~29 000 so'm/month) **on/after 2026-12-16** (owner: wait for Pro's
-  300 credits so the nawbet bot is paid), apply 0003 there, pick how the site reaches `/api` (Vercel rewrite or whole
-  site on Livops), push after his "ha", verify live, then VERSION 0.4.0 + tag.
+- **LIVE on Livops (2026-12-16, 0.6.0 = stages 2 + 5):** project `jaxabarber` (`bc8806dd-07c1-4ffe-b7a4-831acf97ba4d`,
+  stack `jaxabarber`, python preset, ~29 000 so'm/month), https://jaxabarber-v9ec.livops.app serves the WHOLE site
+  (`SERVE_STATIC=1`, his variant B) + `/api`. Source branch `test-sotuv-boti` (push = Livops deploy; Vercel ignores
+  `test-*`). Install `-r server/requirements.txt`, start uvicorn from `server/`, pre-deploy `alembic upgrade head`
+  (DB at 0005), health `/api/health`. Bot secrets are in the environment's shared ("Umumiy") vars; changing those does
+  NOT restart the service: restart it. The server sets its own Telegram webhook at startup (`webhook_autoset.py`;
+  `set_webhook.py` no longer needed). Sales bot @jaxabarbersatiw_bot: order -> staff msg, buttons, follow link,
+  customer status msgs all verified on his phone. Old Vercel site (0.2.2) untouched: redirect/close after his "ha".
+  Open: `TRUSTED_IP_HEADER` (default x-real-ip) not proven behind the Livops proxy (check rate_limits keys from 2 networks).
 - Stage 3 DONE = 0.5.0 (tag `v0.5.0`, local, branch `bosqich/03-dokon-buyurtmalar`; not pushed, site unchanged live).
   Migration 0004 (`notify_outbox`, idempotency), server pricing, POST guard (JSON + Origin = `SITE_URL`),
   `GET /api/site-config`, `POST /api/orders`, `GET /api/orders/{number}?t=` (view token = HMAC(`SESSION_SECRET`,
@@ -90,8 +96,7 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   VERSION still 0.5.1, no tag): migration 0005, `services/telegram.py`, `bot_texts.py` (his picks 1A / 3A / 4A, uz in the
   2026 alphabet), `notify.py` (sender loop in the lifespan), `order_status.py`, `bot_handlers.py`, `/api/tg/webhook`,
   `followUrl` + "Rahmat" variant C, `server/scripts/set_webhook.py`, owner guide in `HISOBOT.md`. DB tests green on CI
-  (`test-sotuv-boti` = `79b94d5`, 2026-12-15). Left: after stage 2's Livops server: BotFather bot, env, 0005 on Livops, `set_webhook.py`,
-  phone checks → VERSION 0.6.0 + tag.
+  (`test-sotuv-boti` = `79b94d5`, 2026-12-15). Live since 2026-12-16 (see above); tag `v0.6.0`.
 - Salon staff (owner, 2026-12-15): Jaxa + 5 apprentice masters (shogird ustalar). The site shows Jaxa + 2 sample
   masters (Dawlet, Azamat, NAMUNA); replace with the real 5 in stage 4/8 (names, photos, services from Jaxa).
   Owner has created the sales bot in BotFather (2026-12-15); token goes to Livops env with stage 2's server.
