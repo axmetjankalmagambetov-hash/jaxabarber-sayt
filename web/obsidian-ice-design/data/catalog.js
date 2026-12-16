@@ -269,7 +269,8 @@ export const MASTERS = [
     experienceYears: 4,
     startingPrice: 45000,
     rating: '4.8',
-    bookingUrl: SALON_INFO.bookingUrl,
+    // Connected in the Navbat bot as "Master Azamat" (owner, 2026-12-16): his own booking link.
+    bookingUrl: 'https://t.me/salon_nawbet_bot?start=s_master-azamat_w',
     monogram: 'AZ',
     avatar: './assets/masters/azamat.webp',
     tint: 'amber',

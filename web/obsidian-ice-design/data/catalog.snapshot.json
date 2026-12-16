@@ -291,7 +291,7 @@
       "experienceYears": 4,
       "startingPrice": 45000,
       "rating": "4.8",
-      "bookingUrl": "https://t.me/jaxa_barber",
+      "bookingUrl": "https://t.me/salon_nawbet_bot?start=s_master-azamat_w",
       "monogram": "AZ",
       "avatar": "./assets/masters/azamat.webp",
       "tint": "amber",
@@ -1063,6 +1063,6 @@
       }
     }
   ],
-  "version": "19ebe4bb79d2e65f",
-  "generatedAt": "2026-12-14T17:59:13Z"
+  "version": "063a17e80524beec",
+  "generatedAt": "2026-12-16T15:11:50Z"
 }

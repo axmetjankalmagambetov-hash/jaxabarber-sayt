@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import models as m
+from .booking_links import master_link
 from .security import DEFAULT_HOSTS, safe_url
 
 CATALOG_KEYS = (
@@ -50,6 +51,7 @@ async def catalog_payload(session: AsyncSession, media: Optional[str] = None) ->
     delivery = settings.get("delivery") or {}
     filters = settings.get("shop_filters") or {}
     booking_url = url(salon_s.get("booking_url"))
+    booking_bot = (settings.get("booking") or {}).get("bot_username")
 
     cats = await _rows(session, m.Category, m.Category.active.is_(True))
     cat_slug = {c.id: c.slug for c in cats}
@@ -69,7 +71,7 @@ async def catalog_payload(session: AsyncSession, media: Optional[str] = None) ->
         return {
             "id": x.slug, "name": x.name, "sample": x.sample, "badgeType": x.badge_type,
             "experienceYears": x.experience_years, "startingPrice": x.starting_price,
-            "rating": None if x.rating is None else f"{x.rating:.1f}", "bookingUrl": booking_url,
+            "rating": None if x.rating is None else f"{x.rating:.1f}", "bookingUrl": url(master_link(booking_bot, x.bot_slug)) or booking_url,
             "monogram": x.monogram, "avatar": url(x.avatar), "tint": x.tint, "schedule": x.schedule,
             "workIds": [work_slug[p.work_id] for p in portfolio if p.master_id == x.id and p.work_id in work_slug],
             "specialties": x.specialties, "role": x.role, "bio": x.bio,

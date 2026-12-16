@@ -14,6 +14,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import models as m
+from .booking_links import parse_master_link
 
 
 async def _upsert(session: AsyncSession, model: Any, keys: list[str], values: dict[str, Any]) -> int:
@@ -50,6 +51,8 @@ LEGAL_KEYS = ("businessName", "ownerForm", "address", "taxId", "phone")
 
 async def seed(session: AsyncSession, data: dict[str, Any]) -> dict[str, int]:
     salon = data["SALON_INFO"]
+    own_links = {ms["id"]: parse_master_link(ms.get("bookingUrl")) for ms in data["MASTERS"]}
+    bot_username = next((x[0] for x in own_links.values() if x), None)
 
     # settings (insert only)
     defaults = {
@@ -66,7 +69,7 @@ async def seed(session: AsyncSession, data: dict[str, Any]) -> dict[str, int]:
         },
         "delivery": {"fee": None, "free_threshold": salon["freeDeliveryThreshold"], "enabled": True},
         "highlights": data["HIGHLIGHTS"],
-        "booking": {"bot_username": None, "default_slug": None},
+        "booking": {"bot_username": bot_username, "default_slug": None},
         "legal": dict.fromkeys(LEGAL_KEYS),  # oferta / maxfiylik facts: the owner fills them in the admin (stage 7)
         "shop_filters": {"hair_types": data["HAIR_TYPES"], "collections": data["SHOP_COLLECTIONS"]},
     }
@@ -94,6 +97,7 @@ async def seed(session: AsyncSession, data: dict[str, Any]) -> dict[str, int]:
             "avatar": ms.get("avatar"), "monogram": ms.get("monogram"), "tint": ms.get("tint"),
             "schedule": ms.get("schedule"), "role": ms.get("role"), "bio": ms.get("bio"),
             "specialties": ms.get("specialties"), "starting_price": ms.get("startingPrice"), "sort": i,
+            "bot_slug": own_links[ms["id"]][1] if own_links[ms["id"]] else None,
         })
         await _sync_children(session, m.MasterService, "master_id", mid, [
             {"name": sv["name"], "minutes": sv["minutes"], "price": sv["price"]} for sv in ms.get("services", [])
