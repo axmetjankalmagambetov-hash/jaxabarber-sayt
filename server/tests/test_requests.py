@@ -171,7 +171,8 @@ def test_card_with_receipt_parses():
     b = body(payment="card_transfer")
     b["receipt"] = _receipt()
     req = parse_order(b)
-    assert req.payment == "card_transfer" and req.receipt.startswith(b"\xff\xd8")
+    import base64
+    assert req.payment == "card_transfer" and req.receipt == base64.b64decode(b["receipt"]["data"])  # raw until cleaned
 
 
 def test_receipt_ignored_for_cash():
@@ -206,3 +207,14 @@ def test_cash_hash_unchanged_by_stage_5b():
         data.pop(k)
     expected = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
     assert request_hash(req) == expected and old
+
+
+def test_parse_does_not_decode_the_picture(monkeypatch):
+    """The heavy picture work runs later, after the rate limit, in a worker thread (security review 5b)."""
+    from jaxa_api.services import receipts
+    monkeypatch.setattr(receipts, "clean_receipt", lambda raw: (_ for _ in ()).throw(AssertionError("decoded")))
+    b = body(payment="card_transfer")
+    b["receipt"] = _receipt()
+    req = parse_order(b)
+    import base64
+    assert req.receipt == base64.b64decode(b["receipt"]["data"])

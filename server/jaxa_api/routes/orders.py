@@ -1,7 +1,9 @@
 """POST /api/orders, GET /api/orders/{number}, POST /api/course-applications (no login; guard = JSON + Origin)."""
 from __future__ import annotations
 
+import asyncio
 import json
+from dataclasses import replace
 from datetime import datetime, timezone
 from typing import Any
 
@@ -15,6 +17,7 @@ from ..db import get_session
 from ..services import orders as svc
 from ..services.pricing import DeliveryDisabled, ItemUnavailable
 from ..services.ratelimit import client_key, hit
+from ..services.receipts import ReceiptError, clean_receipt
 from ..services.requests import FieldErrors, parse_course_application, parse_order, request_hash
 from .guard import same_origin_json
 
@@ -64,6 +67,14 @@ async def post_order(request: Request, session: AsyncSession = Depends(get_sessi
         limited = await _rate_limited(session, request, "order", ORDER_LIMIT)
         if limited is not None:
             return limited
+        if req.payment == "card_transfer" and req.receipt is not None:
+            if not svc.get_settings().card_on:
+                return _json({"error": "validation", "fields": {"payment": "unavailable"}}, 422)
+            # the picture is decoded only now (after the rate limit) and off the event loop
+            try:
+                req = replace(req, receipt=await asyncio.to_thread(clean_receipt, req.receipt))
+            except ReceiptError as err:
+                return _validation(FieldErrors({"receipt": err.code}))
         status, body = await svc.create_order(session, req, req_hash)
     except svc.IdempotencyConflict:
         return _json({"error": "idempotency_conflict"}, 409)

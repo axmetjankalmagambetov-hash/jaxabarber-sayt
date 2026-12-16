@@ -357,3 +357,13 @@ async def test_card_off_rejected(client, session, monkeypatch):
     r = await post(client, order_body(payment="card_transfer", receipt=receipt()))
     assert r.status_code == 422 and r.json()["fields"] == {"payment": "unavailable"}
     assert await stock(session, "carbon-shampoo") == before
+
+
+async def test_card_receipt_not_a_picture_is_422(client, session, monkeypatch):
+    import base64
+    card_on(monkeypatch)
+    before = await stock(session, "carbon-shampoo")
+    bad = {"type": "image/png", "data": base64.b64encode(b"not a picture at all").decode()}
+    r = await post(client, order_body(payment="card_transfer", receipt=bad))
+    assert r.status_code == 422 and r.json()["fields"] == {"receipt": "type"}
+    assert await stock(session, "carbon-shampoo") == before

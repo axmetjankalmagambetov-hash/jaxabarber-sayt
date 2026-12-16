@@ -42,8 +42,8 @@ def _open(raw: bytes) -> Image.Image:
     return img
 
 
-def decode_receipt(data_b64: str, declared_type: str) -> bytes:
-    """base64 picture -> clean JPEG bytes. declared_type is informational only. Raises ReceiptError."""
+def unpack_receipt(data_b64: str) -> bytes:
+    """Cheap part (request parsing): base64 -> raw bytes, size checked. Raises ReceiptError."""
     if not isinstance(data_b64, str) or len(data_b64) > (MAX_BYTES * 4) // 3 + 8:
         raise ReceiptError("size" if isinstance(data_b64, str) else "format")
     try:
@@ -52,9 +52,19 @@ def decode_receipt(data_b64: str, declared_type: str) -> bytes:
         raise ReceiptError("format") from None
     if len(raw) > MAX_BYTES:
         raise ReceiptError("size")
+    return raw
+
+
+def clean_receipt(raw: bytes) -> bytes:
+    """Heavy part (after the rate limit, in a worker thread): raw picture -> clean JPEG. Raises ReceiptError."""
     img = _open(raw)
     img = ImageOps.exif_transpose(img).convert("RGB")
     img.thumbnail((MAX_SIDE, MAX_SIDE))
     out = io.BytesIO()
     img.save(out, "JPEG", quality=85, optimize=True)
     return out.getvalue()
+
+
+def decode_receipt(data_b64: str, declared_type: str) -> bytes:
+    """base64 picture -> clean JPEG bytes. declared_type is informational only. Raises ReceiptError."""
+    return clean_receipt(unpack_receipt(data_b64))

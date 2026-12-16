@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass
 from typing import Any, Optional
 
 from .pricing import CartItem
-from .receipts import ReceiptError, decode_receipt
+from .receipts import ReceiptError, unpack_receipt
 
 LANGS = ("qq", "uz", "ru", "en")
 MAX_ITEMS = 30
@@ -47,7 +47,7 @@ class OrderRequest:
     lang: str
     idempotency_key: str
     payment: str = "cash"  # 'cash' | 'card_transfer' (stage 5b)
-    receipt: Optional[bytes] = None  # clean JPEG, only for card_transfer
+    receipt: Optional[bytes] = None  # card_transfer: raw picture after parsing, clean JPEG once the route has cleaned it
 
 
 @dataclass(frozen=True)
@@ -193,7 +193,7 @@ def _payment(body: dict, errs: dict[str, str]) -> tuple[str, Optional[bytes]]:
         errs["receipt"] = "format"
         return str(payment), None
     try:
-        return str(payment), decode_receipt(receipt["data"], str(receipt.get("type", "")))
+        return str(payment), unpack_receipt(receipt["data"])  # the picture itself is checked later (clean_receipt)
     except ReceiptError as err:
         errs["receipt"] = err.code
         return str(payment), None
