@@ -78,7 +78,7 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   (DB at 0005), health `/api/health`. Bot secrets are in the environment's shared ("Umumiy") vars; changing those does
   NOT restart the service: restart it. The server sets its own Telegram webhook at startup (`webhook_autoset.py`;
   `set_webhook.py` no longer needed). Sales bot @jaxabarbersatiw_bot: order -> staff msg, buttons, follow link,
-  customer status msgs all verified on his phone. Old Vercel site (0.2.2) untouched: redirect/close after his "ha".
+  customer status msgs all verified on his phone. Vercel (jaxabarber.vercel.app) = temporary 307 redirect to the Livops site (0.6.1, pushed `v2-dizayn` = `0989de1`).
   Open: `TRUSTED_IP_HEADER` (default x-real-ip) not proven behind the Livops proxy (check rate_limits keys from 2 networks).
 - Stage 3 DONE = 0.5.0 (tag `v0.5.0`, local, branch `bosqich/03-dokon-buyurtmalar`; not pushed, site unchanged live).
   Migration 0004 (`notify_outbox`, idempotency), server pricing, POST guard (JSON + Origin = `SITE_URL`),

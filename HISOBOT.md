@@ -681,3 +681,9 @@ Egasi telefonda topdi va variantlardan tanladi:
 - **Hali qilinmagan:** Vercel'dagi eski saytni yangi manzilga yo'naltirish yoki yopish (sizning "ha"ingiz bilan);
   o'z domeningiz (9-bosqich); menejerni /xodim bilan qo'shish; bir odamga so'rov chegarasi Livops'da to'g'ri IP
   bo'yicha ishlashini mobil internetdan tekshirish.
+
+## 2026-12-16 — 0.6.1 — Eski Vercel sayti yangi manzilga yo'naltirildi
+- https://jaxabarber.vercel.app endi https://jaxabarber-v9ec.livops.app ga olib boradi (bosh sahifa ham, ichki sahifalar ham;
+  sizning "ha"ingiz bilan). Yo'naltirish **vaqtinchalik** turda: o'z domeningizga o'tganda brauzerlar eski manzilni
+  yodlab qolmaydi.
+- Kod GitHub'ning `v2-dizayn` shoxchasiga yuborildi (Vercel undan o'zi yangilandi). Testlar yashil.
