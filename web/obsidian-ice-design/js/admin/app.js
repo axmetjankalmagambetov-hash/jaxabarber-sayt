@@ -6,6 +6,7 @@
 import { h, requestJson } from '../account.js';
 import { formatPrice } from '../format.js';
 import { A, ADMIN_LANGS, adminLang } from './i18n.js';
+import { createCatalog } from './catalog.js';
 
 const LANG_KEY = 'jb-admin-lang';
 const TZ = 'Asia/Tashkent';
@@ -16,7 +17,7 @@ const NEXT = { new: 'preparing', preparing: 'ready', ready: 'delivered' };
 const FILTERS = ['open', 'new', 'preparing', 'ready', 'delivered', 'cancelled', 'all'];
 const TABS = [
   { id: 'orders', icon: 'list', roles: ['owner', 'manager'] },
-  { id: 'catalog', icon: 'grid', roles: ['owner', 'manager', 'master'] },
+  { id: 'catalog', icon: 'grid', roles: ['owner', 'manager'] },
   { id: 'masters', icon: 'user', roles: ['owner', 'master'] },
   { id: 'settings', icon: 'gear', roles: ['owner'] },
   { id: 'more', icon: 'dots', roles: ['owner', 'manager', 'master'] },
@@ -350,6 +351,7 @@ function route() {
   const allowed = tabsFor(st.me.role).map((x) => x.id);
   st.tab = allowed.includes(tab) ? tab : allowed[0];
   if (st.tab !== 'orders' || !number) closeSheet();
+  if (st.tab !== 'catalog') catalog.close();
   render();
   if (st.tab === 'orders' && number && /^JB-\d{1,9}$/i.test(number)) openSheet(number.toUpperCase());
 }
@@ -357,7 +359,7 @@ function render() {
   if (!st.me) return renderLogin();
   if (!['owner', 'manager', 'master'].includes(st.me.role)) return renderNoAccess();
   renderTabbar();
-  if (st.tab === 'orders') { renderOrders(); if (st.orders === null) loadOrders(); } else renderSoon();
+  if (st.tab === 'orders') { renderOrders(); if (st.orders === null) loadOrders(); } else if (st.tab === 'catalog') catalog.render(); else renderSoon();
 }
 function autoRefresh() {
   clearInterval(st.timer);
@@ -380,6 +382,11 @@ async function boot() {
   autoRefresh();
 }
 
+const catalog = createCatalog({ app: els.app, t, lang: () => st.lang, role: () => st.me && st.me.role, money, title, icon, toast });
 window.addEventListener('hashchange', route);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.sheet) location.hash = '#orders'; });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (st.sheet) location.hash = '#orders';
+  else if (catalog.isOpen()) catalog.close();
+});
 boot();
