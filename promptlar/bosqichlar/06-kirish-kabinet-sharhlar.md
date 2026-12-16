@@ -159,7 +159,7 @@ inside Telegram's in-app browser on his phone (login from there must work).
 - **Site look:** Obsidian Ice; no `backdrop-filter`; no CSS uppercase (`CAPS()`); qq default; 4 languages; 2026 Uzbek alphabet.
 - **One session per folder;** never edit the bot repo here — a bot problem goes to a bot-repo session.
 - **Git:** branch `bosqich/06-kirish-kabinet-sharhlar`; fast-forward locally; push only after "ha".
-- **Version:** this stage releases site version **0.7.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `0.7.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 0.7.0 — ...`), and tag the final commit `git tag -a v0.7.0 -m "..."`. A later small fix to this stage is `0.7.1`, `0.7.2`... Tags stay local; push only after the owner's "ha".
+- **Version:** this stage releases site version **0.8.0** (`MAJOR.MINOR.PATCH`; current one in `VERSION`). At the end: write `0.8.0` to `VERSION`, put it in the `HISOBOT.md` heading (`## YYYY-MM-DD — 0.8.0 — ...`), and tag the final commit `git tag -a v0.8.0 -m "..."`. A later small fix to this stage is `0.8.1`, `0.8.2`... Tags stay local; push only after the owner's "ha".
 
 ## What the owner must provide
 Variant picks (login, cabinet, reviews, sample-master buttons, hero button); `BOT_SHARED_SECRET`, `BOT_API_URL`,
@@ -167,9 +167,9 @@ Variant picks (login, cabinet, reviews, sample-master buttons, hero button); `BO
 a real-phone test of the login.
 
 ## Definition of done
-`VERSION` = `0.7.0` and tag `v0.7.0` on the final commit; Login works on phone and desktop (both ways), IDOR and token tests green, booking buttons
+`VERSION` = `0.8.0` and tag `v0.8.0` on the final commit; Login works on phone and desktop (both ways), IDOR and token tests green, booking buttons
 open the right master/service, reviews only from eligible customers, events counted without personal data, all tests green,
-phone checks passed; commit; `HISOBOT.md` `## 2026-MM-DD — 0.7.0 — 6-bosqich: kirish, kabinet, yozilish` (also record bot
+phone checks passed; commit; `HISOBOT.md` `## 2026-MM-DD — 0.8.0 — 6-bosqich: kirish, kabinet, yozilish` (also record bot
 stages 4 and 6b there in 2 lines); `CLAUDE.md` status; stages 4, 6b, 6 ✅ in the overview.
 
 ## Final message to the owner
