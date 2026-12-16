@@ -19,6 +19,7 @@ from ..services.pricing import DeliveryDisabled, ItemUnavailable
 from ..services.ratelimit import client_key, hit
 from ..services.receipts import ReceiptError, clean_receipt
 from ..services.requests import FieldErrors, parse_course_application, parse_order, request_hash
+from .auth import current_customer
 from .guard import same_origin_json
 
 router = APIRouter(prefix="/api")
@@ -54,7 +55,8 @@ def _validation(err: FieldErrors) -> JSONResponse:
 
 
 @router.post("/orders", dependencies=[Depends(same_origin_json)])
-async def post_order(request: Request, session: AsyncSession = Depends(get_session)) -> JSONResponse:
+async def post_order(request: Request, session: AsyncSession = Depends(get_session),
+                     customer: m.Customer | None = Depends(current_customer)) -> JSONResponse:
     try:
         req = parse_order(await _body(request))
     except FieldErrors as err:
@@ -75,7 +77,8 @@ async def post_order(request: Request, session: AsyncSession = Depends(get_sessi
                 req = replace(req, receipt=await asyncio.to_thread(clean_receipt, req.receipt))
             except ReceiptError as err:
                 return _validation(FieldErrors({"receipt": err.code}))
-        status, body = await svc.create_order(session, req, req_hash)
+        status, body = await svc.create_order(session, req, req_hash,
+                                              customer.id if customer is not None else None)
     except svc.IdempotencyConflict:
         return _json({"error": "idempotency_conflict"}, 409)
     except ItemUnavailable as err:

@@ -138,7 +138,8 @@ async def _reserve_stock(session: AsyncSession, cart: PricedCart) -> None:
         raise OutOfStock(failed)
 
 
-async def create_order(session: AsyncSession, req: OrderRequest, req_hash: str) -> tuple[int, dict[str, Any]]:
+async def create_order(session: AsyncSession, req: OrderRequest, req_hash: str,
+                       customer_id: Optional[int] = None) -> tuple[int, dict[str, Any]]:
     """(201, body) for a new order, (200, body) for a replay. Raises ItemUnavailable, DeliveryDisabled, OutOfStock,
     IdempotencyConflict; on any raise the transaction is rolled back (stock untouched)."""
     try:
@@ -159,7 +160,7 @@ async def create_order(session: AsyncSession, req: OrderRequest, req_hash: str) 
         token = view_token(req.idempotency_key)
         order_id, number = (await session.execute(
             insert(m.Order).values(
-                delivery_method=req.method, subtotal=cart.subtotal, discount_total=cart.discount_total,
+                customer_id=customer_id, delivery_method=req.method, subtotal=cart.subtotal, discount_total=cart.discount_total,
                 delivery_fee=cart.delivery_fee, total=cart.total, free_delivery=cart.free_delivery,
                 payment_method=req.payment, payment_status="checking" if card else "unpaid",
                 lang=req.lang, comment=req.comment, view_token_hash=token_hash(token),

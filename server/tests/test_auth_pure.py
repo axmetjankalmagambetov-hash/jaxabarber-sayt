@@ -31,3 +31,10 @@ def test_code_hash_depends_on_secret(monkeypatch):
 def test_tokens_are_long_and_random():
     a, b = auth.new_token(), auth.new_token()
     assert a != b and len(a) >= 43
+
+
+def test_mask_phone():
+    from jaxa_api.routes.me import mask_phone
+    assert mask_phone("+998901112233") == "+998 ** *** 22 33"
+    assert mask_phone("+71234567890") == "+7********90"
+    assert mask_phone(None) is None
