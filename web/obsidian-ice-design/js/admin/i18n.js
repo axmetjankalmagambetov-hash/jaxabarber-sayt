@@ -79,7 +79,7 @@ export function adminLang(lang) {
 // Catalog screen texts.
 export const CAT = {
   qq: {
-    products: 'Tovarlar', bundles: 'Toplamlar', courses: 'Kurslar', categories: 'Kategoriyalar', add: 'Qosıw',
+    masters: 'Sheberler', services: 'Xızmetler', works: 'Jumıslar', years: 'jıl', min: 'min', products: 'Tovarlar', bundles: 'Toplamlar', courses: 'Kurslar', categories: 'Kategoriyalar', add: 'Qosıw',
     find: 'Atı boyınsha izlew', stock: 'Qaldıq', out: 'Tawsıldı', left: 'Qaldı: {n}', off: 'Óshirilgen',
     sample: 'NAMUNA', newTitle: 'Jańa', save: 'Saqlaw', saved: 'Saqlandı', disable: 'Saytan alıw', enable: 'Saytqa qaytarıw',
     disableAsk: 'Saytta kórinbeydi (óshirilmeydi). Dawam etemiz be?', inUse: 'Bul kategoriyada aktiv tovarlar bar',
@@ -88,7 +88,7 @@ export const CAT = {
       categoryId: 'Kategoriya', volume: 'Kólemi (mısalı 250 ml)', description: 'Táriypi', notes: 'Qısqa belgiler',
       subtitle: 'Táriypi', discountPct: 'Shegirme, %', items: 'Toplamdaǵı tovarlar', lessonsCount: 'Sabaqlar sanı',
       duration: 'Dawamlılıǵı', level: 'Dárejesi', format: 'Formatı', certificate: 'Sertifikat beriledi',
-      active: 'Saytta kórinedi', sample: 'NAMUNA (úlgi)', slug: 'Siltemedegi atı (latın, kishi hárip)', kind: 'Túri' },
+      active: 'Saytta kórinedi', sample: 'NAMUNA (úlgi)', slug: 'Siltemedegi atı (latın, kishi hárip)', role: 'Lawazımı (mısalı Barber)', experienceYears: 'Tájiriybesi (jıl)', schedule: 'Jumıs waqtı (mısalı 10:00–20:00)', startingPrice: 'Bahası … den baslap', bio: 'Ózi haqqında', monogram: 'Bas háripleri (súwret joq bolsa)', rating: 'Reyting (0–5)', botSlug: 'Bottaǵı kodı (navbat ushın)', minutes: 'Waqtı (minut)', masterId: 'Sheber', durationMin: 'Waqtı (minut)', kind: 'Túri' },
     kinds: { product: 'Tovar', work: 'Jumıs' },
     err: { required: 'Toltırıń', range: 'Qáte mán', format: 'Qáte format', type: 'Qáte mán', not_found: 'Tabılmadı',
       count: '1–10 tovar tańlań', length: 'Júdá uzın', slug_taken: 'Bul at bánt', not_allowed: 'Ózgertiw múmkin emes',
@@ -97,7 +97,7 @@ export const CAT = {
     choose: 'Tańlań', empty: 'Ele hesh nárse joq',
   },
   uz: {
-    products: 'Tovarlar', bundles: "Töplamlar", courses: 'Kurslar', categories: 'Kategoriyalar', add: "Qöşiş",
+    masters: 'Ustalar', services: 'Xizmatlar', works: 'Işlar', years: 'yil', min: 'daq', products: 'Tovarlar', bundles: "Töplamlar", courses: 'Kurslar', categories: 'Kategoriyalar', add: "Qöşiş",
     find: "Nomi böyiça qidiriş", stock: 'Qoldiq', out: 'Tugadi', left: 'Qoldi: {n}', off: "Öçirilgan",
     sample: 'NAMUNA', newTitle: 'Yangi', save: 'Saqlaş', saved: 'Saqlandi', disable: 'Saytdan oliş', enable: 'Saytga qaytariş',
     disableAsk: "Saytda körinmaydi (öçirilmaydi). Davom etamizmi?", inUse: "Bu kategoriyada faol tovarlar bor",
@@ -106,7 +106,7 @@ export const CAT = {
       categoryId: 'Kategoriya', volume: "Hajmi (masalan 250 ml)", description: 'Tavsifi', notes: 'Qisqa belgilar',
       subtitle: 'Tavsifi', discountPct: "Çegirma, %", items: "Töplamdagi tovarlar", lessonsCount: 'Darslar soni',
       duration: 'Davomiyligi', level: 'Darajasi', format: 'Formati', certificate: 'Sertifikat beriladi',
-      active: "Saytda körinadi", sample: "NAMUNA (namuna)", slug: "Havoladagi nomi (lotin, kiçik harf)", kind: 'Turi' },
+      active: "Saytda körinadi", sample: "NAMUNA (namuna)", slug: "Havoladagi nomi (lotin, kiçik harf)", role: "Lavozimi (masalan Barber)", experienceYears: 'Tajribasi (yil)', schedule: "Iş vaqti (masalan 10:00–20:00)", startingPrice: 'Narxi … dan boşlab', bio: "Özi haqida", monogram: "Boş harflari (rasm yöq bölsa)", rating: 'Reyting (0–5)', botSlug: 'Botdagi kodi (navbat uçun)', minutes: 'Vaqti (daqiqa)', masterId: 'Usta', durationMin: 'Vaqti (daqiqa)', kind: 'Turi' },
     kinds: { product: 'Tovar', work: 'Iş' },
     err: { required: "Töldiring", range: "Notögri qiymat", format: "Notögri format", type: "Notögri qiymat", not_found: 'Topilmadi',
       count: "1–10 ta tovar tanlang", length: 'Juda uzun', slug_taken: 'Bu nom band', not_allowed: "Özgartirib bölmaydi",
@@ -115,7 +115,7 @@ export const CAT = {
     choose: 'Tanlang', empty: "Hali hech narsa yöq",
   },
   ru: {
-    products: 'Товары', bundles: 'Наборы', courses: 'Курсы', categories: 'Категории', add: 'Добавить',
+    masters: 'Мастера', services: 'Услуги', works: 'Работы', years: 'лет', min: 'мин', products: 'Товары', bundles: 'Наборы', courses: 'Курсы', categories: 'Категории', add: 'Добавить',
     find: 'Поиск по названию', stock: 'Остаток', out: 'Нет в наличии', left: 'Осталось: {n}', off: 'Скрыт',
     sample: 'NAMUNA', newTitle: 'Новый', save: 'Сохранить', saved: 'Сохранено', disable: 'Скрыть с сайта', enable: 'Вернуть на сайт',
     disableAsk: 'Не будет виден на сайте (не удаляется). Продолжить?', inUse: 'В этой категории есть активные товары',
@@ -124,7 +124,7 @@ export const CAT = {
       categoryId: 'Категория', volume: 'Объём (например 250 мл)', description: 'Описание', notes: 'Короткие пометки',
       subtitle: 'Описание', discountPct: 'Скидка, %', items: 'Товары в наборе', lessonsCount: 'Число уроков',
       duration: 'Длительность', level: 'Уровень', format: 'Формат', certificate: 'Выдаётся сертификат',
-      active: 'Виден на сайте', sample: 'NAMUNA (образец)', slug: 'Имя в ссылке (латиница, строчные)', kind: 'Тип' },
+      active: 'Виден на сайте', sample: 'NAMUNA (образец)', slug: 'Имя в ссылке (латиница, строчные)', role: 'Должность (например Барбер)', experienceYears: 'Опыт (лет)', schedule: 'Часы работы (например 10:00–20:00)', startingPrice: 'Цена от', bio: 'О себе', monogram: 'Инициалы (если нет фото)', rating: 'Рейтинг (0–5)', botSlug: 'Код в боте (для записи)', minutes: 'Длительность (мин)', masterId: 'Мастер', durationMin: 'Длительность (мин)', kind: 'Тип' },
     kinds: { product: 'Товар', work: 'Работа' },
     err: { required: 'Заполните', range: 'Неверное значение', format: 'Неверный формат', type: 'Неверное значение',
       not_found: 'Не найдено', count: 'Выберите 1–10 товаров', length: 'Слишком длинно', slug_taken: 'Имя занято',

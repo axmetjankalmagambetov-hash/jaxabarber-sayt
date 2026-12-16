@@ -60,7 +60,8 @@ MATRIX = [
     ("PATCH", "/api/admin/works/{work_other}", {"durationMin": 30}, {O}),
     ("GET", "/api/admin/products", None, {O, MG}),
     ("PATCH", "/api/admin/products/{p}", {"stockCount": 9}, {O, MG}),
-    ("GET", "/api/admin/categories", None, {O, MG}),
+    ("GET", "/api/admin/categories", None, {O, MG, MO, "master_other"}),  # masters pick a work category
+    ("POST", "/api/admin/categories", {"kind": "work", "slug": "yangi-kat"}, {O, MG}),
     ("GET", "/api/admin/bundles", None, {O, MG}),
     ("GET", "/api/admin/bundles/{b}/price", None, {O, MG}),
     ("GET", "/api/admin/courses", None, {O, MG}),

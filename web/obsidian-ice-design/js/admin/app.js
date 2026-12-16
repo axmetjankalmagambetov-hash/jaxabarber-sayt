@@ -352,6 +352,7 @@ function route() {
   st.tab = allowed.includes(tab) ? tab : allowed[0];
   if (st.tab !== 'orders' || !number) closeSheet();
   if (st.tab !== 'catalog') catalog.close();
+  if (st.tab !== 'masters') people.close();
   render();
   if (st.tab === 'orders' && number && /^JB-\d{1,9}$/i.test(number)) openSheet(number.toUpperCase());
 }
@@ -359,7 +360,7 @@ function render() {
   if (!st.me) return renderLogin();
   if (!['owner', 'manager', 'master'].includes(st.me.role)) return renderNoAccess();
   renderTabbar();
-  if (st.tab === 'orders') { renderOrders(); if (st.orders === null) loadOrders(); } else if (st.tab === 'catalog') catalog.render(); else renderSoon();
+  if (st.tab === 'orders') { renderOrders(); if (st.orders === null) loadOrders(); } else if (st.tab === 'catalog') catalog.render(); else if (st.tab === 'masters') people.render(); else renderSoon();
 }
 function autoRefresh() {
   clearInterval(st.timer);
@@ -382,11 +383,14 @@ async function boot() {
   autoRefresh();
 }
 
-const catalog = createCatalog({ app: els.app, t, lang: () => st.lang, role: () => st.me && st.me.role, money, title, icon, toast });
+const catDeps = { app: els.app, t, lang: () => st.lang, role: () => st.me && st.me.role, money, title, icon, toast };
+const catalog = createCatalog(catDeps, { kinds: ['products', 'bundles', 'courses', 'categories'], titleKey: 'catalog' });
+const people = createCatalog(catDeps, { kinds: ['masters', 'services', 'works'], titleKey: 'masters' });
 window.addEventListener('hashchange', route);
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (st.sheet) location.hash = '#orders';
   else if (catalog.isOpen()) catalog.close();
+  else if (people.isOpen()) people.close();
 });
 boot();

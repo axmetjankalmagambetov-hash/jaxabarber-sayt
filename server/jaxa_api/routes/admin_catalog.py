@@ -107,6 +107,7 @@ class Kind:
     scope_col: Optional[str] = None  # column compared with the master's own id
     master_can_create: bool = False
     extra: tuple[str, ...] = field(default_factory=tuple)  # handled by the kind's own code (bundle items)
+    read_roles: tuple[str, ...] = ()  # extra roles that may only list the rows (masters pick a work category)
 
 
 KINDS: dict[str, Kind] = {k.name: k for k in (
@@ -177,7 +178,7 @@ KINDS: dict[str, Kind] = {k.name: k for k in (
         F("name", "name", _i(40)),
         F("tint", "tint", clean_tint),
         SORT, ACTIVE,
-    ), (OWNER, MANAGER)),
+    ), (OWNER, MANAGER), read_roles=(MASTER,)),
     Kind("bundles", m.Bundle, (
         SLUG,
         SAMPLE,
@@ -327,11 +328,12 @@ def _api_values(kind: Kind, values: dict[str, Any]) -> dict[str, Any]:
 
 def _register(kind: Kind) -> None:
     roles = require_role(*kind.roles)
+    read = require_role(*kind.roles, *kind.read_roles) if kind.read_roles else roles
     entity = kind.name
 
     @router.get(f"/{entity}", name=f"admin_{entity}_list")
     async def list_rows(session: AsyncSession = Depends(get_session),
-                        ctx: StaffContext = Depends(roles)) -> JSONResponse:
+                        ctx: StaffContext = Depends(read)) -> JSONResponse:
         stmt = _scoped(kind, ctx, select(kind.model)).order_by(kind.model.sort, kind.model.id)
         rows = (await session.execute(stmt)).scalars().all()
         return admin_json({"items": [await _full(session, kind, r) for r in rows]})

@@ -6,7 +6,6 @@
 import { h, requestJson } from '../account.js';
 import { CAT } from './i18n.js';
 
-const KINDS = ['products', 'bundles', 'courses', 'categories'];
 const LOW_STOCK = 3;
 const OTHER = ['ru', 'en'];
 
@@ -21,8 +20,16 @@ const SPEC = {
     ['level', 'i18n'], ['format', 'i18n'], ['description', 'long'], ['certificate', 'bool'], ['active', 'bool'],
     ['sample', 'bool', false, 'owner'], ['slug', 'slug', true]],
   categories: [['kind', 'kind', true], ['name', 'i18n'], ['active', 'bool'], ['slug', 'slug', true]],
+  masters: [['name', 'text', true], ['role', 'i18n'], ['experienceYears', 'int'], ['schedule', 'text'], ['startingPrice', 'money'],
+    ['bio', 'long'], ['monogram', 'text'], ['rating', 'decimal', false, 'owner'], ['botSlug', 'text', false, 'owner'],
+    ['active', 'bool', false, 'staff'], ['sample', 'bool', false, 'owner'], ['slug', 'slug', true]],
+  services: [['masterId', 'master', true, 'staff'], ['name', 'i18n', true], ['price', 'money', true], ['minutes', 'int', true],
+    ['active', 'bool']],
+  works: [['title', 'i18n', true], ['masterId', 'master', false, 'staff'], ['categoryId', 'category', true], ['durationMin', 'int'],
+    ['description', 'long'], ['active', 'bool'], ['sample', 'bool', false, 'owner'], ['slug', 'slug', true]],
 };
-const NAME_KEY = { products: 'name', bundles: 'title', courses: 'title', categories: 'name' };
+const CAT_KIND = { products: 'product', works: 'work' };
+const NAME_KEY = { products: 'name', bundles: 'title', courses: 'title', categories: 'name', masters: 'name', services: 'name', works: 'title' };
 
 const api = {
   list: (kind) => requestJson('GET', `/api/admin/${kind}`),
@@ -37,9 +44,11 @@ function slugify(text) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 }
 
-/** deps: { app, t (admin texts), lang(), role(), money(n), title(i18n), icon(name), toast(msg, bad) } */
-export function createCatalog(deps) {
-  const st = { kind: 'products', rows: {}, q: '', editing: null };
+/** deps: { app, t (admin texts), lang(), role(), money(n), title(i18n), icon(name), toast(msg, bad) }
+ *  opts: { kinds: [...], titleKey: 'catalog' | 'masters' } */
+export function createCatalog(deps, opts) {
+  const KINDS = opts.kinds;
+  const st = { kind: KINDS[0], rows: {}, q: '', editing: null };
   const c = () => CAT[deps.lang()];
 
   async function load(kind, force = false) {
@@ -54,11 +63,21 @@ export function createCatalog(deps) {
     const need = [st.kind];
     if (st.kind === 'products' || st.kind === 'categories') need.push('categories', 'products');
     if (st.kind === 'bundles') need.push('products');
+    if (st.kind === 'services' || st.kind === 'works') need.push('masters');
+    if (st.kind === 'works') need.push('categories');
     await Promise.all([...new Set(need)].map((k) => load(k)));
     paint();
   }
 
-  function rowName(kind, row) { return deps.title(row[NAME_KEY[kind]]) || row.slug; }
+  function rowName(kind, row) {
+    const v = row[NAME_KEY[kind]];
+    return (typeof v === 'string' ? v : deps.title(v)) || row.slug || `#${row.id}`;
+  }
+  function masterName(id) {
+    const ms = (st.rows.masters || []).find((x) => x.id === id);
+    return ms ? ms.name : '';
+  }
+  const isMaster = () => deps.role() === 'master';
   function catName(id) {
     const cat = (st.rows.categories || []).find((x) => x.id === id);
     return cat ? deps.title(cat.name) || cat.slug : '';
@@ -66,8 +85,9 @@ export function createCatalog(deps) {
 
   function paint() {
     const x = c();
-    const head = h('div', { class: 'head' }, h('h1', { class: 'title', text: deps.t().catalog }),
-      h('button', { type: 'button', class: 'btn btn-ice add', onclick: () => openForm(null) }, '+ ', x.add));
+    const canAdd = !(isMaster() && st.kind === 'masters');
+    const head = h('div', { class: 'head' }, h('h1', { class: 'title', text: deps.t()[opts.titleKey] }),
+      canAdd ? h('button', { type: 'button', class: 'btn btn-ice add', onclick: () => openForm(null) }, '+ ', x.add) : null);
     const chips = h('div', { class: 'chips', role: 'group' }, KINDS.map((k) => h('button', {
       type: 'button', class: `chip${st.kind === k ? ' on' : ''}`, 'aria-pressed': String(st.kind === k),
       onclick: () => { st.kind = k; st.q = ''; render(); } }, x[k], st.rows[k] ? h('b', { text: String(st.rows[k].length) }) : null)));
@@ -107,6 +127,9 @@ export function createCatalog(deps) {
     if (st.kind === 'bundles') { sub = `${(r.items || []).length} × · −${r.discountPct}%`; right = deps.money(r.price); }
     if (st.kind === 'courses') { sub = r.lessonsCount ? `${r.lessonsCount} ✕` : ''; right = deps.money(r.price); }
     if (st.kind === 'categories') { sub = x.kinds[r.kind] || r.kind; }
+    if (st.kind === 'masters') { sub = [deps.title(r.role), r.experienceYears ? `${r.experienceYears} ${x.years}` : ''].filter(Boolean).join(' · '); }
+    if (st.kind === 'services') { sub = [masterName(r.masterId), r.minutes ? `${r.minutes} ${x.min}` : ''].filter(Boolean).join(' · '); right = deps.money(r.price); }
+    if (st.kind === 'works') { sub = [masterName(r.masterId), catName(r.categoryId)].filter(Boolean).join(' · '); }
     if (st.kind === 'products') sub = [sub, `${x.stock}: ${r.stockCount}`].filter(Boolean).join(' · ');
     if (st.kind === 'courses') sub = r.lessonsCount ? `${x.f.lessonsCount}: ${r.lessonsCount}` : '';
     return h('div', { class: `row${r.active ? '' : ' st-cancelled'}` },
@@ -130,6 +153,7 @@ export function createCatalog(deps) {
     const isOwner = deps.role() === 'owner';
     const creating = !row;
     const value = creating ? { active: true, discountPct: 0, stockCount: 0, items: [] } : structuredClone(row);
+    if (creating && (kind === 'services' || kind === 'works') && (st.rows.masters || []).length === 1) value.masterId = st.rows.masters[0].id;
     st.editing = { kind, row };
     const errs = {};
     const fieldEls = [];
@@ -159,6 +183,7 @@ export function createCatalog(deps) {
 
     for (const [key, type, required, who] of SPEC[kind]) {
       if (who === 'owner' && !isOwner) continue;
+      if (who === 'staff' && isMaster()) continue;
       if ((type === 'slug' || type === 'kind') && !creating) continue;
       const label = `${x.f[key]}${required ? ' *' : ''}`;
       if (type === 'i18n' || type === 'long') { fieldEls.push(i18nField(key, type === 'long', required)); continue; }
@@ -171,11 +196,13 @@ export function createCatalog(deps) {
         fieldEls.push(h('label', { class: 'toggle' }, box, h('span', { text: x.f[key] }), err));
         continue;
       }
-      if (type === 'category' || type === 'kind') {
+      if (type === 'category' || type === 'kind' || type === 'master') {
         const sel = h('select', {});
         sel.append(h('option', { value: '', text: x.choose }));
         const opts = type === 'kind' ? ['product', 'work'].map((k) => [k, x.kinds[k]])
-          : (st.rows.categories || []).filter((cat) => cat.kind === 'product').map((cat) => [String(cat.id), deps.title(cat.name) || cat.slug]);
+          : type === 'master' ? (st.rows.masters || []).map((ms) => [String(ms.id), ms.name])
+            : (st.rows.categories || []).filter((cat) => cat.kind === CAT_KIND[kind] && (cat.active || cat.id === value[key]))
+              .map((cat) => [String(cat.id), deps.title(cat.name) || cat.slug]);
         for (const [v, text] of opts) sel.append(h('option', { value: v, text }));
         sel.value = value[key] == null ? '' : String(value[key]);
         sel.addEventListener('change', () => { value[key] = type === 'kind' ? sel.value : Number(sel.value) || null; });
@@ -183,7 +210,7 @@ export function createCatalog(deps) {
         continue;
       }
       if (type === 'items') { fieldEls.push(wrap(key, label, itemsEditor(value))); continue; }
-      const input = h('input', { inputmode: type === 'text' || type === 'slug' ? null : 'numeric', autocomplete: 'off' });
+      const input = h('input', { inputmode: type === 'decimal' ? 'decimal' : type === 'text' || type === 'slug' ? null : 'numeric', autocomplete: 'off' });
       input.value = value[key] == null ? '' : String(value[key]);
       if (type === 'slug') { slugEl = input; input.addEventListener('input', () => { slugTouched = true; }); }
       input.addEventListener('input', () => {
