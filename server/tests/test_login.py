@@ -58,6 +58,7 @@ async def test_confirm_then_status_creates_session(client, session):
 async def test_status_from_other_browser_does_not_log_in(client, session):
     token, _, _ = await start(client)
     await auth.confirm_login(session, token, await new_customer(session))
+    client.cookies.clear()  # another browser: not the cookie jar that asked for the link
     for cookies in ({}, {"jb_login": "someone-else"}):
         r = await client.get("/api/auth/login/status", cookies=cookies)
         assert r.json()["state"] != "confirmed" and "jb_session" not in r.cookies
@@ -76,6 +77,7 @@ async def test_token_single_use(client, session):
 async def test_expired_token(client, session):
     token, browser, _ = await start(client)
     await session.execute(update(m.LoginRequest).values(expires_at=datetime.now(timezone.utc) - timedelta(seconds=1)))
+    await session.commit()  # confirm_login rolls back on failure: keep the change
     assert not await auth.confirm_login(session, token, await new_customer(session))
     assert (await client.get("/api/auth/login/status", cookies={"jb_login": browser})).json()["state"] == "expired"
 
