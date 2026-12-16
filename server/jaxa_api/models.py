@@ -464,6 +464,10 @@ class Review(Base):
         ),
         CheckConstraint("rating between 1 and 5", name="rating"),
         CheckConstraint("char_length(text) <= 1000", name="text_length"),
+        Index("uq_reviews_customer_product", "customer_id", "product_id", unique=True,
+              postgresql_where=sql_text("target_kind = 'product'")),
+        Index("uq_reviews_customer_master", "customer_id", "master_id", unique=True,
+              postgresql_where=sql_text("target_kind = 'master'")),
     )
     id: Mapped[int] = pk()
     customer_id: Mapped[int] = fk("customers.id", ondelete="CASCADE")
@@ -607,3 +611,43 @@ class PaymentReceipt(Base):
     tg_file_id: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[datetime] = created()
     sent_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+
+# --------------------------------------------------------------------------- login (stage 6A)
+
+class LoginRequest(Base):
+    """A "Telegram arqalı kiriw" link: only the sha256 of its token; bound to the asking browser (browser_hash)."""
+    __tablename__ = "login_requests"
+    __table_args__ = (CheckConstraint("status in ('pending','confirmed','used','expired')", name="status"),)
+    id: Mapped[int] = pk()
+    token_hash: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
+    browser_hash: Mapped[str] = mapped_column(Text, nullable=False, index=True)
+    tg_id: Mapped[Optional[int]] = mapped_column(BigInteger, index=True)  # set while the bot waits for the contact
+    status: Mapped[str] = mapped_column(Text, server_default=sql_text("'pending'"), nullable=False)
+    customer_id: Mapped[Optional[int]] = fk("customers.id", nullable=True, ondelete="CASCADE", index=False)
+    created_at: Mapped[datetime] = created()
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+
+
+class LoginCode(Base):
+    """A 6-digit code from /kod: only HMAC(SESSION_SECRET, code) stored; 5 minutes; single use."""
+    __tablename__ = "login_codes"
+    id: Mapped[int] = pk()
+    customer_id: Mapped[int] = fk("customers.id", ondelete="CASCADE")
+    code_hash: Mapped[str] = mapped_column(Text, nullable=False, index=True)
+    tries: Mapped[int] = mapped_column(Integer, server_default=sql_text("0"), nullable=False)
+    created_at: Mapped[datetime] = created()
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+
+class Session(Base):
+    """A logged-in browser: only the sha256 of the cookie token; 30 days, sliding; logout revokes."""
+    __tablename__ = "sessions"
+    id: Mapped[int] = pk()
+    token_hash: Mapped[str] = mapped_column(Text, unique=True, nullable=False)
+    customer_id: Mapped[int] = fk("customers.id", ondelete="CASCADE")
+    created_at: Mapped[datetime] = created()
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_seen_at: Mapped[datetime] = created()
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))

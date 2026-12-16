@@ -102,3 +102,15 @@ async def test_0006_card_transfer(session):
     uniques = {r[0] for r in await session.execute(text(
         "select conname from pg_constraint where conrelid = 'payment_receipts'::regclass and contype = 'u'"))}
     assert "uq_payment_receipts_order_id" in uniques
+
+
+async def test_0007_auth(session):
+    assert await _columns(session, "login_requests") == {
+        "id", "token_hash", "browser_hash", "tg_id", "status", "customer_id", "created_at", "expires_at"}
+    assert await _columns(session, "login_codes") == {
+        "id", "customer_id", "code_hash", "tries", "created_at", "expires_at", "used_at"}
+    assert await _columns(session, "sessions") == {
+        "id", "token_hash", "customer_id", "created_at", "expires_at", "last_seen_at", "revoked_at"}
+    indexes = {r[0] for r in await session.execute(text(
+        "select indexname from pg_indexes where tablename = 'reviews'"))}
+    assert {"uq_reviews_customer_product", "uq_reviews_customer_master"} <= indexes
