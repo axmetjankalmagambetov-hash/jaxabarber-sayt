@@ -2,7 +2,7 @@
  * Product modal media (stage 7 A3): the 360° spin made in the admin, and extra photos.
  * A product with neither keeps the old three.js viewer (product-3d.js) until the owner decides about it.
  * Spin: 36 WebP frames (600 px on phones, 1000 px on big screens), drag/swipe with inertia, arrow keys, a short
- * auto-turn hint unless prefers-reduced-motion. Variants for the owner's pick: ?mv=a (tabs) | ?mv=b (thumbnail strip).
+ * auto-turn hint unless prefers-reduced-motion. Two buttons '360°' | 'Photos (n)' under it (owner's pick: variant A).
  */
 
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -112,32 +112,21 @@ export function productMediaView(stage, p, label, texts, resolve) {
   const photos = [p.image, ...(p.gallery || [])].filter(Boolean).map(resolve);
   const hasSpin = Boolean(p.spin && p.spin.base);
   if (!hasSpin && !(p.gallery && p.gallery.length)) return null;
-  const variant = new URLSearchParams(location.search).get('mv') === 'b' ? 'b' : 'a';
   const view = el('div', { class: 'pmv-view' });
   let current = null;
   const open = (what) => {
     if (current) current.destroy();
-    current = what === 'spin' ? spinViewer(view, p.spin, label, texts.hint) : photoRow(view, what === 'photos' ? photos : [what], label);
+    current = what === 'spin' ? spinViewer(view, p.spin, label, texts.hint) : photoRow(view, photos, label);
   };
   let controls = null;
-  if (variant === 'a') {
-    if (hasSpin && photos.length) {
-      const tabs = [['spin', texts.spin], ['photos', `${texts.photos} (${photos.length})`]].map(([k, t], i) => el('button', {
-        type: 'button', class: `pmv-tab${i ? '' : ' is-active'}`, 'aria-pressed': String(!i), text: t,
-        onclick: (e) => { controls.querySelectorAll('.pmv-tab').forEach((b) => { b.classList.toggle('is-active', b === e.currentTarget); b.setAttribute('aria-pressed', String(b === e.currentTarget)); }); open(k); },
-      }));
-      controls = el('div', { class: 'pmv-tabs', role: 'group' }, ...tabs);
-    }
-    open(hasSpin ? 'spin' : 'photos');
-  } else {
-    const items = [...(hasSpin ? [['spin', `${p.spin.base}/600/00.webp`]] : []), ...photos.map((u) => [u, u])];
-    controls = el('div', { class: 'pmv-thumbs', role: 'group' }, ...items.map(([k, src], i) => el('button', {
-      type: 'button', class: `pmv-thumb${i ? '' : ' is-active'}`, 'aria-pressed': String(!i),
-      'aria-label': k === 'spin' ? texts.spin : `${texts.photos} ${hasSpin ? i : i + 1}`,
-      onclick: (e) => { controls.querySelectorAll('.pmv-thumb').forEach((b) => { b.classList.toggle('is-active', b === e.currentTarget); b.setAttribute('aria-pressed', String(b === e.currentTarget)); }); open(k); },
-    }, el('img', { src, alt: '', loading: 'lazy' }), k === 'spin' ? el('span', { text: '360°' }) : null)));
-    open(hasSpin ? 'spin' : photos[0]);
+  if (hasSpin && photos.length) {
+    const tabs = [['spin', texts.spin], ['photos', `${texts.photos} (${photos.length})`]].map(([k, t], i) => el('button', {
+      type: 'button', class: `pmv-tab${i ? '' : ' is-active'}`, 'aria-pressed': String(!i), text: t,
+      onclick: (e) => { controls.querySelectorAll('.pmv-tab').forEach((b) => { b.classList.toggle('is-active', b === e.currentTarget); b.setAttribute('aria-pressed', String(b === e.currentTarget)); }); open(k); },
+    }));
+    controls = el('div', { class: 'pmv-tabs', role: 'group' }, ...tabs);
   }
-  stage.replaceChildren(el('div', { class: `pmv pmv-${variant}` }, view, controls));
+  open(hasSpin ? 'spin' : 'photos');
+  stage.replaceChildren(el('div', { class: 'pmv' }, view, controls));
   return { destroy() { if (current) current.destroy(); } };
 }
