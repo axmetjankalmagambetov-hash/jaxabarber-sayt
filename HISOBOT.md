@@ -773,3 +773,12 @@ Egasi telefonda topdi va variantlardan tanladi:
 - **Hali yo'q:** admin'da kursga arizalar va sharhlar ekrani; "Kóbirek" bo'limida hozircha faqat til va chiqish.
 - **Ishga tushdi (2026-12-17):** Livops'da (sizning "ha"ingiz bilan), baza 0011 da. Qoldi: telefonda admin'ga kirish,
   bitta tovarga rasm va 360° qo'yib ko'rish.
+
+## 2026-12-17 — 0.9.1 — kategoriya nomlari va bitta tilda yozish
+
+- **Admin, Kategoriyalar:** ro'yxatda texnik so'z o'rniga haqiqiy nom (Skin Fade, Shampun, Klassik...). `all`
+  ("Hámmesi" tugmasi) ro'yxatdan va tovar formasidagi tanlovdan yashirildi.
+- **Admin'da yozilgan kategoriya nomi** endi saytda chiqadi.
+- **Bitta tilda yozish:** admin'da faqat qq (yoki uz) yozilsa, sayt boshqa tillarda ham shu matnni ko'rsatadi, bo'sh
+  joy chiqmaydi. Avtomatik tarjima yo'q (AI kerak bo'ladi, keyin qaror qilinadi).
+- **Testlar:** 277 server + 82 sayt, yashil. Bazaga o'zgarish yo'q.
