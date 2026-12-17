@@ -24,6 +24,7 @@ import {
 import { initMacroClipper } from './macro-clipper.js';
 import { api as accountApi, createAccount, sendEvent } from './account.js';
 import { createReviews } from './reviews.js';
+import { productMediaView } from './product-media-view.js';
 // three.js (~670 KB) is loaded lazily: the hero chair after the page has loaded and gone idle, the product
 // viewer on the first product modal. The first screen on a phone no longer waits for it.
 
@@ -142,6 +143,7 @@ let clipperController = null;
 let chair3dController = null;
 let product3dViewer = null;
 let product3dLoading = null; // Promise of the product-3d.js module while it loads
+let productMedia = null; // stage 7: spin / photo view of the open product (null = the 3D viewer shows it)
 
 function loadProduct3DViewer() {
   if (!product3dLoading) {
@@ -1485,7 +1487,7 @@ function openProductModal(productId) {
   renderProductModal(); // shows the product photo until the 3D viewer is ready
   if (reviews) reviews.open(productId);
 
-  if (!product3dViewer) {
+  if (!product3dViewer && !productHasMedia(PRODUCTS.find((x) => x.id === productId))) {
     loadProduct3DViewer().then((mod) => {
       if (!mod || product3dViewer || !state.productModalId) return;
       product3dViewer = mod.createProduct3DViewer(els.modalStage);
@@ -1496,8 +1498,13 @@ function openProductModal(productId) {
   }
 }
 
+function productHasMedia(p) {
+  return Boolean(p && ((p.spin && p.spin.base) || (p.gallery && p.gallery.length)));
+}
+
 function closeProductModal() {
   if (product3dViewer) product3dViewer.hide();
+  if (productMedia) { productMedia.destroy(); productMedia = null; }
   state.productModalId = null;
   els.productModalBackdrop.hidden = true;
   els.productModal.hidden = true;
@@ -1520,7 +1527,16 @@ function renderProductModal() {
   els.productModalBadge.hidden = !p.sample;
   els.modalStockPill.textContent = `• ${p.inStock ? s.meta.inStock : s.meta.outOfStock}`;
 
-  if (product3dViewer) {
+  if (productMedia) { productMedia.destroy(); productMedia = null; }
+  const hasMedia = productHasMedia(p);
+  els.productModal.querySelector('.modal-view-tabs').hidden = hasMedia;
+  els.modalTiltHint.hidden = hasMedia;
+  els.modalStage.classList.toggle('has-media', hasMedia);
+  if (hasMedia) {
+    if (product3dViewer) product3dViewer.hide();
+    productMedia = productMediaView(els.modalStage, p, p.name[state.lang],
+      { spin: s.shop.mediaSpin, photos: s.shop.mediaPhotos, hint: s.shop.spinHint }, u);
+  } else if (product3dViewer) {
     product3dViewer.showProduct(p, state.lang);
   } else {
     els.modalStage.innerHTML = `<img src="${escapeHtml(u(p.image))}" alt="${escapeHtml(p.name[state.lang])}" style="width:100%;height:100%;object-fit:contain;padding:16px" />`;
