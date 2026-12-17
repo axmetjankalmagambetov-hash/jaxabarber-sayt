@@ -2,7 +2,7 @@
  * Photo field for the admin forms (stage 7 A3). The phone's picture is shrunk in the browser first (longest side
  * 2400 px, JPEG 0.9: keeps the upload under the server's 4 MB), then sent as the raw body to POST /api/admin/media.
  * The server re-encodes it (no EXIF) and answers {key, url480, url1600}; the form stores url1600.
- * Variants for the owner's pick: ?v=a (big preview) | ?v=b (small thumbnail beside the buttons).
+ * Layout = the owner's variant B: a small square preview with the buttons beside it.
  */
 import { h } from '../account.js';
 
@@ -45,11 +45,10 @@ function shown(url) {
 /** opts: { url, texts (CAT[lang].photo), onChange(url|null), toast(msg, bad) } -> element */
 export function photoField(opts) {
   const x = opts.texts;
-  const variant = new URLSearchParams(location.search).get('v') === 'b' ? 'b' : 'a';
   let url = opts.url || null;
   let busy = false;
   const file = h('input', { type: 'file', accept: TYPES.join(','), class: 'sr-only', tabindex: '-1', 'aria-hidden': 'true' });
-  const box = h('div', { class: `photo photo-${variant}` });
+  const box = h('div', { class: 'photo' });
 
   function paint() {
     const img = url ? h('img', { src: shown(url), alt: '', loading: 'lazy', decoding: 'async' })

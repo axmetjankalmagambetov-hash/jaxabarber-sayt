@@ -226,9 +226,7 @@ div.set-block .set-title { margin-bottom: 6px; }
 .photo-busy { position: absolute; inset: auto 0 0; padding: 8px; text-align: center; font-size: 13.5px; color: var(--ice-text);
   background: rgba(8, 11, 16, .8); }
 .photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-/* A: big preview on top, buttons under it */
-.photo-a .photo-frame { aspect-ratio: 4 / 3; width: 100%; margin-bottom: 10px; }
-/* B: small square beside the buttons */
-.photo-b { display: flex; align-items: center; gap: 14px; }
-.photo-b .photo-frame { width: 96px; height: 96px; flex: none; }
-.photo-b .photo-actions { flex-direction: column; align-items: stretch; flex: 1; }
+/* owner's variant B: small square beside the buttons */
+.photo { display: flex; align-items: center; gap: 14px; }
+.photo .photo-frame { width: 96px; height: 96px; flex: none; }
+.photo .photo-actions { flex-direction: column; align-items: stretch; flex: 1; }
