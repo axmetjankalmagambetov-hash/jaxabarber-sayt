@@ -146,4 +146,8 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   Media bucket (owner's "ha", 2026-12-17): Livops `jaxabarber-files` (id `6eeb8e1d-57d0-416f-ab39-07f612e9fe39`), FREE
   tier 1 GB, public (assets), no expiry; Livops wrote `S3_*` / `AWS_*` vars into the jaxabarber project itself.
   Paid tiers (so'm/month): 5 GB 15 000, 25 GB 49 000, 100 GB 149 000; after a paid tier, free cannot be chosen again.
+  A3 done locally: `POST /api/admin/media` (raw image body, not multipart), photo field (his B), product gallery <= 4 +
+  360 spin (`routes/admin_product_media.py`, 2 x 36 WebP under `spin/<uuid>/{1000,600}/NN.webp`); admin makes the spin
+  from a phone video in the browser and finds one turn itself (`findTurn`, sliders to correct). Site modal = his variant
+  A (tabs 360° | photos, `js/product-media-view.js`); products without spin/gallery keep `product-3d.js`. Not pushed.
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.

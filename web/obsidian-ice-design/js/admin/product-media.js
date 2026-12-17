@@ -35,6 +35,47 @@ function seek(video, t) {
   });
 }
 
+/**
+ * Find one full turn: sample the video (about 8 per second, small grey centre squares), compare each sample with the
+ * first one and take the best match after the first quarter of the video. Returns the end time in seconds, or null
+ * when no sample looks like the start again (then the admin marks it with the sliders).
+ */
+async function findTurn(video, onStep) {
+  const D = video.duration;
+  if (!Number.isFinite(D) || D < 1) return null;
+  const n = Math.min(160, Math.max(24, Math.round(D * 8)));
+  const S = 32;
+  const c = document.createElement('canvas'); c.width = S; c.height = S;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  const grab = () => {
+    const s = Math.min(video.videoWidth, video.videoHeight);
+    ctx.drawImage(video, (video.videoWidth - s) / 2, (video.videoHeight - s) / 2, s, s, 0, 0, S, S);
+    const d = ctx.getImageData(0, 0, S, S).data;
+    const g = new Float32Array(S * S);
+    for (let i = 0; i < g.length; i += 1) g[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
+    return g;
+  };
+  const diff = (a, b) => { let t = 0; for (let i = 0; i < a.length; i += 1) t += Math.abs(a[i] - b[i]); return t / a.length; };
+  await seek(video, 0);
+  const first = grab();
+  const ds = [];
+  for (let i = 1; i <= n; i += 1) {
+    const t = (D * i) / n;
+    await seek(video, t);
+    ds.push({ t, d: diff(first, grab()) });
+    if (onStep) onStep(i, n);
+  }
+  const top = Math.max(...ds.map((x) => x.d));
+  if (!(top > 2)) return null; // nothing moves in the video
+  const late = ds.filter((x) => x.t >= D * 0.25);
+  const best = late.reduce((a, b) => (b.d < a.d ? b : a), late[0]);
+  // the start must really come back: much closer than the most different moment
+  if (!best || best.d > top * 0.35) return null;
+  // the first good match is one turn (a video of two turns has two dips)
+  const firstDip = late.find((x) => x.d <= best.d + top * 0.08);
+  return firstDip ? firstDip.t : best.t;
+}
+
 /** opts: { pid, texts (CAT[lang].media), photoTexts (CAT[lang].photo), toast(msg, bad), icon(name) } -> element */
 export function productMedia(opts) {
   const x = opts.texts;
@@ -126,6 +167,22 @@ export function productMedia(opts) {
     from.addEventListener('input', () => { labels(); seek(video, sec(from.value)); });
     to.addEventListener('input', () => { labels(); seek(video, sec(to.value)); });
     video.addEventListener('loadedmetadata', labels);
+    video.addEventListener('loadeddata', async () => {
+      cutBtn.disabled = true; from.disabled = true; to.disabled = true;
+      let end = null;
+      try {
+        end = await findTurn(video, (i, n) => { status.textContent = x.finding.replace('{p}', String(Math.round((i / n) * 100))); });
+      } catch { end = null; }
+      if (end) {
+        to.value = String(Math.round((end / video.duration) * 1000));
+        status.textContent = x.found.replace('{s}', end.toFixed(1));
+      } else {
+        status.textContent = x.notFound;
+      }
+      labels();
+      await seek(video, 0);
+      cutBtn.disabled = false; from.disabled = false; to.disabled = false;
+    }, { once: true });
     video.addEventListener('error', () => { status.textContent = x.err.video; cutBtn.disabled = true; });
 
     async function cut() {
