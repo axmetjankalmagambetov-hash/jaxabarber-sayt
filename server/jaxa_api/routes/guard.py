@@ -29,3 +29,15 @@ async def same_origin_json(request: Request) -> None:
         raise HTTPException(status_code=415)
     if not origin_allowed(request.headers.get("origin", ""), get_settings()):
         raise HTTPException(status_code=403)
+
+
+IMAGE_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
+
+
+async def same_origin_image(request: Request) -> None:
+    """Admin photo uploads (stage 7): the raw picture is the body (no multipart parser), Origin = SITE_URL."""
+    content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    if content_type not in IMAGE_TYPES:
+        raise HTTPException(status_code=415)
+    if not origin_allowed(request.headers.get("origin", ""), get_settings()):
+        raise HTTPException(status_code=403)

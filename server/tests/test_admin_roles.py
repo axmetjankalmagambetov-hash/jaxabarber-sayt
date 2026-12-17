@@ -36,11 +36,12 @@ def test_every_admin_route_has_require_role():
 
 def test_admin_writes_need_json_and_origin():
     """Every non-GET admin route declares same_origin_json (CSRF)."""
-    from jaxa_api.routes.guard import same_origin_json
+    from jaxa_api.routes.guard import same_origin_image, same_origin_json
     app = create_app(get_settings())
     for r in _api_routes(app):
         if r.path.startswith("/api/admin") and r.methods - {"GET", "HEAD"}:
-            assert any(d.call is same_origin_json for d in r.dependant.dependencies), r.path
+            guards = {same_origin_image} if r.path == "/api/admin/media" else {same_origin_json}
+            assert any(d.call in guards for d in r.dependant.dependencies), r.path
 
 
 ROLES = ("anon", "customer", "master_own", "master_other", "manager", "owner")

@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Optional
 
-from pydantic import ValidationError
+from pydantic import AliasChoices, Field, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -18,17 +18,21 @@ class ConfigError(RuntimeError):
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", env_file_encoding="utf-8", extra="ignore",
+                                      populate_by_name=True)
 
     app_env: Literal["local", "test", "production"]
     database_url: str
     database_url_direct: str = ""  # migrations and scripts; empty = same as DATABASE_URL
-    s3_endpoint_url: str = ""
+    # media bucket (stage 7). Livops writes S3_ENDPOINT / S3_ACCESS_KEY / S3_SECRET_KEY / S3_PUBLIC_URL itself: both
+    # spellings are read, the longer (our own) one wins.
+    s3_endpoint_url: str = Field("", validation_alias=AliasChoices("S3_ENDPOINT_URL", "S3_ENDPOINT"))
     s3_region: str = ""
     s3_bucket: str = ""
-    s3_access_key_id: str = ""
-    s3_secret_access_key: str = ""
-    s3_public_base_url: str = ""
+    s3_access_key_id: str = Field("", validation_alias=AliasChoices("S3_ACCESS_KEY_ID", "S3_ACCESS_KEY"))
+    s3_secret_access_key: str = Field("", validation_alias=AliasChoices("S3_SECRET_ACCESS_KEY", "S3_SECRET_KEY"))
+    s3_public_base_url: str = Field("", validation_alias=AliasChoices("S3_PUBLIC_BASE_URL", "S3_PUBLIC_URL"))
+    s3_force_path_style: bool = False
     site_url: str = ""
     session_secret: str = ""
     bot_api_url: str = ""
@@ -44,6 +48,11 @@ class Settings(BaseSettings):
     serve_static: bool = False  # SERVE_STATIC=1: this app also serves web/obsidian-ice-design at / (local, Livops)
     trusted_ip_header: str = "x-real-ip"  # the header the host puts the client IP in (Vercel: x-real-ip)
     git_sha: Optional[str] = None  # set by the host if it has one; /api/health shows it
+
+    @property
+    def media_on(self) -> bool:
+        return all(x.strip() for x in (self.s3_endpoint_url, self.s3_bucket, self.s3_access_key_id,
+                                         self.s3_secret_access_key, self.s3_public_base_url))
 
     @property
     def sales_bot_on(self) -> bool:
