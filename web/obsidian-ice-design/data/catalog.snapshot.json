@@ -1076,6 +1076,10 @@
       }
     }
   ],
-  "version": "f813edbe07ddde30",
-  "generatedAt": "2026-12-17T06:55:42Z"
+  "categoryNames": {
+    "product": {},
+    "work": {}
+  },
+  "version": "ac57fefc98940342",
+  "generatedAt": "2026-12-17T08:31:09Z"
 }

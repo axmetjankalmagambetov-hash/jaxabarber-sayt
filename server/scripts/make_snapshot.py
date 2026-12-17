@@ -33,6 +33,7 @@ def from_catalog_js() -> dict:
     js = export_catalog_js()
     payload = {key: js[JS_KEYS[key]] for key in CATALOG_KEYS}
     payload["salon"] = {**payload["salon"], "mediaHost": None}
+    payload["categoryNames"] = {"product": {}, "work": {}}  # stage 7: names typed in the admin
     payload["products"] = [{**p, "gallery": p.get("gallery", []), "spin": p.get("spin")} for p in payload["products"]]  # stage 7
     canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     payload["version"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]

@@ -37,7 +37,8 @@ async def test_catalog_matches_catalog_js(client, catalog_js):
     r = await client.get("/api/catalog")
     assert r.status_code == 200
     body = r.json()
-    assert set(body) == {*CATALOG_KEYS, "version", "generatedAt"}
+    assert set(body) == {*CATALOG_KEYS, "categoryNames", "version", "generatedAt"}
+    assert body["categoryNames"] == {"product": {}, "work": {}}
     for key, js_key in KEY_MAP.items():
         got, want = body[key], catalog_js[js_key]
         if key == "salon":

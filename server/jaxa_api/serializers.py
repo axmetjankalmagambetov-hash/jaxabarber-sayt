@@ -128,6 +128,8 @@ async def catalog_payload(session: AsyncSession, media: Optional[str] = None) ->
         "bundles": out_bundles,
         "hairTypes": list(filters.get("hair_types") or []),
         "shopCategories": [{"id": c.slug, "tint": c.tint} for c in cats if c.kind == "product"],
+        # names typed in the admin; a category without one keeps the site's own label (stage 7)
+        "categoryNames": {kind: {c.slug: c.name for c in cats if c.kind == kind and c.name} for kind in ("product", "work")},
         "shopCollections": list(filters.get("collections") or []),
         "products": [product_json(p) for p in products],
         "courses": [

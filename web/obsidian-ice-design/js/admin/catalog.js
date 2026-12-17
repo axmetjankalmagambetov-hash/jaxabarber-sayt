@@ -5,6 +5,7 @@
  */
 import { h, requestJson } from '../account.js';
 import { CAT } from './i18n.js';
+import { STRINGS } from '../../data/i18n.js';
 import { photoField } from './photo.js';
 import { productMedia } from './product-media.js';
 
@@ -56,7 +57,8 @@ export function createCatalog(deps, opts) {
   async function load(kind, force = false) {
     if (st.rows[kind] && !force) return;
     const r = await api.list(kind);
-    if (r.ok && r.data) st.rows[kind] = r.data.items;
+    // the 'all' chip is a categories row only for the site's order; it is not a category to edit or pick
+    if (r.ok && r.data) st.rows[kind] = kind === 'categories' ? r.data.items.filter((x) => x.slug !== 'all') : r.data.items;
     else { st.rows[kind] = st.rows[kind] || []; deps.toast(deps.t().netError, true); }
   }
 
@@ -71,7 +73,15 @@ export function createCatalog(deps, opts) {
     paint();
   }
 
+  /** A category without its own name shows the site's label for its slug (data/i18n.js: works.catFade, shop.catShampun). */
+  function siteCatLabel(cat) {
+    const lang = deps.lang();
+    const key = `cat${cat.slug.charAt(0).toUpperCase()}${cat.slug.slice(1)}`;
+    const group = cat.kind === 'work' ? 'works' : 'shop';
+    return ((STRINGS[lang] || STRINGS.qq)[group] || {})[key] || '';
+  }
   function rowName(kind, row) {
+    if (kind === 'categories') return deps.title(row.name) || siteCatLabel(row) || row.slug;
     const v = row[NAME_KEY[kind]];
     return (typeof v === 'string' ? v : deps.title(v)) || row.slug || `#${row.id}`;
   }
@@ -82,7 +92,7 @@ export function createCatalog(deps, opts) {
   const isMaster = () => deps.role() === 'master';
   function catName(id) {
     const cat = (st.rows.categories || []).find((x) => x.id === id);
-    return cat ? deps.title(cat.name) || cat.slug : '';
+    return cat ? deps.title(cat.name) || siteCatLabel(cat) || cat.slug : '';
   }
 
   function paint() {

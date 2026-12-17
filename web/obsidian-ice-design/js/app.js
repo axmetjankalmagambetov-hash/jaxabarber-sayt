@@ -62,7 +62,33 @@ let PRODUCTS = [];
 let COURSES = [];
 let catalogReady = false;
 
+let CATEGORY_NAMES = { product: {}, work: {} };
+
+/**
+ * The admin may fill one language only: an empty ru/en (or uz/qq) shows the text of the other filled language.
+ * Every {qq, uz, ru, en} object in the catalog gets its empty languages filled in place (lists too).
+ */
+function fillLanguages(node) {
+  if (Array.isArray(node)) { node.forEach(fillLanguages); return; }
+  if (!node || typeof node !== 'object') return;
+  const keys = Object.keys(node);
+  if (keys.length && keys.every((k) => LANGS.includes(k))) {
+    const empty = (v) => v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length);
+    const from = ['qq', 'uz', 'ru', 'en'].map((l) => node[l]).find((v) => !empty(v));
+    if (from !== undefined) LANGS.forEach((l) => { if (empty(node[l])) node[l] = from; });
+    return;
+  }
+  keys.forEach((k) => fillLanguages(node[k]));
+}
+
+function categoryLabel(kind, id, fallback) {
+  const own = (CATEGORY_NAMES[kind] || {})[id];
+  return (own && own[state.lang]) || fallback || id;
+}
+
 function applyCatalog(data) {
+  fillLanguages(data);
+  CATEGORY_NAMES = data.categoryNames || { product: {}, work: {} };
   SALON_INFO = data.salon;
   HIGHLIGHTS = data.highlights;
   MASTERS = data.masters;
@@ -926,7 +952,7 @@ function renderWorks() {
       class="col-pill${state.workCategory === cid ? ' is-active' : ''}"
       data-work-cat="${escapeHtml(cid)}"
       aria-pressed="${state.workCategory === cid ? 'true' : 'false'}"
-    >${escapeHtml(catLabels[cid] || cid)}</button>`
+    >${escapeHtml(categoryLabel('work', cid, catLabels[cid]))}</button>`
   ).join('');
 
   els.worksMasterBar.innerHTML = [
@@ -1028,7 +1054,7 @@ function renderShopFilters() {
       data-category="${escapeHtml(c.id)}"
       aria-pressed="${state.category === c.id ? 'true' : 'false'}"
     >
-      <span>${escapeHtml(catNames[c.id] || c.id)}</span>
+      <span>${escapeHtml(categoryLabel('product', c.id, catNames[c.id]))}</span>
       <span class="cat-count tabular-num">${escapeHtml(count)}</span>
     </button>`;
   }).join('');
@@ -1555,7 +1581,7 @@ function renderProductModal() {
   els.specVolLabel.textContent = s.shop.specVol;
   els.modalProductVolume.textContent = p.volume;
   els.specCatLabel.textContent = s.shop.specCat;
-  els.modalProductCat.textContent = catNames[p.category] || p.category;
+  els.modalProductCat.textContent = categoryLabel('product', p.category, catNames[p.category]);
   els.specNotesLabel.textContent = s.shop.specNotes;
   els.modalProductNotes.textContent = p.notes[state.lang];
   els.specDelivLabel.textContent = s.shop.specDeliv;
