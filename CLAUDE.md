@@ -142,5 +142,8 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   Part B stats done: `GET /api/admin/stats?range=day|week|month` (owner + manager, Tashkent calendar = fixed UTC+5,
   `services/stats.py`), migration 0011 (time indexes; not on Livops yet), screen `js/admin/stats.js` = his variant B.
   "Sayt ochildi" = page_view events (each page load, not unique people). CI green (`54f7fc2`, 469 tests).
-  Next: A3 media upload + 360 spin (Livops bucket needs his "ha"); EXPLAIN plans for stats not pasted yet.
+  Next: A3 media upload + 360 spin; EXPLAIN plans for stats not pasted yet.
+  Media bucket (owner's "ha", 2026-12-17): Livops `jaxabarber-files` (id `6eeb8e1d-57d0-416f-ab39-07f612e9fe39`), FREE
+  tier 1 GB, public (assets), no expiry; Livops wrote `S3_*` / `AWS_*` vars into the jaxabarber project itself.
+  Paid tiers (so'm/month): 5 GB 15 000, 25 GB 49 000, 100 GB 149 000; after a paid tier, free cannot be chosen again.
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.
