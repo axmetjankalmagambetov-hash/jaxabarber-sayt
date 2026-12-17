@@ -36,8 +36,19 @@ async function upload(blob) {
   }
 }
 
+/** One picked file -> {url} (the stored 1600 px link) or {code} (an error key of CAT[lang].photo.err). */
+export async function uploadPicked(f) {
+  if (!TYPES.includes(f.type) && !/\.(heic|heif)$/i.test(f.name)) return { code: 'type' };
+  let blob = null;
+  try { blob = await shrink(f); } catch { blob = null; }
+  if (!blob) return { code: 'type' };
+  const r = await upload(blob);
+  if (r.ok && r.data && r.data.url1600) return { url: r.data.url1600 };
+  return { code: r.status === 0 ? 'net' : (r.data && (r.data.fields ? r.data.fields.file : r.data.error)) || 'net' };
+}
+
 /** A stored image path ('./assets/…' from the old catalog, or an https bucket link) as seen from /admin/. */
-function shown(url) {
+export function shown(url) {
   if (!url) return '';
   return /^https:\/\//.test(url) ? url : `../${url.replace(/^\.\//, '').replace(/^\//, '')}`;
 }
@@ -64,16 +75,12 @@ export function photoField(opts) {
     const f = file.files && file.files[0];
     file.value = '';
     if (!f) return;
-    if (!TYPES.includes(f.type) && !/\.(heic|heif)$/i.test(f.name)) { opts.toast(x.err.type, true); return; }
     busy = true; paint();
-    let blob = null;
-    try { blob = await shrink(f); } catch { blob = null; }
-    const r = blob ? await upload(blob) : { ok: false, status: 422, data: { fields: { file: 'type' } } };
+    const r = await uploadPicked(f);
     busy = false;
-    if (r.ok && r.data && r.data.url1600) { url = r.data.url1600; opts.onChange(url); paint(); return; }
+    if (r.url) { url = r.url; opts.onChange(url); paint(); return; }
     paint();
-    const code = r.status === 0 ? 'net' : (r.data && (r.data.fields ? r.data.fields.file : r.data.error)) || 'net';
-    opts.toast(x.err[code] || x.err.net, true);
+    opts.toast(x.err[r.code] || x.err.net, true);
   });
 
   paint();

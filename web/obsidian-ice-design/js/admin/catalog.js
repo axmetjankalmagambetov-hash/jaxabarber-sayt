@@ -6,6 +6,7 @@
 import { h, requestJson } from '../account.js';
 import { CAT } from './i18n.js';
 import { photoField } from './photo.js';
+import { productMedia } from './product-media.js';
 
 const LOW_STOCK = 3;
 const OTHER = ['ru', 'en'];
@@ -215,6 +216,9 @@ export function createCatalog(deps, opts) {
         fieldEls.push(h('div', { class: 'field' }, h('span', { class: 'f-label', text: label }),
           photoField({ url: value[key], texts: x.photo, toast: deps.toast, onChange: (u) => { value[key] = u; } }),
           errs[key] = h('span', { class: 'f-err', hidden: true })));
+        if (kind === 'products' && !creating) {
+          fieldEls.push(h('div', { class: 'field' }, productMedia({ pid: row.id, texts: x.media, photoTexts: x.photo, toast: deps.toast, icon: deps.icon })));
+        }
         continue;
       }
       const input = h('input', { inputmode: type === 'decimal' ? 'decimal' : type === 'text' || type === 'slug' ? null : 'numeric', autocomplete: 'off' });
