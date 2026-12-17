@@ -214,3 +214,21 @@ div.set-block .set-title { margin-bottom: 6px; }
 .stat-list b { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .stat-list b.warn { color: var(--amber); }
 .skeleton.tall { height: 200px; }
+
+/* ---------- photo field (stage 7 A3) ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.btn-ghost { background: none; color: var(--muted); }
+.photo-frame { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 14px;
+  background: var(--surface); border: 1px dashed var(--ice-border); }
+.photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-frame.busy img { opacity: .35; }
+.photo-empty { color: var(--muted); font-size: 14px; text-align: center; padding: 8px; }
+.photo-busy { position: absolute; inset: auto 0 0; padding: 8px; text-align: center; font-size: 13.5px; color: var(--ice-text);
+  background: rgba(8, 11, 16, .8); }
+.photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* A: big preview on top, buttons under it */
+.photo-a .photo-frame { aspect-ratio: 4 / 3; width: 100%; margin-bottom: 10px; }
+/* B: small square beside the buttons */
+.photo-b { display: flex; align-items: center; gap: 14px; }
+.photo-b .photo-frame { width: 96px; height: 96px; flex: none; }
+.photo-b .photo-actions { flex-direction: column; align-items: stretch; flex: 1; }

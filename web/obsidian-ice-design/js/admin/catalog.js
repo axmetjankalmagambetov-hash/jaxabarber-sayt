@@ -5,27 +5,28 @@
  */
 import { h, requestJson } from '../account.js';
 import { CAT } from './i18n.js';
+import { photoField } from './photo.js';
 
 const LOW_STOCK = 3;
 const OTHER = ['ru', 'en'];
 
-/* field specs: type i18n | long | money | int | text | bool | category | kind | slug | items */
+/* field specs: type i18n | long | money | int | text | bool | category | kind | slug | items | photo */
 const SPEC = {
-  products: [['name', 'i18n', true], ['price', 'money', true], ['oldPrice', 'money'], ['stockCount', 'int'],
+  products: [['name', 'i18n', true], ['image', 'photo'], ['price', 'money', true], ['oldPrice', 'money'], ['stockCount', 'int'],
     ['categoryId', 'category', true], ['volume', 'text'], ['description', 'long'], ['notes', 'i18n'], ['active', 'bool'],
     ['sample', 'bool', false, 'owner'], ['slug', 'slug', true]],
   bundles: [['title', 'i18n', true], ['items', 'items', true], ['discountPct', 'int'], ['subtitle', 'long'], ['active', 'bool'],
     ['sample', 'bool', false, 'owner'], ['slug', 'slug', true]],
-  courses: [['title', 'i18n', true], ['price', 'money', true], ['oldPrice', 'money'], ['lessonsCount', 'int'], ['duration', 'i18n'],
+  courses: [['title', 'i18n', true], ['cover', 'photo'], ['price', 'money', true], ['oldPrice', 'money'], ['lessonsCount', 'int'], ['duration', 'i18n'],
     ['level', 'i18n'], ['format', 'i18n'], ['description', 'long'], ['certificate', 'bool'], ['active', 'bool'],
     ['sample', 'bool', false, 'owner'], ['slug', 'slug', true]],
   categories: [['kind', 'kind', true], ['name', 'i18n'], ['active', 'bool'], ['slug', 'slug', true]],
-  masters: [['name', 'text', true], ['role', 'i18n'], ['experienceYears', 'int'], ['schedule', 'text'], ['startingPrice', 'money'],
+  masters: [['name', 'text', true], ['avatar', 'photo'], ['role', 'i18n'], ['experienceYears', 'int'], ['schedule', 'text'], ['startingPrice', 'money'],
     ['bio', 'long'], ['monogram', 'text'], ['rating', 'decimal', false, 'owner'], ['botSlug', 'text', false, 'owner'],
     ['active', 'bool', false, 'staff'], ['sample', 'bool', false, 'owner'], ['slug', 'slug', true]],
   services: [['masterId', 'master', true, 'staff'], ['name', 'i18n', true], ['price', 'money', true], ['minutes', 'int', true],
     ['active', 'bool']],
-  works: [['title', 'i18n', true], ['masterId', 'master', false, 'staff'], ['categoryId', 'category', true], ['durationMin', 'int'],
+  works: [['title', 'i18n', true], ['image', 'photo'], ['masterId', 'master', false, 'staff'], ['categoryId', 'category', true], ['durationMin', 'int'],
     ['description', 'long'], ['active', 'bool'], ['sample', 'bool', false, 'owner'], ['slug', 'slug', true]],
 };
 const CAT_KIND = { products: 'product', works: 'work' };
@@ -210,6 +211,12 @@ export function createCatalog(deps, opts) {
         continue;
       }
       if (type === 'items') { fieldEls.push(wrap(key, label, itemsEditor(value))); continue; }
+      if (type === 'photo') {
+        fieldEls.push(h('div', { class: 'field' }, h('span', { class: 'f-label', text: label }),
+          photoField({ url: value[key], texts: x.photo, toast: deps.toast, onChange: (u) => { value[key] = u; } }),
+          errs[key] = h('span', { class: 'f-err', hidden: true })));
+        continue;
+      }
       const input = h('input', { inputmode: type === 'decimal' ? 'decimal' : type === 'text' || type === 'slug' ? null : 'numeric', autocomplete: 'off' });
       input.value = value[key] == null ? '' : String(value[key]);
       if (type === 'slug') { slugEl = input; input.addEventListener('input', () => { slugTouched = true; }); }
