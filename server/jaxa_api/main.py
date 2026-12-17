@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Optional
@@ -16,7 +17,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import Settings, get_settings
-from .routes import admin_catalog, admin_media, admin_orders, admin_settings, admin_staff, admin_stats
+from .routes import admin_catalog, admin_media, admin_orders, admin_product_media, admin_settings, admin_staff, admin_stats
 from .routes import auth as auth_routes
 from .routes import events, me, orders, public, reviews, site_config, tg_webhook
 from .security import media_host, security_headers
@@ -27,13 +28,15 @@ log = logging.getLogger("jaxa_api")
 MAX_BODY_BYTES = 64 * 1024
 MAX_ORDER_BODY_BYTES = 12 * 1024 * 1024  # POST /api/orders carries a card-transfer receipt picture (stage 5b)
 MAX_MEDIA_BODY_BYTES = 4 * 1024 * 1024  # POST /api/admin/media: one photo (stage 7)
+MAX_SPIN_BODY_BYTES = 15 * 1024 * 1024  # POST /api/admin/products/{id}/spin: 36 base64 frames <= 300 KB each
+_SPIN_PATH = re.compile(r"^/api/admin/products/\d{1,12}/spin$")
 
 ERROR_CODES = {400: "bad_request", 401: "unauthorized", 403: "bad_origin", 404: "not_found", 405: "method_not_allowed",
                413: "body_too_large",
                415: "json_required", 422: "invalid_input", 429: "too_many_requests"}
 
 ADMIN_ROUTERS = (admin_catalog.router, admin_orders.router, admin_staff.router, admin_settings.router,
-                 admin_stats.router, admin_media.router)
+                 admin_stats.router, admin_media.router, admin_product_media.router)
 OWN_CODES = frozenset({"forbidden"})  # HTTPException(detail=...) codes that replace the status' default
 
 
@@ -68,6 +71,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         length = request.headers.get("content-length")
         big = {"/api/orders": MAX_ORDER_BODY_BYTES, "/api/admin/media": MAX_MEDIA_BODY_BYTES}
         limit = big.get(request.url.path, MAX_BODY_BYTES) if request.method == "POST" else MAX_BODY_BYTES
+        if request.method == "POST" and _SPIN_PATH.match(request.url.path):
+            limit = MAX_SPIN_BODY_BYTES
         if length is not None and (not length.isdigit() or int(length) > limit):
             return JSONResponse({"error": "body_too_large"}, status_code=413)
         return await call_next(request)

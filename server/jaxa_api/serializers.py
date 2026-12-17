@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from . import models as m
 from .booking_links import master_link
 from .security import DEFAULT_HOSTS, safe_url
+from .services.spin import FRAMES as SPIN_FRAMES
 
 CATALOG_KEYS = (
     "salon", "highlights", "masters", "workCategories", "works", "bundles", "hairTypes", "shopCategories",
@@ -66,6 +67,7 @@ async def catalog_payload(session: AsyncSession, media: Optional[str] = None) ->
     bundles = await _rows(session, m.Bundle, m.Bundle.active.is_(True))
     bundle_items = await _rows(session, m.BundleItem)
     courses = await _rows(session, m.Course, m.Course.active.is_(True))
+    product_media = (await session.execute(select(m.ProductMedia).order_by(m.ProductMedia.sort, m.ProductMedia.id))).scalars().all()
 
     def master_json(x: m.Master) -> dict[str, Any]:
         return {
@@ -88,6 +90,9 @@ async def catalog_payload(session: AsyncSession, media: Optional[str] = None) ->
             "stockCount": p.stock_count, "price": p.price, "oldPrice": p.old_price,
             "discountPct": discount_pct(p.price, p.old_price), "volume": p.volume, "tint": p.tint, "image": url(p.image),
             "name": p.name, "description": p.description, "notes": p.notes,
+            "gallery": [u for u in (url(x.path) for x in product_media if x.product_id == p.id and x.kind == "gallery") if u],
+            "spin": next(({"base": u, "count": SPIN_FRAMES} for x in product_media
+                          if x.product_id == p.id and x.kind == "spin" and (u := url(x.path))), None),
         }
 
     out_bundles = []

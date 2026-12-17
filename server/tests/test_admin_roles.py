@@ -50,6 +50,10 @@ O, MG, MO = "owner", "manager", "master_own"
 # (method, path, body, roles that pass the role check); {own}/{other} = master ids, {p} product, {b} bundle,
 # {svc_own}/{svc_other} = master services, {work_own}/{work_other}, {course}
 MATRIX = [
+    ("GET", "/api/admin/products/{p}/media", None, {O, MG}),
+    ("PUT", "/api/admin/products/{p}/gallery", {"photos": []}, {O, MG}),
+    ("POST", "/api/admin/products/{p}/spin", {"frames": []}, {O, MG}),
+    ("DELETE", "/api/admin/products/{p}/spin", {}, {O, MG}),
     ("GET", "/api/admin/stats", None, {O, MG}),
     ("GET", "/api/admin/masters", None, {O, MO, "master_other"}),
     ("PATCH", "/api/admin/masters/{own}", {"schedule": "10-20"}, {O, MO}),

@@ -655,7 +655,9 @@
         "uz": "Faol kömür · Atlas kedri · B5",
         "ru": "Древесный уголь · Кедр · B5",
         "en": "Charcoal · Atlas Cedar · B5"
-      }
+      },
+      "gallery": [],
+      "spin": null
     },
     {
       "id": "noir-oud-parfyum",
@@ -695,7 +697,9 @@
         "uz": "Bergamot · Qora murç · Amber",
         "ru": "Бергамот · Перец · Амбра",
         "en": "Bergamot · Pepper · Dry Amber"
-      }
+      },
+      "gallery": [],
+      "spin": null
     },
     {
       "id": "matte-clay-pomade",
@@ -734,7 +738,9 @@
         "uz": "Kaolin loyi · Asalari mumi",
         "ru": "Белая глина · Пчелиный воск",
         "en": "Kaolin Clay · Beeswax"
-      }
+      },
+      "gallery": [],
+      "spin": null
     },
     {
       "id": "atelier-beard-oil",
@@ -772,7 +778,9 @@
         "uz": "Jojoba · Şalfey · Atlas kedri",
         "ru": "Жожоба · Шалфей · Кедр",
         "en": "Jojoba · Sage · Cedarwood"
-      }
+      },
+      "gallery": [],
+      "spin": null
     },
     {
       "id": "velvet-oud-extrait",
@@ -811,7 +819,9 @@
         "uz": "Ud yoğoçi · Kardamon · Sandal",
         "ru": "Уд · Кардамон · Сандал",
         "en": "Oud Wood · Cardamom · Sandalwood"
-      }
+      },
+      "gallery": [],
+      "spin": null
     },
     {
       "id": "mint-scalp-wash",
@@ -849,7 +859,9 @@
         "uz": "Yalpiz yoği · Mentol · Evkalipt",
         "ru": "Мята · Ментол · Эвкалипт",
         "en": "Peppermint · Menthol · Eucalyptus"
-      }
+      },
+      "gallery": [],
+      "spin": null
     }
   ],
   "courses": [
@@ -1064,6 +1076,6 @@
       }
     }
   ],
-  "version": "1d733a656679d348",
-  "generatedAt": "2026-12-16T15:29:55Z"
+  "version": "f813edbe07ddde30",
+  "generatedAt": "2026-12-17T06:55:42Z"
 }
