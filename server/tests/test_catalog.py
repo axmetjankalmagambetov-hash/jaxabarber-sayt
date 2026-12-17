@@ -47,6 +47,8 @@ async def test_catalog_matches_catalog_js(client, catalog_js):
             for ms in body["masters"]:
                 ids = [s["id"] for s in ms["services"]]
                 assert len(ids) == len(set(ids))
+        if key == "products":  # stage 7: extra photos and the 360 spin are added in the admin, not in catalog.js
+            assert all(p.pop("gallery") == [] and p.pop("spin") is None for p in got)
         assert got == want, key
 
 

@@ -78,8 +78,6 @@ async def put_gallery(pid: int, request: Request, ctx: StaffContext = Depends(st
 @router.post("/products/{pid}/spin", dependencies=[Depends(same_origin_json)])
 async def post_spin(pid: int, request: Request, ctx: StaffContext = Depends(staff),
                     session: AsyncSession = Depends(get_session)) -> JSONResponse:
-    if not get_settings().media_on:
-        return admin_json({"error": "storage_off"}, 503)
     if await _product(session, pid) is None:
         return not_found()
     allowed = await hit(session, f"spin:{ctx.staff_id}", SPIN_LIMIT, SPIN_WINDOW_S)
@@ -91,6 +89,8 @@ async def post_spin(pid: int, request: Request, ctx: StaffContext = Depends(staf
         files = await asyncio.to_thread(spin.clean_frames, body.get("frames"))
     except media.MediaError as err:
         return invalid({"frames": err.code})
+    if not get_settings().media_on:
+        return admin_json({"error": "storage_off"}, 503)
     base = spin.new_base()
     try:
         for size, frames in files.items():
