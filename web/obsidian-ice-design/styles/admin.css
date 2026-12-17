@@ -184,7 +184,6 @@ div.set-block .set-title { margin-bottom: 6px; }
 .pick[aria-checked="true"] { border-color: var(--ice); background: var(--ice-soft); }
 
 /* ---------- statistics (stage 7 part B) ---------- */
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 12px; }
 .tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
 .tile-k { color: var(--muted); font-size: 13.5px; }
 .tile-v { font: 700 18px/1.25 var(--display); font-variant-numeric: tabular-nums; overflow-wrap: normal; word-break: normal; }

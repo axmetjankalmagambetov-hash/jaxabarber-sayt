@@ -1,7 +1,7 @@
 /**
  * Admin statistics (stage 7 part B; owner and manager). GET /api/admin/stats?range=day|week|month (Tashkent calendar).
  * One bar chart (revenue over time, one series = one hue, no legend), number tiles and three short lists.
- * Variants for the owner's pick: ?v=a (tiles first) | ?v=b (one big revenue number + chart, small numbers in a row).
+ * Layout = the owner's variant B: one big revenue number, the chart under it, small numbers in a row, three lists.
  */
 import { h, requestJson } from '../account.js';
 import { STATS } from './i18n.js';
@@ -12,7 +12,6 @@ const RANGES = ['day', 'week', 'month'];
 export function createStats(deps) {
   const st = { range: 'day', data: null, pick: null, table: false, seq: 0 };
   const s = () => STATS[deps.lang()];
-  const variant = () => (new URLSearchParams(location.search).get('v') === 'b' ? 'b' : 'a');
 
   async function load() {
     const seq = ++st.seq;
@@ -98,21 +97,15 @@ export function createStats(deps) {
     const parts = [h('div', { class: 'head' }, h('h1', { class: 'title', text: deps.t().stats })), rangeChips()];
     if (!d) {
       parts.push(h('div', { class: 'skeleton' }), h('div', { class: 'skeleton tall' }), h('div', { class: 'skeleton' }));
-    } else if (variant() === 'a') {
-      const o = d.orders;
-      parts.push(h('div', { class: 'tiles' },
-        tile(x.revenue, deps.money(d.revenue), x.revenueNote),
-        tile(x.orders, String(o.total), o.cancelled ? `${o.cancelled} ${x.cancelledN}` : null),
-        tile(x.average, deps.money(d.averageOrder)),
-        tile(x.views, String(d.pageViews), d.courseApplications ? `${x.leads}: ${d.courseApplications}` : null)),
-      chart(d), ...lists(d));
     } else {
       const o = d.orders;
       parts.push(h('section', { class: 'hero' }, h('span', { class: 'tile-k', text: x.revenue }),
         h('b', { class: 'hero-v', text: deps.money(d.revenue) }), h('span', { class: 'tile-n', text: x.revenueNote })),
       chart(d),
       h('div', { class: 'mini' },
-        tile(x.orders, String(o.total)), tile(x.average, deps.money(d.averageOrder)), tile(x.views, String(d.pageViews))),
+        tile(x.orders, String(o.total), o.cancelled ? `${o.cancelled} ${x.cancelledN}` : null),
+        tile(x.average, deps.money(d.averageOrder)),
+        tile(x.views, String(d.pageViews), d.courseApplications ? `${x.leads}: ${d.courseApplications}` : null)),
       ...lists(d));
     }
     deps.app.replaceChildren(...parts);
