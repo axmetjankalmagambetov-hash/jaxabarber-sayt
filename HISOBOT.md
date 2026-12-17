@@ -749,3 +749,28 @@ Egasi telefonda topdi va variantlardan tanladi:
 - **Ishga tushdi (2026-12-16):** Livops'da (sizning "ha"ingiz bilan), baza 0009 da. Tekshirildi: saytda t.me/jaxa_barber
   yo'q, Jaxa/Dawlet — "Jaqında", Azamat — botga. Maxfiy kalit botda yoqildi (siz yozdingiz).
   Qoldi: telefonda usta sharhini sinash (avval botdan yozilib, usta "keldi" deb belgilashi kerak).
+
+## 2026-12-17 — 0.9.0 (kompyuterda, hali chiqarilmadi) — 7: admin panel va statistika
+
+- **Admin panel:** saytda `/admin/`, kirish Telegram bot orqali (saytdagi kirish bilan bir xil). Rollar: egasi (siz va Jaxa),
+  menejer, usta. Har bir o'zgarish jurnalga yoziladi: kim, qachon, nimani o'zgartirgani.
+- **Buyurtmalar (siz tanlagan C + qidiruv va bir nechtasini birga belgilash):** ro'yxat, qidiruv, holatni o'zgartirish,
+  buyurtma oynasi.
+- **Katalog:** tovarlar, to'plamlar, kurslar, bo'limlar. **Ustalar:** ustalar, xizmatlar, ish rasmlari.
+- **Sozlamalar:** salon ma'lumotlari, yetkazib berish (o'chirilsa saytda tugma kulrang bo'ladi va faqat olib ketish
+  qoladi, siz tanlagan 4B), karta raqami (endi Livops o'zgaruvchisi emas, admin'dan o'zgaradi), xodimlar,
+  "tovar kam qoldi" chegarasi, oferta/maxfiylik matnlari.
+- **Statistika (siz tanlagan B; egasi va menejer ko'radi):** kun/hafta/oy bo'yicha tushum, buyurtmalar, o'rtacha chek,
+  eng ko'p sotilgan tovarlar, kam qolgan tovarlar, saytga kirishlar, ustaga yozilish bosilishi, kursga arizalar.
+  "Sayt ashıldı" = sahifa necha marta ochilgani (odamlar soni emas).
+- **Rasmlar:** Livops'da bepul 1 GB rasm ombori `jaxabarber-files` ochildi (sizning "ha"ingiz bilan). Rasm telefonda
+  kichraytiriladi, serverda tozalanadi (joylashuv va boshqa yashirin ma'lumotlar o'chiriladi). Rasm maydoni = siz tanlagan B.
+- **Tovarga qo'shimcha 4 ta rasm va 360° aylanish:** admin'da telefon videosidan yasaladi. Tizim bir to'liq aylanishni
+  o'zi topadi, kerak bo'lsa surgich bilan to'g'rilanadi. Video telefondan chiqmaydi, faqat 36 ta kadr saqlanadi.
+  Saytda tovar oynasida "360° | Súwretler" tugmalari (siz tanlagan A). 360° va rasm qo'yilmagan tovarlarda eski 3D qoladi.
+- **Bazaga o'zgarishlar:** 0010 (admin), 0011 (statistika tezligi). Chiqarishda o'zi qo'llanadi.
+- **Testlar:** kompyuterda yashil. Baza testlari GitHub'da oxirgi marta statistikagacha yashil edi (469 ta); rasm va 360°
+  qismining baza testlari hali GitHub'da o'tkazilmadi (yuborish sizning "ha"ingizni kutadi).
+- **Hali yo'q:** admin'da kursga arizalar va sharhlar ekrani; "Kóbirek" bo'limida hozircha faqat til va chiqish.
+- **Chiqarish:** Livops'ga faqat sizning "ha"ingizdan keyin. Undan keyin telefonda: admin'ga kirish, bitta tovarga rasm va
+  360° qo'yib ko'rish.
