@@ -8,6 +8,7 @@ import { formatPrice } from '../format.js';
 import { A, ADMIN_LANGS, adminLang } from './i18n.js';
 import { createCatalog } from './catalog.js';
 import { createSettings } from './settings.js';
+import { createStats } from './stats.js';
 
 const LANG_KEY = 'jb-admin-lang';
 const TZ = 'Asia/Tashkent';
@@ -18,6 +19,7 @@ const NEXT = { new: 'preparing', preparing: 'ready', ready: 'delivered' };
 const FILTERS = ['open', 'new', 'preparing', 'ready', 'delivered', 'cancelled', 'all'];
 const TABS = [
   { id: 'orders', icon: 'list', roles: ['owner', 'manager'] },
+  { id: 'stats', icon: 'chart', roles: ['owner', 'manager'] },
   { id: 'catalog', icon: 'grid', roles: ['owner', 'manager'] },
   { id: 'masters', icon: 'user', roles: ['owner', 'master'] },
   { id: 'settings', icon: 'gear', roles: ['owner'] },
@@ -25,6 +27,7 @@ const TABS = [
 ];
 const ICONS = {
   list: ['M4 6h16', 'M4 12h16', 'M4 18h10'],
+  chart: ['M4 20h16', 'M7 16v-5', 'M12 16V6', 'M17 16v-8'],
   grid: ['M4 4h7v7H4z', 'M13 4h7v7h-7z', 'M4 13h7v7H4z', 'M13 13h7v7h-7z'],
   user: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5'],
   gear: ['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'],
@@ -355,6 +358,7 @@ function route() {
   if (st.tab !== 'catalog') catalog.close();
   if (st.tab !== 'masters') people.close();
   if (st.tab !== 'settings') settings.close();
+  if (st.tab !== 'stats') stats.close();
   render();
   if (st.tab === 'orders' && number && /^JB-\d{1,9}$/i.test(number)) openSheet(number.toUpperCase());
 }
@@ -362,7 +366,7 @@ function render() {
   if (!st.me) return renderLogin();
   if (!['owner', 'manager', 'master'].includes(st.me.role)) return renderNoAccess();
   renderTabbar();
-  if (st.tab === 'orders') { renderOrders(); if (st.orders === null) loadOrders(); } else if (st.tab === 'catalog') catalog.render(); else if (st.tab === 'masters') people.render(); else if (st.tab === 'settings') settings.render(); else renderSoon();
+  if (st.tab === 'orders') { renderOrders(); if (st.orders === null) loadOrders(); } else if (st.tab === 'catalog') catalog.render(); else if (st.tab === 'masters') people.render(); else if (st.tab === 'settings') settings.render(); else if (st.tab === 'stats') stats.render(); else renderSoon();
 }
 function autoRefresh() {
   clearInterval(st.timer);
@@ -388,6 +392,7 @@ async function boot() {
 const catDeps = { app: els.app, t, lang: () => st.lang, role: () => st.me && st.me.role, money, title, icon, toast };
 const catalog = createCatalog(catDeps, { kinds: ['products', 'bundles', 'courses', 'categories'], titleKey: 'catalog' });
 const settings = createSettings({ app: els.app, t, lang: () => st.lang, icon, toast });
+const stats = createStats({ app: els.app, t, lang: () => st.lang, money, title, toast });
 const people = createCatalog(catDeps, { kinds: ['masters', 'services', 'works'], titleKey: 'masters' });
 window.addEventListener('hashchange', route);
 document.addEventListener('keydown', (e) => {

@@ -4,7 +4,7 @@ export const ADMIN_LANGS = ['qq', 'uz', 'ru'];
 export const A = {
   qq: {
     title: 'Jaxa Barber · Admin', orders: 'Buyırtpalar', catalog: 'Katalog', masters: 'Sheberler',
-    settings: 'Sazlawlar', more: 'Kóbirek', profile: 'Profil',
+    settings: 'Sazlawlar', stats: 'Statistika', more: 'Kóbirek', profile: 'Profil',
     all: 'Barlıǵı', open: 'Islenip atır', new: 'Jańa', preparing: 'Tayarlanbaqta', ready: 'Tayar', delivered: 'Jetkerildi',
     cancelled: 'Biykar etildi',
     search: 'Nomer yamasa telefonnıń sońǵı 4 sanı', searchHint: 'Nomer (JB-00012 yamasa 12) yamasa 4 san jazıń',
@@ -27,7 +27,7 @@ export const A = {
   },
   uz: {
     title: 'Jaxa Barber · Admin', orders: 'Buyurtmalar', catalog: 'Katalog', masters: 'Ustalar',
-    settings: 'Sozlamalar', more: 'Köproq', profile: 'Profil',
+    settings: 'Sozlamalar', stats: 'Statistika', more: 'Köproq', profile: 'Profil',
     all: 'Hammasi', open: 'Jarayonda', new: 'Yangi', preparing: 'Tayyorlanmoqda', ready: 'Tayyor', delivered: 'Yetkazildi',
     cancelled: 'Bekor qilindi',
     search: 'Raqam yoki telefonning oxirgi 4 raqami', searchHint: 'Raqam (JB-00012 yoki 12) yoki 4 ta raqam yozing',
@@ -50,7 +50,7 @@ export const A = {
   },
   ru: {
     title: 'Jaxa Barber · Админ', orders: 'Заказы', catalog: 'Каталог', masters: 'Мастера',
-    settings: 'Настройки', more: 'Ещё', profile: 'Профиль',
+    settings: 'Настройки', stats: 'Статистика', more: 'Ещё', profile: 'Профиль',
     all: 'Все', open: 'В работе', new: 'Новый', preparing: 'Готовится', ready: 'Готов', delivered: 'Выдан', cancelled: 'Отменён',
     search: 'Номер или 4 последние цифры телефона', searchHint: 'Номер (JB-00012 или 12) или 4 цифры',
     selected: 'выбрано', clear: 'Сбросить', mixed: 'Разные статусы: выберите заказы с одним статусом',
@@ -180,5 +180,30 @@ export const SET = {
     addStaff: 'Добавить сотрудника', candidates: 'Входили на сайт за 7 дней', noCandidates: 'Никого нет. Человек сначала должен войти на сайт через Telegram.',
     role: 'Роль', remove: 'Убрать из списка', removeAsk: 'Человек больше не сможет войти в админку. Продолжить?',
     lastOwner: 'Нельзя убрать последнего владельца', already: 'Уже в списке', choose: 'Выберите',
+  },
+};
+
+// Statistics screen (stage 7 part B)
+export const STATS = {
+  qq: {
+    day: 'Búgin', week: 'Usı hápte', month: 'Usı ay', revenue: 'Túsim', revenueNote: 'tapsırılǵan buyırtpalardan',
+    orders: 'Buyırtpalar', average: 'Ortasha chek', views: 'Sayt ashıldı', leads: 'Kursqa ótinish',
+    chart: 'Túsim waqıt boyınsha', top: 'Kóp satılǵanlar', low: 'Az qalǵan tovarlar', clicks: 'Ustalarǵa jazılıw basıldı',
+    general: 'Ulıwma bot', none: 'Házirshe maǵlıwmat joq', pcs: 'dana', left: 'qaldı', table: 'Kestede kórsetiw',
+    time: 'Waqıt', sumCol: 'Túsim', cancelledN: 'biykar',
+  },
+  uz: {
+    day: 'Bugun', week: 'Şu hafta', month: 'Şu oy', revenue: 'Tuşum', revenueNote: 'topşirilgan buyurtmalardan',
+    orders: 'Buyurtmalar', average: 'Örtaça çek', views: 'Sayt oçildi', leads: 'Kursga ariza',
+    chart: 'Tuşum vaqt böyiça', top: 'Eng köp sotilganlar', low: 'Kam qolgan tovarlar', clicks: 'Ustalarga yoziliş bosildi',
+    general: 'Umumiy bot', none: "Hozirça ma'lumot yöq", pcs: 'dona', left: 'qoldi', table: 'Jadvalda körsatiş',
+    time: 'Vaqt', sumCol: 'Tuşum', cancelledN: 'bekor',
+  },
+  ru: {
+    day: 'Сегодня', week: 'Эта неделя', month: 'Этот месяц', revenue: 'Выручка', revenueNote: 'с выданных заказов',
+    orders: 'Заказы', average: 'Средний чек', views: 'Открыли сайт', leads: 'Заявки на курс',
+    chart: 'Выручка по времени', top: 'Топ продаж', low: 'Заканчиваются', clicks: 'Клики «Записаться» к мастерам',
+    general: 'Общий бот', none: 'Пока нет данных', pcs: 'шт.', left: 'осталось', table: 'Показать таблицей',
+    time: 'Время', sumCol: 'Выручка', cancelledN: 'отменено',
   },
 };

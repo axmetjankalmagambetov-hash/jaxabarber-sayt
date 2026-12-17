@@ -182,3 +182,36 @@ div.set-block .set-title { margin-bottom: 6px; }
 .pick { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); text-align: left; }
 .pick .mono { margin-left: auto; }
 .pick[aria-checked="true"] { border-color: var(--ice); background: var(--ice-soft); }
+
+/* ---------- statistics (stage 7 part B) ---------- */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 12px; }
+.tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.tile-k { color: var(--muted); font-size: 13.5px; }
+.tile-v { font: 700 18px/1.25 var(--display); font-variant-numeric: tabular-nums; overflow-wrap: normal; word-break: normal; }
+.tile-n { color: var(--muted); font-size: 12.5px; }
+.hero { display: flex; flex-direction: column; gap: 2px; padding: 16px 2px 10px; }
+.hero-v { font: 700 32px/1.15 var(--display); color: var(--gold); font-variant-numeric: tabular-nums; }
+.mini { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.mini .tile { flex: 1 1 auto; padding: 10px 12px; }
+.mini .tile-v { font-size: 15.5px; }
+.stat-card { margin: 0 0 12px; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.chart-read { margin: 0 0 10px; min-height: 24px; font-size: 14.5px; }
+.chart-read b { font-variant-numeric: tabular-nums; }
+.bars { display: grid; grid-template-columns: repeat(var(--n), 1fr); align-items: end; gap: 2px; height: 140px;
+  border-bottom: 1px solid var(--line); }
+.bar { height: 100%; display: flex; align-items: flex-end; padding: 0; border: 0; background: none; min-width: 0; }
+.bar i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: #45A9E0; }
+.bar.on i, .bar:hover i { background: var(--ice); }
+.ticks { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+.ticks span { white-space: nowrap; overflow: visible; }
+.link-btn { min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--ice-text); font-size: 14px; }
+.stat-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stat-table th, .stat-table td { padding: 6px 0; text-align: left; border-bottom: 1px solid var(--line); }
+.stat-table td:last-child, .stat-table th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.stat-h { margin: 0 0 8px; font: 600 15px var(--body); }
+.stat-list { margin: 0; padding: 0; list-style: none; }
+.stat-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.stat-list li:first-child { border-top: 0; }
+.stat-list b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stat-list b.warn { color: var(--amber); }
+.skeleton.tall { height: 200px; }

@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import Settings, get_settings
-from .routes import admin_catalog, admin_orders, admin_settings, admin_staff
+from .routes import admin_catalog, admin_orders, admin_settings, admin_staff, admin_stats
 from .routes import auth as auth_routes
 from .routes import events, me, orders, public, reviews, site_config, tg_webhook
 from .security import media_host, security_headers
@@ -31,7 +31,8 @@ ERROR_CODES = {400: "bad_request", 401: "unauthorized", 403: "bad_origin", 404: 
                413: "body_too_large",
                415: "json_required", 422: "invalid_input", 429: "too_many_requests"}
 
-ADMIN_ROUTERS = (admin_catalog.router, admin_orders.router, admin_staff.router, admin_settings.router)
+ADMIN_ROUTERS = (admin_catalog.router, admin_orders.router, admin_staff.router, admin_settings.router,
+                 admin_stats.router)
 OWN_CODES = frozenset({"forbidden"})  # HTTPException(detail=...) codes that replace the status' default
 
 

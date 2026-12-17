@@ -124,6 +124,11 @@ async def test_0010_admin(session):
     assert "ix_audit_log_created_at" in indexes
 
 
+async def test_0011_stats_indexes(session):
+    indexes = {r[0] for r in await session.execute(text("select indexname from pg_indexes"))}
+    assert {"ix_orders_created_at", "ix_events_kind_created_at", "ix_course_applications_created_at"} <= indexes
+
+
 async def test_new_bundle_order_line_keeps_its_parts(client, session):
     from test_orders import order_body, post
     r = await post(client, order_body(items=[{"kind": "bundle", "id": "bundle-fade-styling", "qty": 1}]))
