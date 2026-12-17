@@ -129,7 +129,7 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   `BOT_API_URL` + `BOT_SHARED_SECRET` (owner set them). Not yet proven: a real signed visited check (needs a completed
   booking + logged-in review on his phone).
 - Stage 7 DONE locally = 0.9.0 (tag `v0.9.0`, local; not pushed, not on Livops; migrations 0010/0011 apply on deploy).
-  Media/spin DB tests not yet run on CI (push `test-admin` needs his "ha"). Missing in admin: course leads, reviews screens.
+  CI green on `test-admin` (`9e24e28`, 496 tests, 2026-12-17). Missing in admin: course leads, reviews screens.
 - Stage 7 (branch `bosqich/07-admin-panel-statistika`, plan `docs/superpowers/plans/2026-12-16-bosqich-07.md`):
   part A1 server code done locally (migration 0010, `/api/admin/*` catalog/orders/reviews/staff/settings, `require_role`,
   audit, `payment_card` setting replaces the env vars). CI green on `test-admin` (`37936e8`, 461 tests, 2026-12-17).

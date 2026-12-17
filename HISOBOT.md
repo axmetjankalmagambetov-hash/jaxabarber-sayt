@@ -769,8 +769,7 @@ Egasi telefonda topdi va variantlardan tanladi:
   o'zi topadi, kerak bo'lsa surgich bilan to'g'rilanadi. Video telefondan chiqmaydi, faqat 36 ta kadr saqlanadi.
   Saytda tovar oynasida "360° | Súwretler" tugmalari (siz tanlagan A). 360° va rasm qo'yilmagan tovarlarda eski 3D qoladi.
 - **Bazaga o'zgarishlar:** 0010 (admin), 0011 (statistika tezligi). Chiqarishda o'zi qo'llanadi.
-- **Testlar:** kompyuterda yashil. Baza testlari GitHub'da oxirgi marta statistikagacha yashil edi (469 ta); rasm va 360°
-  qismining baza testlari hali GitHub'da o'tkazilmadi (yuborish sizning "ha"ingizni kutadi).
+- **Testlar:** kompyuterda yashil; GitHub'da hammasi yashil (496 ta, `test-admin` = `9e24e28`, 2026-12-17).
 - **Hali yo'q:** admin'da kursga arizalar va sharhlar ekrani; "Kóbirek" bo'limida hozircha faqat til va chiqish.
 - **Chiqarish:** Livops'ga faqat sizning "ha"ingizdan keyin. Undan keyin telefonda: admin'ga kirish, bitta tovarga rasm va
   360° qo'yib ko'rish.
