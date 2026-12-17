@@ -750,7 +750,7 @@ Egasi telefonda topdi va variantlardan tanladi:
   yo'q, Jaxa/Dawlet — "Jaqında", Azamat — botga. Maxfiy kalit botda yoqildi (siz yozdingiz).
   Qoldi: telefonda usta sharhini sinash (avval botdan yozilib, usta "keldi" deb belgilashi kerak).
 
-## 2026-12-17 — 0.9.0 (kompyuterda, hali chiqarilmadi) — 7: admin panel va statistika
+## 2026-12-17 — 0.9.0 — 7: admin panel va statistika
 
 - **Admin panel:** saytda `/admin/`, kirish Telegram bot orqali (saytdagi kirish bilan bir xil). Rollar: egasi (siz va Jaxa),
   menejer, usta. Har bir o'zgarish jurnalga yoziladi: kim, qachon, nimani o'zgartirgani.
@@ -771,5 +771,5 @@ Egasi telefonda topdi va variantlardan tanladi:
 - **Bazaga o'zgarishlar:** 0010 (admin), 0011 (statistika tezligi). Chiqarishda o'zi qo'llanadi.
 - **Testlar:** kompyuterda yashil; GitHub'da hammasi yashil (496 ta, `test-admin` = `9e24e28`, 2026-12-17).
 - **Hali yo'q:** admin'da kursga arizalar va sharhlar ekrani; "Kóbirek" bo'limida hozircha faqat til va chiqish.
-- **Chiqarish:** Livops'ga faqat sizning "ha"ingizdan keyin. Undan keyin telefonda: admin'ga kirish, bitta tovarga rasm va
-  360° qo'yib ko'rish.
+- **Ishga tushdi (2026-12-17):** Livops'da (sizning "ha"ingiz bilan), baza 0011 da. Qoldi: telefonda admin'ga kirish,
+  bitta tovarga rasm va 360° qo'yib ko'rish.

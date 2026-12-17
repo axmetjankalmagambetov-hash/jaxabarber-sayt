@@ -128,7 +128,8 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   green on `test-6b`). Bot `https://nawbet-bot.livops.app` has `SITE_SHARED_SECRET` (answers 403 auth unsigned); site has
   `BOT_API_URL` + `BOT_SHARED_SECRET` (owner set them). Not yet proven: a real signed visited check (needs a completed
   booking + logged-in review on his phone).
-- Stage 7 DONE locally = 0.9.0 (tag `v0.9.0`, local; not pushed, not on Livops; migrations 0010/0011 apply on deploy).
+- Stage 7 DONE = 0.9.0 (tag `v0.9.0`, local). LIVE on Livops 2026-12-17 (deploy `5a81a516`, `62a7509`, DB at 0011;
+  one active staff = owner). Media host `s3.livops.app` in CSP. Not yet proven on his phone: admin login, photo + 360 upload.
   CI green on `test-admin` (`9e24e28`, 496 tests, 2026-12-17). Missing in admin: course leads, reviews screens.
 - Stage 7 (branch `bosqich/07-admin-panel-statistika`, plan `docs/superpowers/plans/2026-12-16-bosqich-07.md`):
   part A1 server code done locally (migration 0010, `/api/admin/*` catalog/orders/reviews/staff/settings, `require_role`,
