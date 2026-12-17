@@ -139,5 +139,8 @@ PATCH, Livops launch = 1.0.0, Click/Payme = 1.1.0. Tags stay local; push only af
   categories read-only) done, `js/admin/catalog.js`; CI green (`b0e252b`, 463 tests).
   Settings screen (`js/admin/settings.js`: salon, delivery, card, staff, low-stock, legal) done. Delivery off = his
   variant 4B on the site (greyed button + note, pickup only). CI green (`bbb5035`, 463 tests); site tests 81 green.
-  Next: A3 media upload + 360 spin (Livops bucket needs his "ha"), then B stats.
+  Part B stats done: `GET /api/admin/stats?range=day|week|month` (owner + manager, Tashkent calendar = fixed UTC+5,
+  `services/stats.py`), migration 0011 (time indexes; not on Livops yet), screen `js/admin/stats.js` = his variant B.
+  "Sayt ochildi" = page_view events (each page load, not unique people). CI green (`54f7fc2`, 469 tests).
+  Next: A3 media upload + 360 spin (Livops bucket needs his "ha"); EXPLAIN plans for stats not pasted yet.
 - Stages and one prompt per stage: `promptlar/JAXABARBER-BOSQICHLAR.md`, `promptlar/bosqichlar/00..10-*.md`.
